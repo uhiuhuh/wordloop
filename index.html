@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>WordLoop 8.0</title>
+<title>WordLoop 8.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:#e8edf6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -15,7 +15,7 @@ header p{margin:8px 0 0;color:#9aabc4;font-size:13px}
 main{max-width:900px;margin:auto;padding:16px}
 nav{display:flex;gap:8px;overflow:auto;margin-bottom:18px}
 nav button{white-space:nowrap}
-button,.btn{background:#293850;color:white;border:0;border-radius:10px;padding:12px 15px;font-size:14px;cursor:pointer}
+button{background:#293850;color:white;border:0;border-radius:10px;padding:12px 15px;font-size:14px;cursor:pointer}
 button:hover{filter:brightness(1.12)}
 button.active,.primary{background:#4f8cff}
 .danger{background:#b94b55}
@@ -39,9 +39,8 @@ textarea{min-height:100px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions button{flex:1}
 progress{width:100%;height:12px}
-hr{border:0;border-top:1px solid #34445c;margin:16px 0}
 label{display:block;margin:10px 0 6px}
-#scanResults{margin-top:12px}
+hr{border:0;border-top:1px solid #34445c;margin:16px 0}
 footer{text-align:center;padding:20px;color:#8496b0;font-size:12px}
 @media(max-width:600px){
 main{padding:12px}
@@ -54,8 +53,8 @@ main{padding:12px}
 </head>
 <body>
 <header>
-<h1>🧠 WordLoop 8.0</h1>
-<p>英文识别 · 自动翻译 · 间隔记忆 · 多图识别</p>
+<h1>🧠 WordLoop 8.1</h1>
+<p>上下文英文识别 · 智能翻译 · 间隔记忆</p>
 </header>
 
 <main>
@@ -83,7 +82,7 @@ main{padding:12px}
 <div id="forecast"></div>
 </div>
 <div class="card">
-<h3>✍️ 手动添加单词</h3>
+<h3>✍️ 手动添加</h3>
 <input id="manualEn" placeholder="English">
 <input id="manualZh" placeholder="中文释义" style="margin-top:8px">
 <button class="primary" style="margin-top:10px;width:100%" onclick="addManual()">添加单词</button>
@@ -92,8 +91,8 @@ main{padding:12px}
 
 <section id="scan" class="hidden">
 <div class="card">
-<h3>📷 多图片英文识别</h3>
-<p class="small">一次可以选择多张图片。OCR 只提取英文词汇，随后自动翻译中文。</p>
+<h3>📷 多图片识别</h3>
+<p class="small">英文识别、保留原句、上下文辅助翻译。支持多图。</p>
 <input id="images" type="file" accept="image/*" multiple>
 <div class="actions">
 <button class="primary" onclick="runOCR()">开始识别</button>
@@ -105,18 +104,17 @@ main{padding:12px}
 
 <div class="card">
 <h3>📝 粘贴英文</h3>
-<p class="small">也可以直接粘贴文章、单词列表或 OCR 文字。</p>
 <textarea id="pasteText" placeholder="Paste English text here..."></textarea>
 <button class="primary" style="width:100%;margin-top:10px" onclick="parsePaste()">提取英文并翻译</button>
 </div>
 
 <div class="card hidden" id="scanResults">
 <h3>识别结果</h3>
-<p class="small">可编辑英文和中文，删除不需要的词，然后批量保存。</p>
+<p class="small">可修改英文、中文和上下文。确认后保存。</p>
 <div id="scanRows"></div>
 <div class="actions">
-<button class="primary" onclick="saveScan()">保存全部单词</button>
-<button class="secondary" onclick="translateAll()">重新翻译</button>
+<button class="primary" onclick="saveScan()">保存全部</button>
+<button class="secondary" onclick="translateAll(true)">重新翻译</button>
 <button class="secondary" onclick="addScanRow()">添加一行</button>
 </div>
 </div>
@@ -126,7 +124,7 @@ main{padding:12px}
 <div class="card">
 <div id="studyInfo" class="small"></div>
 <div id="studyCard">
-<div class="word" id="studyWord">准备开始</div>
+<div class="word" id="studyWord"></div>
 <div class="answer hidden" id="studyAnswer"></div>
 <div class="actions">
 <button class="primary" onclick="showAnswer()">查看答案</button>
@@ -150,17 +148,16 @@ main{padding:12px}
 <h3>📚 我的词库</h3>
 <input id="search" placeholder="搜索英文或中文..." oninput="renderList()">
 <div class="actions">
-<button class="secondary" onclick="exportJSON()">导出JSON备份</button>
+<button class="secondary" onclick="exportJSON()">导出JSON</button>
 <button class="secondary" onclick="exportCSV()">导出CSV</button>
-<button class="secondary" onclick="document.getElementById('importFile').click()">导入文件</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入</button>
 </div>
 <input id="importFile" type="file" accept=".json,.csv" class="hidden" onchange="importFile(event)">
 <div id="listRows"></div>
 </div>
 </section>
-
 </main>
-<footer>WordLoop 8.0 · 数据保存在当前浏览器</footer>
+<footer>WordLoop 8.1 · 本地词库</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
@@ -173,7 +170,8 @@ let answerShown=false;
 let todayCount=0;
 
 function load(){
- try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}
+ try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+ catch(e){return []}
 }
 function saveData(){
  localStorage.setItem(KEY,JSON.stringify(vocab));
@@ -192,15 +190,13 @@ function tab(id,btn){
  if(id==="list")renderList();
 }
 function dueWords(){
- const now=Date.now();
- return vocab.filter(w=>(w.next||0)<=now);
+ return vocab.filter(w=>(w.next||0)<=Date.now());
 }
 function renderHome(){
  document.getElementById("total").textContent=vocab.length;
  document.getElementById("due").textContent=dueWords().length;
  document.getElementById("today").textContent=todayCount;
- const f=document.getElementById("forecast");
- let html="";
+ let f=document.getElementById("forecast"),html="";
  for(let i=0;i<7;i++){
   let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);
   let start=d.getTime(),end=start+86400000;
@@ -211,19 +207,41 @@ function renderHome(){
  f.innerHTML=html;
 }
 function cleanWords(text){
- const words=text.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g)||[];
- const blacklist=new Set(["http","https","www","jpg","jpeg","png","pdf","com","nbsp"]);
- let arr=words.map(x=>x.toLowerCase()).filter(x=>x.length>=2&&!blacklist.has(x));
- return [...new Set(arr)];
+ let words=text.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g)||[];
+ let blacklist=new Set(["http","https","www","jpg","jpeg","png","pdf","com","nbsp"]);
+ return [...new Set(words.map(x=>x.toLowerCase()).filter(x=>x.length>=2&&!blacklist.has(x)))];
+}
+function normalizeSentence(s){
+ return String(s||"").replace(/\s+/g," ").trim();
+}
+function extractLines(text){
+ return String(text||"").split(/\r?\n/)
+ .map(normalizeSentence)
+ .filter(x=>/[a-zA-Z]{2,}/.test(x));
+}
+function buildWordsFromLines(lines){
+ let map=new Map();
+ lines.forEach(line=>{
+  let words=cleanWords(line);
+  words.forEach(en=>{
+   if(!map.has(en)){
+    map.set(en,{en,zh:"",context:line,id:crypto.randomUUID()});
+   }else{
+    let old=map.get(en);
+    if(line.length>old.context.length)old.context=line;
+   }
+  });
+ });
+ return [...map.values()];
 }
 async function runOCR(){
- const files=[...document.getElementById("images").files];
+ let files=[...document.getElementById("images").files];
  if(!files.length){alert("请先选择图片");return}
  scanWords=[];
  document.getElementById("scanResults").classList.remove("hidden");
- document.getElementById("ocrStatus").textContent="正在加载英文识别引擎...";
+ document.getElementById("ocrStatus").textContent="加载英文识别引擎...";
  document.getElementById("progress").classList.remove("hidden");
- let all=[];
+ let lines=[];
  try{
   const worker=await Tesseract.createWorker("eng",1,{
    logger:m=>{
@@ -234,46 +252,57 @@ async function runOCR(){
    }
   });
   for(let i=0;i<files.length;i++){
-   document.getElementById("ocrStatus").textContent=`正在识别第 ${i+1}/${files.length} 张图片`;
-   const result=await worker.recognize(files[i]);
-   all.push(result.data.text);
+   document.getElementById("ocrStatus").textContent=`正在识别第 ${i+1}/${files.length} 张`;
+   let result=await worker.recognize(files[i]);
+   let data=result.data;
+   if(data.lines&&data.lines.length){
+    data.lines.forEach(line=>{
+     let text=normalizeSentence(line.text);
+     let confidence=line.confidence;
+     if(text&&confidence>=30)lines.push(text);
+    });
+   }else{
+    lines.push(...extractLines(data.text));
+   }
   }
   await worker.terminate();
-  scanWords=cleanWords(all.join("\n")).map(en=>({en,zh:"",id:crypto.randomUUID()}));
-  document.getElementById("ocrStatus").textContent="识别完成，正在翻译...";
+  scanWords=buildWordsFromLines(lines);
   renderScan();
+  document.getElementById("ocrStatus").textContent=`识别完成 ${scanWords.length} 个词，正在翻译...`;
   await translateAll();
-  document.getElementById("ocrStatus").textContent=`识别完成，共提取 ${scanWords.length} 个英文单词`;
+  document.getElementById("ocrStatus").textContent=`完成，共提取 ${scanWords.length} 个英文单词`;
  }catch(e){
   document.getElementById("ocrStatus").textContent="识别失败："+e.message;
  }
  document.getElementById("progress").classList.add("hidden");
 }
 function parsePaste(){
- const text=document.getElementById("pasteText").value;
- scanWords=cleanWords(text).map(en=>({en,zh:"",id:crypto.randomUUID()}));
+ let lines=extractLines(document.getElementById("pasteText").value);
+ scanWords=buildWordsFromLines(lines);
  document.getElementById("scanResults").classList.remove("hidden");
  renderScan();
  translateAll();
 }
 function renderScan(){
- const box=document.getElementById("scanRows");
+ let box=document.getElementById("scanRows");
  box.innerHTML="";
  scanWords.forEach((w,i)=>{
   let r=document.createElement("div");
-  r.className="wordrow";
-  r.innerHTML=`<input value="${escapeAttr(w.en)}" placeholder="English">
-  <input value="${escapeAttr(w.zh)}" placeholder="中文翻译">
-  <button class="danger">删除</button>`;
-  let inputs=r.querySelectorAll("input");
+  r.className="card";
+  r.innerHTML=`<label>英文</label><input value="${escapeAttr(w.en)}">
+  <label>中文</label><input value="${escapeAttr(w.zh)}">
+  <label>来源句子</label><textarea>${escapeHTML(w.context||"")}</textarea>
+  <button class="danger" style="width:100%;margin-top:10px">删除</button>`;
+  let inputs=r.querySelectorAll("input,textarea");
   inputs[0].onchange=()=>w.en=inputs[0].value.trim();
   inputs[1].onchange=()=>w.zh=inputs[1].value.trim();
+  inputs[2].onchange=()=>w.context=inputs[2].value.trim();
   r.querySelector("button").onclick=()=>{scanWords.splice(i,1);renderScan()};
   box.appendChild(r);
  });
 }
 function addScanRow(){
- scanWords.push({en:"",zh:"",id:crypto.randomUUID()});
+ scanWords.push({en:"",zh:"",context:"",id:crypto.randomUUID()});
  renderScan();
 }
 function clearScan(){
@@ -283,12 +312,29 @@ function clearScan(){
  document.getElementById("images").value="";
  document.getElementById("pasteText").value="";
 }
-async function translateOne(word){
- let en=word.en.trim();
+async function translateOne(w){
+ let en=w.en.trim();
  if(!en)return "";
- // Google Translate public endpoint first
+ let context=normalizeSentence(w.context||"");
+ // 先翻译单词，得到较干净的词义
+ let result=await requestTranslation(en);
+ if(result)return result;
+ // 失败时尝试用上下文提示翻译
+ if(context){
+  result=await requestTranslation(en+" (context: "+context+")");
+  if(result){
+   // 尝试再次请求单词本身
+   let second=await requestTranslation(en);
+   if(second)return second;
+   return result;
+  }
+ }
+ return "";
+}
+async function requestTranslation(text){
+ // Google Translate
  try{
-  let url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="+encodeURIComponent(en);
+  let url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="+encodeURIComponent(text);
   let r=await fetch(url);
   if(r.ok){
    let data=await r.json();
@@ -296,9 +342,9 @@ async function translateOne(word){
    if(translated)return translated;
   }
  }catch(e){}
- // MyMemory fallback
+ // MyMemory
  try{
-  let url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(en)+"&langpair=en|zh-CN";
+  let url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair=en|zh-CN";
   let r=await fetch(url);
   if(r.ok){
    let data=await r.json();
@@ -307,12 +353,12 @@ async function translateOne(word){
  }catch(e){}
  return "";
 }
-async function translateAll(){
+async function translateAll(force=false){
  for(let i=0;i<scanWords.length;i++){
   let w=scanWords[i];
   if(!w.en.trim())continue;
   document.getElementById("ocrStatus").textContent=`正在翻译 ${i+1}/${scanWords.length}: ${w.en}`;
-  if(!w.zh){
+  if(force||!w.zh){
    w.zh=await translateOne(w);
    renderScan();
   }
@@ -324,7 +370,7 @@ async function addManual(){
  let en=document.getElementById("manualEn").value.trim();
  let zh=document.getElementById("manualZh").value.trim();
  if(!en){alert("请输入英文");return}
- if(!zh)zh=await translateOne({en});
+ if(!zh)zh=await requestTranslation(en);
  insertWord(en,zh);
  document.getElementById("manualEn").value="";
  document.getElementById("manualZh").value="";
@@ -333,8 +379,7 @@ function insertWord(en,zh){
  en=en.trim().toLowerCase();
  if(!en)return;
  if(vocab.some(w=>w.en.toLowerCase()===en)){
-  alert("这个单词已经在词库中");
-  return;
+  alert("这个单词已经在词库中");return;
  }
  vocab.push({id:crypto.randomUUID(),en,zh:zh||"",next:Date.now(),interval:0,reps:0});
  saveData();
@@ -342,8 +387,17 @@ function insertWord(en,zh){
 function saveScan(){
  let added=0;
  scanWords.forEach(w=>{
-  if(w.en.trim()&&!vocab.some(x=>x.en.toLowerCase()===w.en.trim().toLowerCase())){
-   vocab.push({id:crypto.randomUUID(),en:w.en.trim().toLowerCase(),zh:w.zh.trim(),next:Date.now(),interval:0,reps:0});
+  let en=w.en.trim();
+  if(en&&!vocab.some(x=>x.en.toLowerCase()===en.toLowerCase())){
+   vocab.push({
+    id:crypto.randomUUID(),
+    en:en.toLowerCase(),
+    zh:w.zh.trim(),
+    context:w.context||"",
+    next:Date.now(),
+    interval:0,
+    reps:0
+   });
    added++;
   }
  });
@@ -358,14 +412,13 @@ function startStudy(){
  drawStudy();
 }
 function drawStudy(){
- const card=document.getElementById("studyCard");
- const empty=document.getElementById("emptyStudy");
+ let card=document.getElementById("studyCard");
+ let empty=document.getElementById("emptyStudy");
  if(studyIndex>=studyQueue.length){
   card.classList.add("hidden");
   empty.classList.remove("hidden");
   document.getElementById("studyInfo").textContent="复习结束";
-  renderHome();
-  return;
+  renderHome();return;
  }
  card.classList.remove("hidden");
  empty.classList.add("hidden");
@@ -384,24 +437,18 @@ function showAnswer(){
 }
 function grade(type){
  if(!answerShown)return;
- let w=studyQueue[studyIndex];
- let now=Date.now();
+ let w=studyQueue[studyIndex],now=Date.now();
  if(type==="forgot"){
-  w.interval=0;
-  w.next=now+60*1000;
-  w.reps=0;
+  w.interval=0;w.next=now+60*1000;w.reps=0;
  }else if(type==="hard"){
   w.interval=Math.max(1,(w.interval||0)*1.2||1);
-  w.next=now+w.interval*86400000;
-  w.reps=(w.reps||0)+1;
+  w.next=now+w.interval*86400000;w.reps=(w.reps||0)+1;
  }else if(type==="remember"){
   w.interval=Math.max(1,(w.interval||0)*2||1);
-  w.next=now+w.interval*86400000;
-  w.reps=(w.reps||0)+1;
+  w.next=now+w.interval*86400000;w.reps=(w.reps||0)+1;
  }else if(type==="easy"){
   w.interval=Math.max(3,(w.interval||0)*3||3);
-  w.next=now+w.interval*86400000;
-  w.reps=(w.reps||0)+1;
+  w.next=now+w.interval*86400000;w.reps=(w.reps||0)+1;
  }
  todayCount++;
  saveData();
@@ -409,9 +456,9 @@ function grade(type){
  drawStudy();
 }
 function renderList(){
- const q=(document.getElementById("search")?.value||"").toLowerCase();
- let arr=vocab.filter(w=>(w.en+" "+w.zh).toLowerCase().includes(q));
- const box=document.getElementById("listRows");
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let arr=vocab.filter(w=>(w.en+" "+w.zh+" "+(w.context||"")).toLowerCase().includes(q));
+ let box=document.getElementById("listRows");
  if(!box)return;
  box.innerHTML="";
  arr.forEach(w=>{
@@ -419,71 +466,63 @@ function renderList(){
   r.className="card";
   r.innerHTML=`<div class="row"><div><b>${escapeHTML(w.en)}</b><br><span class="small">${escapeHTML(w.zh||"")}</span></div>
   <button class="secondary">编辑</button><button class="danger">删除</button></div>
-  <div class="small">复习次数：${w.reps||0} · 间隔：${w.interval||0}天</div>`;
+  <div class="small">复习次数：${w.reps||0} · 间隔：${w.interval||0}天</div>
+  ${w.context?'<p class="small">'+escapeHTML(w.context)+'</p>':''}`;
   r.querySelectorAll("button")[0].onclick=()=>{
    let en=prompt("英文",w.en);if(en===null)return;
    let zh=prompt("中文",w.zh||"");if(zh===null)return;
-   w.en=en.trim();w.zh=zh.trim();saveData();
+   let context=prompt("来源句子",w.context||"");if(context===null)return;
+   w.en=en.trim();w.zh=zh.trim();w.context=context.trim();saveData();
   };
   r.querySelectorAll("button")[1].onclick=()=>{
-   if(confirm("确定删除这个单词？")){
-    vocab=vocab.filter(x=>x.id!==w.id);saveData();
-   }
+   if(confirm("确定删除？")){vocab=vocab.filter(x=>x.id!==w.id);saveData()}
   };
   box.appendChild(r);
  });
 }
 function exportJSON(){
- let blob=new Blob([JSON.stringify(vocab,null,2)],{type:"application/json"});
- downloadBlob(blob,"wordloop_backup.json");
+ downloadBlob(new Blob([JSON.stringify(vocab,null,2)],{type:"application/json"}),"wordloop_backup.json");
 }
 function exportCSV(){
- let csv="English,Chinese,Next,Interval,Reps\n"+vocab.map(w=>[
- csvEscape(w.en),csvEscape(w.zh),w.next||0,w.interval||0,w.reps||0
+ let csv="English,Chinese,Context,Next,Interval,Reps\n"+
+ vocab.map(w=>[
+ csvEscape(w.en),csvEscape(w.zh),csvEscape(w.context||""),w.next||0,w.interval||0,w.reps||0
  ].join(",")).join("\n");
  downloadBlob(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"wordloop_words.csv");
 }
-function csvEscape(x){
- return '"'+String(x||"").replace(/"/g,'""')+'"';
-}
+function csvEscape(x){return '"'+String(x||"").replace(/"/g,'""')+'"'}
 function downloadBlob(blob,name){
  let url=URL.createObjectURL(blob);
- let a=document.createElement("a");
- a.href=url;a.download=name;a.click();
- URL.revokeObjectURL(url);
+ let a=document.createElement("a");a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function importFile(e){
  let file=e.target.files[0];if(!file)return;
  let reader=new FileReader();
  reader.onload=()=>{
   try{
-   let data;
-   if(file.name.toLowerCase().endsWith(".csv")){
-    data=parseCSV(reader.result);
-   }else data=JSON.parse(reader.result);
+   let data=file.name.toLowerCase().endsWith(".csv")?parseCSV(reader.result):JSON.parse(reader.result);
    let n=0;
    data.forEach(w=>{
     let en=(w.en||w.English||"").trim();
     let zh=(w.zh||w.Chinese||"").trim();
     if(en&&!vocab.some(x=>x.en.toLowerCase()===en.toLowerCase())){
-     vocab.push({id:crypto.randomUUID(),en,zh,next:Number(w.next)||Date.now(),interval:Number(w.interval)||0,reps:Number(w.reps)||0});
+     vocab.push({id:crypto.randomUUID(),en,zh,context:w.context||w.Context||"",next:Number(w.next)||Date.now(),interval:Number(w.interval)||0,reps:Number(w.reps)||0});
      n++;
     }
    });
    saveData();alert("导入成功："+n+" 个单词");
   }catch(err){alert("文件格式错误")}
  };
- reader.readAsText(file);
- e.target.value="";
+ reader.readAsText(file);e.target.value="";
 }
 function parseCSV(text){
- let lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);
- let data=[];
+ let lines=text.replace(/^\uFEFF/,"").split(/\r?\n/),data=[];
  for(let i=1;i<lines.length;i++){
   if(!lines[i].trim())continue;
-  let cells=lines[i].match(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)||[];
-  let values=cells.map(c=>c.replace(/,$/,"").replace(/^"|"$/g,"").replace(/""/g,'"'));
-  data.push({en:values[0],zh:values[1],next:values[2],interval:values[3],reps:values[4]});
+  let values=lines[i].match(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)||[];
+  values=values.map(c=>c.replace(/,$/,"").replace(/^"|"$/g,"").replace(/""/g,'"'));
+  data.push({en:values[0],zh:values[1],context:values[2],next:values[3],interval:values[4],reps:values[5]});
  }
  return data;
 }
@@ -491,8 +530,7 @@ function escapeHTML(s){
  return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function escapeAttr(s){return escapeHTML(s)}
-renderHome();
-renderList();
+renderHome();renderList();
 </script>
 </body>
 </html>
