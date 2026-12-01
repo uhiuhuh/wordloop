@@ -1,376 +1,401 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#3867e8"><title>WordLoop 6.1 全图词表识别</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>WordLoop 7.0</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#202536;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}header{background:#3867e8;color:#fff;padding:20px 16px 18px;position:sticky;top:0;z-index:5}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}.wrap{max-width:850px;margin:auto;padding:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000b}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;gap:4px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:6}.nav button{flex:1;background:#f1f3f9;color:#28334c;padding:12px 4px;font-size:13px;border-radius:14px}button{border:0;border-radius:13px;background:#3867e8;color:white;padding:13px 15px;font-size:16px;font-weight:650;cursor:pointer}button.secondary{background:#e9efff;color:#2855cb}button.danger{background:#fff0f0;color:#c23b3b}button:disabled{opacity:.5}input,textarea,select{width:100%;border:1px solid #d8deeb;border-radius:12px;padding:13px;font-size:16px;background:white;color:#202536}textarea{min-height:100px}label{font-weight:600;display:block;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.small{font-size:13px;color:#778197}.hidden{display:none!important}.page{display:none}.page.active{display:block}.word{border:1px solid #e5e8f0;border-radius:14px;padding:12px;margin:9px 0}.word input{margin:4px 0}.tag{display:inline-block;background:#eaf0ff;color:#3867e8;padding:5px 9px;border-radius:99px;font-size:12px}.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden}.progress div{height:100%;background:#3867e8}.stat{font-size:26px;font-weight:800}.reviewitem{padding:18px;border-radius:15px;background:#f7f9ff;margin:10px 0}.center{text-align:center}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202536;color:white;padding:12px 16px;border-radius:12px;z-index:10;display:none;max-width:90%}
-</style></head><body>
-<header><h1>🌱 WordLoop 6.1</h1><p>整图多词识别 · 中英配对增强 · 批量导入</p></header><main class="wrap">
+:root{--bg:#f4f6fb;--card:#fff;--ink:#182033;--muted:#68738a;--accent:#536dfe;--line:#e5e9f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#111827;color:white;padding:22px 18px 18px}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0;color:#c7d2fe;font-size:13px}
+.wrap{max-width:850px;margin:auto;padding:14px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 12px}
+.tabs button{white-space:nowrap}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 14px #1720330a}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:white;font-weight:650;font-size:15px;cursor:pointer}
+button.secondary{background:#e9edff;color:#3148b9}
+button.ghost{background:#eef1f6;color:#243047}
+button.danger{background:#ffe8e8;color:#a22}
+button:disabled{opacity:.5}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink);width:100%}
+label{font-weight:650;font-size:14px;display:block;margin:8px 0}
+small,.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.hide{display:none!important}
+#preview{max-width:100%;max-height:330px;border-radius:12px;margin-top:10px}
+progress{width:100%;height:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{min-width:90px}
+.word{font-size:26px;font-weight:750}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#edf0ff;color:#4658c8;font-size:12px}
+.center{text-align:center}
+.studybox{min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.notice{padding:10px 12px;background:#fff7dd;border-radius:10px;color:#795500;font-size:13px}
+.status{white-space:pre-wrap;font-size:14px;color:var(--muted)}
+@media(min-width:600px){.wrap{padding:20px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 WordLoop 7.0</h1>
+<p>整页英语识别 · 自动中文翻译 · 间隔记忆</p>
+</header>
 
-<section id="home" class="page active">
-<div class="card">
+<main class="wrap">
+<div class="tabs">
+<button onclick="showTab('scan')">📷 图片识词</button>
+<button class="secondary" onclick="showTab('study')">🧠 记忆学习</button>
+<button class="secondary" onclick="showTab('list')">📖 我的词库</button>
+</div>
+
+<section id="scan" class="tab card">
+<h2>整张图片识别英语</h2>
+<div class="notice">只提取英文词汇，中文由翻译服务单独生成。清晰、正向、文字较大的图片效果更好。</div>
+<label>选择图片</label>
+<input id="file" type="file" accept="image/*">
+<img id="preview" class="hide">
+<div class="row" style="margin-top:12px">
+<button id="ocrBtn" onclick="runOCR()">开始识别整张图片</button>
+<button class="ghost" onclick="clearScan()">清空</button>
+</div>
+<progress id="progress" class="hide" max="100" value="0"></progress>
+<p id="status" class="status"></p>
+<div id="results" class="hide">
+<h3>识别结果 <span id="count" class="pill"></span></h3>
+<p class="muted">可在下方修改英文或中文，然后保存到词库。</p>
+<div style="overflow:auto">
+<table>
+<thead><tr><th>English</th><th>中文</th><th></th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+<div class="row" style="margin-top:12px">
+<button onclick="translateAll()" class="secondary">重新翻译中文</button>
+<button onclick="saveWords()">保存到词库</button>
+</div>
+</div>
+</section>
+
+<section id="study" class="tab card hide">
+<h2>记忆学习</h2>
+<p id="studyInfo" class="muted"></p>
+<div class="studybox" id="studyBox">
+<p>准备好开始复习了吗？</p>
+<button onclick="startStudy()">开始复习</button>
+</div>
+</section>
+
+<section id="list" class="tab card hide">
+<h2>我的词库</h2>
 <div class="row">
-<div><div class="small">今日待复习</div><div class="stat" id="dueCount">0</div></div>
-<div><div class="small">词库总量</div><div class="stat" id="totalCount">0</div></div>
-<div><div class="small">已掌握</div><div class="stat" id="masterCount">0</div></div>
+<input id="search" placeholder="搜索英语或中文" oninput="renderList()">
+<button class="ghost" onclick="exportCSV()">导出CSV</button>
 </div>
-<button style="width:100%;margin-top:14px" onclick="startReview()">开始复习</button>
+<p id="listInfo" class="muted"></p>
+<div id="wordlist" style="overflow:auto"></div>
+<div class="row" style="margin-top:12px">
+<button class="ghost" onclick="importCSVClick()">导入CSV</button>
+<button class="danger" onclick="clearWords()">清空词库</button>
 </div>
-<div class="card"><h3>📅 未来 7 天复习预测</h3><div id="forecast"></div></div>
-<div class="card"><h3>快捷入口</h3><div class="row"><button class="secondary" onclick="showPage('import')">📷 截图导入</button><button class="secondary" onclick="showPage('deck')">📚 我的词库</button></div></div>
+<input type="file" id="csvFile" accept=".csv,text/csv" class="hide" onchange="importCSV(event)">
 </section>
-
-<section id="import" class="page">
-<div class="card">
-<h2>📷 批量截图识别</h2>
-<p class="small">一次识别图片中整页/整列多个词条，增强中文行识别和中英配对。识别后请核对。</p>
-<label>选择图片（可多选）</label>
-<input id="files" type="file" accept="image/*" multiple>
-<div class="row" style="margin-top:10px"><button onclick="recognize()" id="ocrBtn">开始识别</button><button class="secondary" onclick="clearImport()">清空</button></div>
-<div id="ocrStatus" class="small" style="margin:10px 0"></div>
-<div id="preview"></div>
-</div>
-<div class="card">
-<h3>手动粘贴文字备选</h3>
-<p class="small">若图片识别不佳，可粘贴 OCR 文字。尽量保持英文行与中文行相邻。</p>
-<textarea id="pasteText" placeholder="例如：
-November
-十一月
-fifth
-第五"></textarea>
-<button style="width:100%;margin-top:8px" onclick="parsePaste()">解析粘贴文本</button>
-</div>
-</section>
-
-<section id="deck" class="page">
-<div class="card">
-<h2>📚 我的词库</h2>
-<input id="deckSearch" placeholder="搜索词汇..." oninput="renderDeck()">
-<div class="row" style="margin-top:10px">
-<button class="secondary" onclick="exportDeck()">导出备份</button>
-<button class="secondary" onclick="document.getElementById('backupFile').click()">导入备份</button>
-<input class="hidden" id="backupFile" type="file" accept="application/json" onchange="importBackup(event)">
-</div>
-<div id="deckList"></div>
-</div>
-</section>
-
-<section id="review" class="page"><div class="card"><h2>🧠 复习</h2><div id="reviewArea"></div></div></section>
-
-<section id="stats" class="page">
-<div class="card">
-<h2>📊 学习统计</h2>
-<div class="row">
-<div><div class="small">词库</div><div class="stat" id="statsTotal">0</div></div>
-<div><div class="small">已掌握</div><div class="stat" id="statsMaster">0</div></div>
-</div>
-<div id="statsForecast"></div>
-</div>
-</section>
-
 </main>
 
-<nav class="nav">
-<button onclick="showPage('home')">🏠首页</button>
-<button onclick="showPage('import')">📷导入</button>
-<button onclick="showPage('deck')">📚词库</button>
-<button onclick="showPage('stats')">📊预测</button>
-</nav>
-<div id="toast" class="toast"></div>
-
 <script>
-const KEY='wordloop_v6';
-let cards=JSON.parse(localStorage.getItem(KEY)||'[]'),pending=[],reviewQueue=[],reviewCurrent=null;
+const KEY='wordloop7_words';
+let vocab=JSON.parse(localStorage.getItem(KEY)||'[]'),
+scanWords=[],imageData=null,studyQueue=[],studyIndex=0,showAnswer=false;
+const $=id=>document.getElementById(id);
 
-function save(){localStorage.setItem(KEY,JSON.stringify(cards));renderAll()}
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');renderAll()}
-function dayKey(d){let x=new Date(d);x.setHours(0,0,0,0);return x.toISOString().slice(0,10)}
-function due(c){return !c.next||c.next<=dayKey(new Date())}
-
-function renderAll(){
-let dueN=cards.filter(due).length;
-document.getElementById('dueCount').textContent=dueN;
-document.getElementById('totalCount').textContent=cards.length;
-document.getElementById('masterCount').textContent=cards.filter(c=>c.interval>=30).length;
-document.getElementById('statsTotal').textContent=cards.length;
-document.getElementById('statsMaster').textContent=cards.filter(c=>c.interval>=30).length;
-renderForecast();renderDeck();renderStatsForecast()
+function persist(){
+localStorage.setItem(KEY,JSON.stringify(vocab));
+renderList();
+updateStudyInfo();
 }
 
-function forecast(){
-let a=[];
-for(let i=0;i<7;i++){
-let d=new Date();d.setDate(d.getDate()+i);
-let k=dayKey(d);
-a.push({key:k,label:i===0?'今天':i===1?'明天':`${d.getMonth()+1}/${d.getDate()}`,count:cards.filter(c=>c.next===k||(!c.next&&i===0)).length})
-}
-return a
+function showTab(id){
+document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide'));
+$(id).classList.remove('hide');
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.className=i===['scan','study','list'].indexOf(id)?'':'secondary');
+if(id==='list')renderList();
+if(id==='study')updateStudyInfo();
 }
 
-function renderForecast(){
-let f=forecast();
-document.getElementById('forecast').innerHTML=f.map(x=>`
-<div style="margin:12px 0">
-<div class="row"><b>${x.label}</b><span style="text-align:right">${x.count} 个</span></div>
-<div class="progress"><div style="width:${Math.min(100,x.count*5)}%"></div></div>
-</div>`).join('')
+$('file').addEventListener('change',e=>{
+let f=e.target.files[0];
+if(!f)return;
+imageData=f;
+let url=URL.createObjectURL(f);
+$('preview').src=url;
+$('preview').classList.remove('hide');
+$('status').textContent='图片已载入。';
+});
+
+function cleanWords(text){
+let raw=text.replace(/[’']/g,"'")
+.split(/[\s,;:|/\\]+/)
+.map(x=>x.replace(/^[^a-zA-Z]+|[^a-zA-Z'-]+$/g,''))
+.filter(x=>x.length>=2&&/[a-zA-Z]/.test(x));
+let seen=new Set;
+return raw.filter(x=>{
+let k=x.toLowerCase();
+if(seen.has(k))return false;
+seen.add(k);
+return true;
+});
 }
 
-function renderStatsForecast(){
-document.getElementById('statsForecast').innerHTML='<h3>未来7天</h3>'+forecast().map(x=>`
-<div class="row" style="padding:9px;border-bottom:1px solid #eee">
-<b>${x.label}</b><span style="text-align:right">${x.count} 个单词</span>
-</div>`).join('')
+async function runOCR(){
+if(!imageData){
+$('status').textContent='请先选择一张图片。';
+return;
 }
-
-function renderDeck(){
-let q=(document.getElementById('deckSearch')?.value||'').toLowerCase();
-let list=cards.filter(c=>c.en.toLowerCase().includes(q)||c.zh.toLowerCase().includes(q));
-let el=document.getElementById('deckList');
-if(!el)return;
-el.innerHTML=list.map(c=>`
-<div class="word">
-<b>${esc(c.en)}</b>
-<div>${esc(c.zh)}</div>
-<div class="small">${c.next?'下次复习：'+c.next:'尚未复习'} · 间隔 ${c.interval||0} 天</div>
-<button class="danger" style="padding:8px 12px;margin-top:8px" onclick="deleteCard('${c.id}')">删除</button>
-</div>`).join('')||'<p class="small">词库为空</p>'
+if(!window.Tesseract){
+$('status').textContent='OCR组件加载失败，请检查网络后刷新。';
+return;
 }
-
-function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function deleteCard(id){if(confirm('删除这张卡片？')){cards=cards.filter(c=>c.id!==id);save()}}
-
-// OCR engine loading
-async function loadOCR(){
-if(window.Tesseract)return;
-await new Promise((ok,no)=>{
-let s=document.createElement('script');
-s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-s.onload=ok;s.onerror=no;
-document.head.appendChild(s)
-})
-}
-
-// Image preprocessing
-function preprocess(file){
-return new Promise(resolve=>{
-let img=new Image(),url=URL.createObjectURL(file);
-img.onload=()=>{
-let scale=Math.max(1.5,Math.min(3,2200/Math.max(img.width,img.height)));
-let canvas=document.createElement('canvas');
-canvas.width=Math.round(img.width*scale);
-canvas.height=Math.round(img.height*scale);
-let ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=true;
-ctx.imageSmoothingQuality='high';
-ctx.drawImage(img,0,0,canvas.width,canvas.height);
-let data=ctx.getImageData(0,0,canvas.width,canvas.height);
-for(let i=0;i<data.data.length;i+=4){
-let v=(data.data[i]*.299+data.data[i+1]*.587+data.data[i+2]*.114);
-v=Math.max(0,Math.min(255,(v-128)*1.45+128));
-data.data[i]=data.data[i+1]=data.data[i+2]=v
-}
-ctx.putImageData(data,0,0);
-URL.revokeObjectURL(url);
-resolve(canvas)
-};
-img.onerror=()=>resolve(file);
-img.src=url
-})
-}
-
-async function recognize(){
-let files=[...document.getElementById('files').files];
-if(!files.length){toast('请先选择图片');return}
-let btn=document.getElementById('ocrBtn'),status=document.getElementById('ocrStatus');
-btn.disabled=true;pending=[];
+$('ocrBtn').disabled=true;
+$('progress').classList.remove('hide');
+$('status').textContent='正在识别整张图片中的英文…';
 try{
-await loadOCR();
-let worker=await Tesseract.createWorker('chi_sim+eng');
-await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:'6'});
-for(let i=0;i<files.length;i++){
-status.textContent=`正在整图识别 ${i+1}/${files.length}：${files[i].name}`;
-let img=await preprocess(files[i]);
-let result=await worker.recognize(img);
-pending.push(...parseOCR(result.data));
-}
-await worker.terminate();
-pending=dedupe(pending);
-status.textContent=`完成：识别并配对 ${pending.length} 个候选词条。中文可能有误，请核对后保存。`;
-renderPending()
-}catch(e){
-status.textContent='识别失败：'+e.message+'。请检查网络或尝试粘贴文本解析。'
-}finally{btn.disabled=false}
-}
-
-function parseOCR(data){
-let lines=(data.lines||[]).map(l=>({text:(l.text||'').trim(),bbox:l.bbox,conf:l.confidence})).filter(l=>l.text&&l.bbox);
-if(!lines.length)return [];
-lines.sort((a,b)=>((a.bbox.y0+a.bbox.y1)/2)-((b.bbox.y0+b.bbox.y1)/2));
-let rows=lines.map(l=>({...l,cy:(l.bbox.y0+l.bbox.y1)/2,h:l.bbox.y1-l.bbox.y0}));
-let out=[],usedZh=new Set();
-
-for(let i=0;i<rows.length;i++){
-let enLine=rows[i],en=cleanEnglish(enLine.text);
-if(!isEnglishLine(en))continue;
-let best=-1,bestScore=Infinity;
-
-for(let j=i+1;j<rows.length;j++){
-let candidate=rows[j],gap=candidate.cy-enLine.cy;
-if(gap<=0)continue;
-if(gap>Math.max(enLine.h*5,130))break;
-if(isEnglishLine(candidate.text))break;
-if(!hasChinese(candidate.text))continue;
-if(usedZh.has(j))continue;
-let score=gap/Math.max(enLine.h,1);
-if(score<bestScore){bestScore=score;best=j}
-}
-
-if(best>=0){
-let zh=cleanChinese(rows[best].text);
-if(zh){out.push({en,zh});usedZh.add(best)}
-}
-}
-return out
-}
-
-function isEnglishLine(s){
-s=String(s||'').trim();
-return /^[A-Za-z][A-Za-z0-9'’\-.,!? ]{0,70}$/.test(s)&&/[A-Za-z]/.test(s)&&!hasChinese(s)
-}
-function isEnglish(s){return isEnglishLine(s)}
-function hasChinese(s){return /[\u4e00-\u9fff]/.test(s)}
-function cleanEnglish(s){return String(s||'').replace(/[•·|]/g,'').replace(/\s+/g,' ').replace(/^[^A-Za-z]+/,'').replace(/[.,:;!?]+$/,'').trim()}
-function cleanChinese(s){return String(s||'').replace(/[•·|]/g,'').replace(/\s+/g,' ').trim()}
-
-function dedupe(a){
-let seen=new Set();
-return a.filter(x=>x.en&&x.zh&&!seen.has(x.en.toLowerCase())&&(seen.add(x.en.toLowerCase()),true))
-}
-
-function renderPending(){
-let el=document.getElementById('preview');
-if(!pending.length){
-el.innerHTML='<p class="small">没有提取到成对词条。可以试试粘贴文本解析。</p>';
-return
-}
-el.innerHTML='<h3>核对识别结果 ('+pending.length+')</h3>'+pending.map((c,i)=>`
-<div class="word">
-<label>英文</label><input value="${esc(c.en)}" id="p_en_${i}">
-<label>中文</label><input value="${esc(c.zh)}" id="p_zh_${i}">
-<button class="danger" onclick="pending.splice(${i},1);renderPending()">移除</button>
-</div>`).join('')+'<button style="width:100%;margin-top:10px" onclick="savePending()">保存全部到词库</button>'
-}
-
-function savePending(){
-let arr=pending.map((c,i)=>({
-en:document.getElementById('p_en_'+i).value.trim(),
-zh:document.getElementById('p_zh_'+i).value.trim()
-})).filter(c=>c.en&&c.zh);
-let exists=new Set(cards.map(c=>c.en.toLowerCase()));
-let n=0;
-arr.forEach(c=>{
-if(!exists.has(c.en.toLowerCase())){
-cards.push({id:crypto.randomUUID(),en:c.en,zh:c.zh,next:dayKey(new Date()),interval:0,reps:0});
-n++
+let worker=await Tesseract.createWorker('eng',1,{
+logger:m=>{
+if(m.status==='recognizing text')
+$('progress').value=Math.round((m.progress||0)*100);
 }
 });
-pending=[];
-document.getElementById('preview').innerHTML='';
-save();
-toast(`保存 ${n} 张卡片`)
+let {data}=await worker.recognize(imageData);
+await worker.terminate();
+scanWords=cleanWords(data.text);
+if(!scanWords.length){
+$('status').textContent='没有提取到足够清晰的英文。尝试裁剪图片、提高亮度或上传更清晰的版本。';
+$('results').classList.add('hide');
+return;
 }
-
-function clearImport(){
-pending=[];
-document.getElementById('preview').innerHTML='';
-document.getElementById('ocrStatus').textContent='';
-document.getElementById('files').value=''
-}
-
-function parsePaste(){
-let t=document.getElementById('pasteText').value.split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];
-for(let i=0;i<t.length;i++){
-if(isEnglish(t[i])){
-let zh='';
-for(let j=i+1;j<Math.min(t.length,i+3);j++){
-if(hasChinese(t[j])){zh=t[j];break}
-if(isEnglish(t[j]))break
-}
-if(zh)out.push({en:cleanEnglish(t[i]),zh:cleanChinese(zh)})
-}
-}
-pending=dedupe(out);
-renderPending();
-toast('解析出 '+pending.length+' 个词条')
-}
-
-function startReview(){reviewQueue=cards.filter(due);showPage('review');nextReview()}
-function nextReview(){
-let el=document.getElementById('reviewArea');
-if(!reviewQueue.length){
-el.innerHTML='<div class="center"><h3>🎉 今日复习完成</h3><p>没有待复习卡片了。</p><button onclick="showPage(\'home\')">返回首页</button></div>';
-return
-}
-reviewCurrent=reviewQueue.shift();
-el.innerHTML=`<div class="small">剩余 ${reviewQueue.length+1} 张</div>
-<div class="reviewitem center">
-<h2>${esc(reviewCurrent.en)}</h2>
-<button class="secondary" onclick="speak('${reviewCurrent.en.replace(/'/g,"\\'")}')">🔊 发音</button>
-<div id="answer" class="hidden" style="font-size:22px;margin:18px">${esc(reviewCurrent.zh)}</div>
-</div>
-<button style="width:100%" onclick="document.getElementById('answer').classList.remove('hidden')">显示中文</button>
-<div class="row" style="margin-top:10px">
-<button class="secondary" onclick="grade(0)">忘记</button>
-<button class="secondary" onclick="grade(1)">困难</button>
-<button onclick="grade(2)">记住</button>
-<button onclick="grade(3)">简单</button>
-</div>`
-}
-
-function speak(s){
-if('speechSynthesis'in window){
-let u=new SpeechSynthesisUtterance(s);
-u.lang='en-US';
-speechSynthesis.speak(u)
+$('results').classList.remove('hide');
+renderScanRows();
+$('count').textContent=scanWords.length+' 个词';
+$('status').textContent='识别完成，共 '+scanWords.length+' 个候选词。正在尝试翻译…';
+await translateAll();
+$('status').textContent='识别完成。请检查翻译后保存。';
+}catch(e){
+$('status').textContent='识别出错：'+(e.message||e);
+}finally{
+$('ocrBtn').disabled=false;
+$('progress').classList.add('hide');
 }
 }
 
-function grade(g){
-let c=reviewCurrent;
-if(g===0)c.interval=1;
-else if(g===1)c.interval=Math.max(1,(c.interval||1)*1.3);
-else if(g===2)c.interval=Math.max(3,(c.interval||1)*2);
-else c.interval=Math.max(7,(c.interval||1)*2.5);
-c.interval=Math.round(c.interval);
-c.reps=(c.reps||0)+1;
-let d=new Date();
-d.setDate(d.getDate()+c.interval);
-c.next=dayKey(d);
-save();
-nextReview()
+function renderScanRows(){
+$('tbody').innerHTML=scanWords.map((w,i)=>
+`<tr>
+<td><input value="${esc(w)}" data-en="${i}"></td>
+<td><input placeholder="中文释义" data-zh="${i}"></td>
+<td><button class="danger" onclick="removeScan(${i})">删除</button></td>
+</tr>`).join('');
 }
 
-function exportDeck(){
-let blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'});
-let url=URL.createObjectURL(blob);
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function removeScan(i){
+scanWords.splice(i,1);
+renderScanRows();
+$('count').textContent=scanWords.length+' 个词';
+}
+
+async function translateOne(word){
+try{
+let url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=en|zh-CN';
+let r=await fetch(url);
+let j=await r.json();
+let t=j?.responseData?.translatedText||'';
+return t.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+}catch{
+return '';
+}
+}
+
+async function translateAll(){
+let inputs=[...document.querySelectorAll('[data-en]')];
+$('status').textContent='正在翻译 '+inputs.length+' 个词，请稍候…';
+for(let i=0;i<inputs.length;i++){
+let word=inputs[i].value.trim();
+let z=document.querySelector(`[data-zh="${inputs[i].dataset.en}"]`);
+if(!word||!z||z.value.trim())continue;
+z.value=await translateOne(word);
+$('status').textContent=`翻译进度 ${i+1}/${inputs.length}`;
+await new Promise(r=>setTimeout(r,350));
+}
+}
+
+function saveWords(){
+let rows=[...document.querySelectorAll('[data-en]')],added=0;
+rows.forEach(inp=>{
+let en=inp.value.trim();
+let zh=document.querySelector(`[data-zh="${inp.dataset.en}"]`)?.value.trim();
+if(!en)return;
+let exists=vocab.some(v=>v.en.toLowerCase()===en.toLowerCase());
+if(!exists){
+vocab.push({en,zh:zh||'',due:Date.now(),interval:0,ease:2.5,seen:0});
+added++;
+}else{
+let old=vocab.find(v=>v.en.toLowerCase()===en.toLowerCase());
+if(zh&&!old.zh)old.zh=zh;
+}
+});
+persist();
+$('status').textContent=`已保存 ${added} 个新词。重复词自动跳过。`;
+}
+
+function clearScan(){
+$('file').value='';
+$('preview').classList.add('hide');
+$('results').classList.add('hide');
+$('status').textContent='';
+scanWords=[];
+imageData=null;
+}
+
+function renderList(){
+let q=$('search').value?.toLowerCase()||'';
+let items=vocab.filter(v=>v.en.toLowerCase().includes(q)||(v.zh||'').includes(q));
+$('listInfo').textContent=`共 ${vocab.length} 个词`;
+if(!items.length){
+$('wordlist').innerHTML='<p class="muted">词库为空或没有匹配结果。</p>';
+return;
+}
+$('wordlist').innerHTML='<table><thead><tr><th>English</th><th>中文</th><th>复习</th><th></th></tr></thead><tbody>'+
+items.map(v=>`<tr>
+<td>${esc(v.en)}</td>
+<td>${esc(v.zh||'')}</td>
+<td>${v.seen||0}</td>
+<td><button class="danger" onclick="deleteWord('${encodeURIComponent(v.en)}')">删除</button></td>
+</tr>`).join('')+'</tbody></table>';
+}
+
+function deleteWord(s){
+let w=decodeURIComponent(s);
+vocab=vocab.filter(v=>v.en!==w);
+persist();
+}
+
+function clearWords(){
+if(confirm('确定清空全部词库吗？')){
+vocab=[];
+persist();
+}
+}
+
+function updateStudyInfo(){
+let due=vocab.filter(v=>(v.due||0)<=Date.now()).length;
+$('studyInfo').textContent=`词库 ${vocab.length} 个 · 今日待复习 ${due} 个`;
+}
+
+function startStudy(){
+studyQueue=vocab.filter(v=>(v.due||0)<=Date.now());
+if(!studyQueue.length)studyQueue=[...vocab];
+studyQueue.sort(()=>Math.random()-.5);
+studyIndex=0;
+showAnswer=false;
+drawStudy();
+}
+
+function drawStudy(){
+let box=$('studyBox');
+if(!studyQueue.length){
+box.innerHTML='<p>词库还是空的，先去识别或添加单词吧。</p>';
+return;
+}
+if(studyIndex>=studyQueue.length){
+box.innerHTML='<h3>🎉 本轮完成！</h3><p>继续保持，记忆会逐渐牢固。</p><button onclick="startStudy()">再来一轮</button>';
+updateStudyInfo();
+return;
+}
+let v=studyQueue[studyIndex];
+box.innerHTML=`<div class="muted">${studyIndex+1} / ${studyQueue.length}</div>
+<div class="word">${esc(v.en)}</div>
+${showAnswer?`<div style="font-size:22px">${esc(v.zh||'暂无释义')}</div>`:'<button class="secondary" onclick="reveal()">显示中文</button>'}
+${showAnswer?'<div class="row"><button class="ghost" onclick="grade(0)">忘记</button><button class="secondary" onclick="grade(1)">有点印象</button><button onclick="grade(2)">记住了</button></div>':''}`;
+}
+
+function reveal(){
+showAnswer=true;
+drawStudy();
+}
+
+function grade(level){
+let v=studyQueue[studyIndex],now=Date.now();
+v.seen=(v.seen||0)+1;
+if(level===0){
+v.interval=0;
+v.due=now+5*60*1000;
+}else if(level===1){
+v.interval=Math.max(1,(v.interval||0)+1);
+v.due=now+v.interval*24*60*60*1000;
+}else{
+v.interval=Math.max(1,Math.round((v.interval||0)*v.ease));
+v.interval=Math.max(1,v.interval);
+v.ease=Math.min(3.2,(v.ease||2.5)+.1);
+v.due=now+v.interval*24*60*60*1000;
+}
+persist();
+studyIndex++;
+showAnswer=false;
+drawStudy();
+}
+
+function exportCSV(){
+let csv='English,Chinese\n'+vocab.map(v=>`"${v.en.replace(/"/g,'""')}","${(v.zh||'').replace(/"/g,'""')}"`).join('\n');
+download(csv,'wordloop_words.csv','text/csv;charset=utf-8');
+}
+
+function download(s,n,t){
+let b=new Blob(['\ufeff'+s],{type:t});
+let u=URL.createObjectURL(b);
 let a=document.createElement('a');
-a.href=url;a.download='WordLoop-backup.json';
+a.href=u;
+a.download=n;
 a.click();
-URL.revokeObjectURL(url)
+URL.revokeObjectURL(u);
 }
 
-function importBackup(e){
-let f=e.target.files[0];if(!f)return;
-let r=new FileReader();
-r.onload=()=>{
-try{let arr=JSON.parse(r.result);if(!Array.isArray(arr))throw Error();cards=arr;save();toast('备份导入成功')}
-catch{toast('备份文件格式不正确')}
+function importCSVClick(){
+$('csvFile').click();
+}
+
+function importCSV(e){
+let f=e.target.files[0];
+if(!f)return;
+let reader=new FileReader;
+reader.onload=()=>{
+let lines=reader.result.split(/\r?\n/).slice(1);
+lines.forEach(l=>{
+let m=l.match(/^\s*"?([^,]*)"?,?\s*"?([^,]*)"?\s*$/);
+if(m&&m[1].trim()&&!vocab.some(v=>v.en.toLowerCase()===m[1].trim().toLowerCase()))
+vocab.push({en:m[1].trim(),zh:m[2].trim(),due:Date.now(),interval:0,ease:2.5,seen:0});
+});
+persist();
+e.target.value='';
+alert('导入完成');
 };
-r.readAsText(f)
+reader.readAsText(f);
 }
 
-renderAll();
-</script></body></html>
+renderList();
+updateStudyInfo();
+</script>
+</body>
+</html>
