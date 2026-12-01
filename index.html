@@ -1,271 +1,536 @@
-
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#3867e8"><title>WordLoop 5.0</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#3867e8">
+<title>WordLoop 6.0</title>
 <style>
 *{box-sizing:border-box}
-:root{--blue:#3867e8;--bg:#f3f6fc;--ink:#17233b;--muted:#64748b;--white:#fff}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:100px}
-header{background:linear-gradient(135deg,#3867e8,#7254d8);color:white;padding:26px 20px 30px;border-radius:0 0 28px 28px}
-header h1{margin:0;font-size:32px}header p{margin:8px 0 0;opacity:.9;font-size:16px}
-.wrap{width:100%;max-width:760px;margin:auto;padding:12px}
-.page{display:none}.page.active{display:block}
-.card{background:white;border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 3px 12px #17233b0b}
-.card h2{font-size:23px;margin:0 0 16px}
-.muted{color:var(--muted)}
-button{border:0;border-radius:18px;padding:18px;background:var(--blue);color:white;font-size:18px;font-weight:750;min-height:62px;cursor:pointer}
-button.secondary{background:#e9efff;color:#244cb7}
-button.ghost{background:#f0f3f9;color:#24344d}
-button.danger{background:#ffe9e9;color:#b42318}
-button:disabled{opacity:.45}
-input,textarea,select{font:inherit;width:100%;padding:17px;border:1px solid #dbe2ef;border-radius:16px;background:white;font-size:18px;margin:7px 0}
-input[type=file]{padding:15px}
-label{font-weight:650;display:block;margin-top:10px}
-.big{font-size:28px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(10px);border-top:1px solid #e1e7f1;display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:5}
-.nav button{background:transparent;color:#53627a;min-height:68px;padding:10px 4px;font-size:15px;flex:1;border-radius:15px}
-.nav button.active{color:var(--blue);background:#edf2ff}
-.nav span{display:block;font-size:24px;margin-bottom:4px}
-.word{font-size:36px;font-weight:850;text-align:center;margin:25px 0}
-.meaning{font-size:26px;text-align:center;min-height:90px}
-.pill{display:inline-block;background:#edf2ff;color:#3867e8;border-radius:20px;padding:8px 13px;font-size:14px}
-.stat{font-size:32px;font-weight:850}
-.progress{height:13px;border-radius:12px;background:#e9edf5;overflow:hidden}
-.progress div{height:100%;background:#3867e8;width:0}
-.listitem{padding:16px;border:1px solid #e5eaf3;border-radius:18px;margin:10px 0}
-.listitem strong{font-size:20px}
-.tiny{font-size:14px}
-.calendarrow{display:flex;justify-content:space-between;align-items:center;padding:16px 10px;border-bottom:1px solid #edf0f5;font-size:17px}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#17233b;color:white;padding:14px 18px;border-radius:16px;z-index:20;display:none;max-width:90%;text-align:center}
-.preview{max-width:100%;max-height:160px;border-radius:12px;margin:5px}
-.smallbtn{padding:12px 15px;min-height:48px;font-size:16px}
-.footerhint{font-size:14px;color:#64748b;line-height:1.6}
-.reviewBtns button{min-height:72px}
-.empty{text-align:center;padding:30px;color:#64748b}
-@media(min-width:600px){.wrap{padding:20px}.card{padding:24px}}
-</style></head><body>
-<div class="toast" id="toast"></div>
-<header><h1>🌱 WordLoop 5.0</h1><p>批量识别 · 间隔复习 · 每日预测</p></header>
+body{margin:0;background:#f4f6fb;color:#202536;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
+header{background:#3867e8;color:#fff;padding:20px 16px 18px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:25px}
+header p{margin:5px 0 0;opacity:.9}
+.wrap{max-width:850px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000b}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;gap:4px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:6}
+.nav button{flex:1;background:#f1f3f9;color:#28334c;padding:15px 4px;font-size:15px;border-radius:14px}
+button{border:0;border-radius:13px;background:#3867e8;color:white;padding:16px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px}
+button.secondary{background:#e9efff;color:#2855cb}
+button.danger{background:#fff0f0;color:#c23b3b}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;border:1px solid #d8deeb;border-radius:12px;padding:15px;font-size:17px;background:white;color:#202536}
+textarea{min-height:130px}
+label{font-weight:600;display:block;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.small{font-size:14px;color:#778197}
+.hidden{display:none!important}
+.page{display:none}
+.page.active{display:block}
+.word{border:1px solid #e5e8f0;border-radius:14px;padding:14px;margin:10px 0}
+.word input{margin:5px 0}
+.tag{display:inline-block;background:#eaf0ff;color:#3867e8;padding:5px 9px;border-radius:99px;font-size:12px}
+.progress{height:10px;background:#edf0f7;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#3867e8}
+.stat{font-size:30px;font-weight:800}
+.reviewitem{padding:20px;border-radius:15px;background:#f7f9ff;margin:10px 0}
+.center{text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202536;color:white;padding:12px 16px;border-radius:12px;z-index:10;display:none;max-width:90%}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌱 WordLoop 6.0</h1>
+<p>截图识别 · 批量导入 · 间隔复习</p>
+</header>
+
 <main class="wrap">
-<section class="page active" id="home">
+
+<section id="home" class="page active">
 <div class="card">
-<h2>📚 今日学习</h2>
 <div class="row">
-<div><div class="stat" id="dueN">0</div><div class="muted">今日待复习</div></div>
-<div><div class="stat" id="totalN">0</div><div class="muted">词库总数</div></div>
-<div><div class="stat" id="newN">0</div><div class="muted">未学习</div></div>
+<div><div class="small">今日待复习</div><div class="stat" id="dueCount">0</div></div>
+<div><div class="small">词库总量</div><div class="stat" id="totalCount">0</div></div>
+<div><div class="small">已掌握</div><div class="stat" id="masterCount">0</div></div>
 </div>
-<div class="progress" style="margin-top:16px"><div id="progress"></div></div>
-<p class="muted" id="progressText">今天的复习进度</p>
-<button style="width:100%;margin-top:8px" onclick="startReview()">开始复习</button>
+<button style="width:100%;margin-top:14px" onclick="startReview()">开始复习</button>
 </div>
-<div class="card"><h2>📅 未来 7 天</h2><div id="forecast"></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showPage('stats')">查看完整预测</button></div>
+
+<div class="card">
+<h3>📅 未来 7 天复习预测</h3>
+<div id="forecast"></div>
+</div>
+
+<div class="card">
+<h3>快捷入口</h3>
+<div class="row">
+<button class="secondary" onclick="showPage('import')">📷 截图导入</button>
+<button class="secondary" onclick="showPage('deck')">📚 我的词库</button>
+</div>
+</div>
 </section>
 
-<section class="page" id="import">
+<section id="import" class="page">
 <div class="card">
-<h2>🖼️ 批量截图识别</h2>
-<label for="files">一次选择多张截图</label>
+<h2>📷 批量截图识别</h2>
+<p class="small">选择多张截图。识别使用 Tesseract.js OCR，建议清晰、文字正向、尽量裁去无关区域。识别后请核对。</p>
+
+<label>选择图片（可多选）</label>
 <input id="files" type="file" accept="image/*" multiple>
-<div id="fileInfo" class="muted">可一次选择多张图片，识别过程需要网络。</div>
-<button style="width:100%;margin-top:12px" onclick="runOCR()">开始批量识别</button>
-<div id="ocrStatus" class="muted" style="margin-top:10px"></div>
-<div id="drafts"></div>
+
+<div class="row" style="margin-top:10px">
+<button onclick="recognize()" id="ocrBtn">开始识别</button>
+<button class="secondary" onclick="clearImport()">清空</button>
 </div>
+
+<div id="ocrStatus" class="small" style="margin:10px 0"></div>
+<div id="preview"></div>
+</div>
+
 <div class="card">
-<h2>✍️ 手动添加</h2>
-<label>英文</label><input id="manualEn" placeholder="例如: apple">
-<label>中文释义</label><input id="manualZh" placeholder="例如: 苹果">
-<button style="width:100%" onclick="manualAdd()">添加卡片</button>
+<h3>手动粘贴文字备选</h3>
+<p class="small">若图片识别不佳，可粘贴 OCR 文字。尽量保持英文行与中文行相邻。</p>
+<textarea id="pasteText" placeholder="例如：
+November
+十一月
+fifth
+第五"></textarea>
+<button style="width:100%;margin-top:8px" onclick="parsePaste()">解析粘贴文本</button>
 </div>
 </section>
 
-<section class="page" id="study"><div class="card"><h2>🎯 复习卡片</h2><div id="reviewArea"><div class="empty">点击首页“开始复习”</div></div></div></section>
-
-<section class="page" id="decks">
+<section id="deck" class="page">
 <div class="card">
-<h2>🗂️ 我的词库</h2>
-<div class="row"><button class="secondary" onclick="exportData()">导出备份</button><button class="ghost" onclick="document.getElementById('backup').click()">导入备份</button><input id="backup" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div>
+<h2>📚 我的词库</h2>
+<input id="deckSearch" placeholder="搜索词汇..." oninput="renderDeck()">
+<div class="row" style="margin-top:10px">
+<button class="secondary" onclick="exportDeck()">导出备份</button>
+<button class="secondary" onclick="document.getElementById('backupFile').click()">导入备份</button>
+<input class="hidden" id="backupFile" type="file" accept="application/json" onchange="importBackup(event)">
+</div>
 <div id="deckList"></div>
 </div>
 </section>
 
-<section class="page" id="stats">
-<div class="card"><h2>📊 复习预测</h2><p class="muted">根据卡片下次复习日期估算。新卡片不计入日期预测。</p><div id="fullForecast"></div></div>
-<div class="card"><h2>数据管理</h2><button class="danger" style="width:100%" onclick="clearAll()">删除全部卡片</button></div>
+<section id="review" class="page">
+<div class="card">
+<h2>🧠 复习</h2>
+<div id="reviewArea"></div>
+</div>
 </section>
+
+<section id="stats" class="page">
+<div class="card">
+<h2>📊 学习统计</h2>
+<div class="row">
+<div><div class="small">词库</div><div class="stat" id="statsTotal">0</div></div>
+<div><div class="small">已掌握</div><div class="stat" id="statsMaster">0</div></div>
+</div>
+<div id="statsForecast"></div>
+</div>
+</section>
+
 </main>
 
 <nav class="nav">
-<button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>首页</button>
-<button data-page="import" onclick="showPage('import')"><span>📷</span>导入</button>
-<button data-page="study" onclick="showPage('study')"><span>🧠</span>复习</button>
-<button data-page="decks" onclick="showPage('decks')"><span>📚</span>词库</button>
-<button data-page="stats" onclick="showPage('stats')"><span>📅</span>预测</button>
+<button onclick="showPage('home')">🏠首页</button>
+<button onclick="showPage('import')">📷导入</button>
+<button onclick="showPage('deck')">📚词库</button>
+<button onclick="showPage('stats')">📊预测</button>
 </nav>
 
+<div id="toast" class="toast"></div>
+
 <script>
-const KEY='wordloop5_cards';
-let cards=JSON.parse(localStorage.getItem(KEY)||'[]'),draft=[];
-let queue=[],current=null,revealed=false;
+const KEY='wordloop_v6';
+let cards=JSON.parse(localStorage.getItem(KEY)||'[]'),
+pending=[],reviewQueue=[],reviewCurrent=null;
 
-function save(){localStorage.setItem(KEY,JSON.stringify(cards));renderAll()}
-function today(){let d=new Date();d.setHours(0,0,0,0);return d.toISOString().slice(0,10)}
-function addDays(n){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function due(c){return !c.next||c.next<=today()}
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-
-function showPage(p){
-document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-document.getElementById(p).classList.add('active');
-document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+function save(){
+localStorage.setItem(KEY,JSON.stringify(cards));
 renderAll()
 }
 
-function renderAll(){
-let dueCards=cards.filter(due),newCards=cards.filter(c=>!c.seen);
-document.getElementById('dueN').textContent=dueCards.length;
-document.getElementById('totalN').textContent=cards.length;
-document.getElementById('newN').textContent=newCards.length;
-let done=cards.filter(c=>c.seen&&c.last===today()).length;
-document.getElementById('progress').style.width=(cards.length?Math.min(100,done/Math.max(1,dueCards.length+done)*100):0)+'%';
-document.getElementById('progressText').textContent=`今天已复习 ${done} 张`;
-renderForecast('forecast',7);renderForecast('fullForecast',30);renderDeck()
+function toast(s){
+let t=document.getElementById('toast');
+t.textContent=s;
+t.style.display='block';
+setTimeout(()=>t.style.display='none',2300)
 }
 
-function renderForecast(id,n){
-let el=document.getElementById(id);if(!el)return;
-let html='';
-for(let i=0;i<n;i++){
-let date=addDays(i),num=cards.filter(c=>c.next===date).length;
-if(i===0)num=cards.filter(due).length;
-html+=`<div class="calendarrow"><span>${i===0?'今天':i===1?'明天':date.slice(5)} <span class="tiny muted">${['日','一','二','三','四','五','六'][new Date(date+'T00:00:00').getDay()]}</span></span><strong>${num} 个</strong></div>`
+function showPage(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+renderAll()
 }
-el.innerHTML=html
+
+function dayKey(d){
+let x=new Date(d);
+x.setHours(0,0,0,0);
+return x.toISOString().slice(0,10)
+}
+
+function due(c){
+return !c.next||c.next<=dayKey(new Date())
+}
+
+function renderAll(){
+let dueN=cards.filter(due).length;
+document.getElementById('dueCount').textContent=dueN;
+document.getElementById('totalCount').textContent=cards.length;
+document.getElementById('masterCount').textContent=cards.filter(c=>c.interval>=30).length;
+document.getElementById('statsTotal').textContent=cards.length;
+document.getElementById('statsMaster').textContent=cards.filter(c=>c.interval>=30).length;
+renderForecast();
+renderDeck();
+renderStatsForecast()
+}
+
+function forecast(){
+let a=[];
+for(let i=0;i<7;i++){
+let d=new Date();
+d.setDate(d.getDate()+i);
+let k=dayKey(d);
+a.push({
+key:k,
+label:i===0?'今天':i===1?'明天':`${d.getMonth()+1}/${d.getDate()}`,
+count:cards.filter(c=>c.next===k||(!c.next&&i===0)).length
+})
+}
+return a
+}
+
+function renderForecast(){
+let f=forecast();
+document.getElementById('forecast').innerHTML=f.map(x=>`
+<div style="margin:12px 0">
+<div class="row"><b>${x.label}</b><span style="text-align:right">${x.count} 个</span></div>
+<div class="progress"><div style="width:${Math.min(100,x.count*5)}%"></div></div>
+</div>`).join('')
+}
+
+function renderStatsForecast(){
+document.getElementById('statsForecast').innerHTML='<h3>未来7天</h3>'+forecast().map(x=>`
+<div class="row" style="padding:9px;border-bottom:1px solid #eee">
+<b>${x.label}</b><span style="text-align:right">${x.count} 个单词</span>
+</div>`).join('')
 }
 
 function renderDeck(){
+let q=(document.getElementById('deckSearch')?.value||'').toLowerCase();
+let list=cards.filter(c=>c.en.toLowerCase().includes(q)||c.zh.toLowerCase().includes(q));
 let el=document.getElementById('deckList');
-if(!cards.length){el.innerHTML='<div class="empty">词库还是空的，去导入截图吧！</div>';return}
-el.innerHTML=cards.map((c,i)=>`<div class="listitem"><strong>${esc(c.en)}</strong><div>${esc(c.zh)}</div><div class="tiny muted">${c.seen?'复习过 · 下次 '+(c.next||'未安排'):'新卡片'}</div><button class="ghost smallbtn" onclick="editCard(${i})">编辑</button> <button class="danger smallbtn" onclick="removeCard(${i})">删除</button></div>`).join('')
+if(!el)return;
+el.innerHTML=list.map(c=>`
+<div class="word">
+<b>${esc(c.en)}</b>
+<div>${esc(c.zh)}</div>
+<div class="small">${c.next?'下次复习：'+c.next:'尚未复习'} · 间隔 ${c.interval||0} 天</div>
+<button class="danger" style="padding:8px 12px;margin-top:8px" onclick="deleteCard('${c.id}')">删除</button>
+</div>`).join('')||'<p class="small">词库为空</p>'
 }
 
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"\'":'&#39;'}[c]))}
-
-function manualAdd(){
-let en=document.getElementById('manualEn').value.trim(),zh=document.getElementById('manualZh').value.trim();
-if(!en||!zh)return toast('请填写英文和中文');
-if(cards.some(c=>c.en.toLowerCase()===en.toLowerCase()))return toast('这个单词已存在');
-cards.push({en,zh,next:today(),seen:false,interval:0,ease:2.5});
-save();document.getElementById('manualEn').value='';document.getElementById('manualZh').value='';toast('已添加')
+function esc(s){
+return String(s||'').replace(/[&<>"']/g,m=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[m]))
 }
 
-function editCard(i){
-let c=cards[i],en=prompt('修改英文',c.en);if(en===null)return;
-let zh=prompt('修改中文',c.zh);if(zh===null)return;
-c.en=en.trim();c.zh=zh.trim();save()
+function deleteCard(id){
+if(confirm('删除这张卡片？')){
+cards=cards.filter(c=>c.id!==id);
+save()
 }
-function removeCard(i){if(confirm('删除这张卡片？')){cards.splice(i,1);save()}}
-
-function startReview(){
-queue=cards.filter(due).sort((a,b)=>(a.seen?1:0)-(b.seen?1:0));
-showPage('study');nextCard()
-}
-function nextCard(){
-revealed=false;current=queue.shift()||null;
-let a=document.getElementById('reviewArea');
-if(!current){a.innerHTML='<div class="empty">🎉 今天没有待复习卡片！</div>';return}
-a.innerHTML=`<div class="pill">剩余 ${queue.length+1}</div><div class="word">${esc(current.en)}</div><button class="secondary" style="width:100%" onclick="reveal()">显示中文释义</button><div class="meaning" id="meaning"></div><div class="reviewBtns row" id="rate" style="display:none"><button class="danger" onclick="rate(0)">忘记</button><button class="ghost" onclick="rate(1)">一般</button><button onclick="rate(2)">记住</button></div>`
-}
-function reveal(){document.getElementById('meaning').textContent=current.zh;document.getElementById('rate').style.display='flex';revealed=true}
-
-function rate(v){
-if(!current)return;
-let days=v===0?1:v===1?Math.max(1,Math.round((current.interval||1)*1.5)):Math.max(2,Math.round((current.interval||1)*2.5));
-current.interval=days;current.seen=true;
-current.ease=Math.max(1.3,(current.ease||2.5)+(v===2?.1:v===0?-.2:0));
-current.next=addDays(days);current.last=today();
-save();nextCard()
 }
 
-function parseLines(text){
-let lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[];
+// OCR加载
+async function loadOCR(){
+if(window.Tesseract)return;
+await new Promise((ok,no)=>{
+let s=document.createElement('script');
+s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+s.onload=ok;
+s.onerror=no;
+document.head.appendChild(s)
+})
+}
+
+// 图片预处理
+function preprocess(file){
+return new Promise(resolve=>{
+let img=new Image(),url=URL.createObjectURL(file);
+img.onload=()=>{
+let scale=Math.min(2.5,1600/Math.max(img.width,img.height));
+let canvas=document.createElement('canvas');
+canvas.width=img.width*scale;
+canvas.height=img.height*scale;
+let ctx=canvas.getContext('2d');
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+let data=ctx.getImageData(0,0,canvas.width,canvas.height);
+for(let i=0;i<data.data.length;i+=4){
+let v=(data.data[i]*.299+data.data[i+1]*.587+data.data[i+2]*.114);
+v=v>160?255:v<100?0:v;
+data.data[i]=data.data[i+1]=data.data[i+2]=v
+}
+ctx.putImageData(data,0,0);
+URL.revokeObjectURL(url);
+resolve(canvas)
+};
+img.onerror=()=>resolve(file);
+img.src=url
+})
+}
+
+async function recognize(){
+let files=[...document.getElementById('files').files];
+if(!files.length){toast('请先选择图片');return}
+
+let btn=document.getElementById('ocrBtn'),
+status=document.getElementById('ocrStatus');
+btn.disabled=true;
+pending=[];
+
+try{
+await loadOCR();
+let worker=await Tesseract.createWorker('eng+chi_sim');
+
+for(let i=0;i<files.length;i++){
+status.textContent=`正在识别 ${i+1}/${files.length}：${files[i].name}`;
+let img=await preprocess(files[i]);
+let result=await worker.recognize(img);
+pending.push(...parseOCR(result.data));
+}
+
+await worker.terminate();
+pending=dedupe(pending);
+status.textContent=`识别完成，共提取 ${pending.length} 个候选词。请检查后保存。`;
+renderPending()
+}catch(e){
+status.textContent='识别失败：'+e.message+'。请检查网络或使用粘贴文字解析。'
+}finally{
+btn.disabled=false
+}
+}
+
+function parseOCR(data){
+let lines=(data.lines||[]).map(l=>({
+text:l.text.trim(),
+bbox:l.bbox,
+conf:l.confidence
+})).filter(l=>l.text);
+
+if(!lines.length)lines=data.words.map(w=>({
+text:w.text.trim(),
+bbox:w.bbox,
+conf:w.confidence
+}));
+
+let out=[];
+
 for(let i=0;i<lines.length;i++){
-let line=lines[i].replace(/[|•·]/g,' ').trim();
-let m=line.match(/^([A-Za-z][A-Za-z\s'-]{0,40})\s+(.{1,50})$/);
-if(m&&/[\u4e00-\u9fff]/.test(m[2])){out.push({en:m[1].trim(),zh:m[2].trim()});continue}
-if(/^[A-Za-z][A-Za-z '-]{0,40}$/.test(line)){
-let next=lines[i+1]||'';
-if(/[\u4e00-\u9fff]/.test(next)&&next.length<100){out.push({en:line,zh:next});i++}
-}else{
-let split=line.match(/^([A-Za-z][A-Za-z '-]{0,40})[：:，,\-–—]+(.+)$/);
-if(split&&/[\u4e00-\u9fff]/.test(split[2]))out.push({en:split[1].trim(),zh:split[2].trim()})
+let en=lines[i].text.replace(/^[\s•·]+/,'').trim();
+if(!isEnglish(en))continue;
+
+let zh='';
+for(let j=i+1;j<Math.min(lines.length,i+3);j++){
+let candidate=lines[j].text;
+if(hasChinese(candidate)){zh=candidate;break}
+if(isEnglish(candidate))break
 }
+
+if(zh)out.push({en:cleanEnglish(en),zh:cleanChinese(zh)})
 }
 return out
 }
 
-function dedup(arr){
-let seen=new Set();
-return arr.filter(x=>x.en&&x.zh&&!seen.has(x.en.toLowerCase())&&(seen.add(x.en.toLowerCase()),true))
+function isEnglish(s){
+return /^[A-Za-z][A-Za-z0-9'’\-.,!? ]{0,60}$/.test(s)&&/[A-Za-z]/.test(s)
 }
 
-document.getElementById('files').addEventListener('change',e=>{
-let f=e.target.files;
-document.getElementById('fileInfo').textContent=f.length?`已选择 ${f.length} 张图片`:'请选择图片'
+function hasChinese(s){
+return /[\u4e00-\u9fff]/.test(s)
+}
+
+function cleanEnglish(s){
+return s.replace(/[•·|]/g,'').replace(/\s+/g,' ').replace(/[.,:;!?]+$/,'').trim()
+}
+
+function cleanChinese(s){
+return s.replace(/[•·|]/g,'').replace(/\s+/g,' ').trim()
+}
+
+function dedupe(a){
+let seen=new Set();
+return a.filter(x=>x.en&&x.zh&&!seen.has(x.en.toLowerCase())&&(seen.add(x.en.toLowerCase()),true))
+}
+
+function renderPending(){
+let el=document.getElementById('preview');
+if(!pending.length){
+el.innerHTML='<p class="small">没有提取到成对词条。可以试试粘贴文本解析。</p>';
+return
+}
+
+el.innerHTML='<h3>核对识别结果 ('+pending.length+')</h3>'+pending.map((c,i)=>`
+<div class="word">
+<label>英文</label>
+<input value="${esc(c.en)}" id="p_en_${i}">
+<label>中文</label>
+<input value="${esc(c.zh)}" id="p_zh_${i}">
+<button class="danger" onclick="pending.splice(${i},1);renderPending()">移除</button>
+</div>`).join('')+
+'<button style="width:100%;margin-top:10px" onclick="savePending()">保存全部到词库</button>'
+}
+
+function savePending(){
+let arr=pending.map((c,i)=>({
+en:document.getElementById('p_en_'+i).value.trim(),
+zh:document.getElementById('p_zh_'+i).value.trim()
+})).filter(c=>c.en&&c.zh);
+
+let exists=new Set(cards.map(c=>c.en.toLowerCase()));
+let n=0;
+
+arr.forEach(c=>{
+if(!exists.has(c.en.toLowerCase())){
+cards.push({
+id:crypto.randomUUID(),
+en:c.en,
+zh:c.zh,
+next:dayKey(new Date()),
+interval:0,
+reps:0
+});
+n++
+}
 });
 
-async function runOCR(){
-let files=[...document.getElementById('files').files];
-if(!files.length)return toast('请先选择图片');
-if(!window.Tesseract)return toast('OCR组件加载失败，请刷新或检查网络');
-draft=[];let status=document.getElementById('ocrStatus');
-status.textContent='准备识别…';
-for(let i=0;i<files.length;i++){
-status.textContent=`正在识别第 ${i+1}/${files.length} 张…`;
-try{
-let res=await Tesseract.recognize(files[i],'eng+chi_sim');
-draft.push(...parseLines(res.data.text));
-}catch(err){console.error(err);status.textContent=`第 ${i+1} 张识别失败，请尝试更清晰的截图`}
-}
-draft=dedup(draft);
-status.textContent=`识别完成，找到 ${draft.length} 组可能的中英文配对。请检查后保存。`;
-renderDrafts()
+pending=[];
+document.getElementById('preview').innerHTML='';
+save();
+toast(`保存 ${n} 张新卡片`)
 }
 
-function renderDrafts(){
-let el=document.getElementById('drafts');
-if(!draft.length){el.innerHTML='<p class="muted">没有找到配对内容。截图文字较复杂时，可以在这里手动添加。</p>';return}
-el.innerHTML=`<h3>检查识别结果 (${draft.length})</h3>`+
-draft.map((x,i)=>`<div class="listitem"><label>英文</label><input id="dEn${i}" value="${esc(x.en)}"><label>中文</label><input id="dZh${i}" value="${esc(x.zh)}"><button class="danger smallbtn" onclick="draft.splice(${i},1);renderDrafts()">移除</button></div>`).join('')+
-`<button style="width:100%;margin-top:12px" onclick="saveDrafts()">保存全部识别卡片</button>`
-}
-
-function saveDrafts(){
-let added=0;
-draft=draft.map((x,i)=>({en:document.getElementById('dEn'+i).value.trim(),zh:document.getElementById('dZh'+i).value.trim()})).filter(x=>x.en&&x.zh);
-for(let x of draft){
-if(!cards.some(c=>c.en.toLowerCase()===x.en.toLowerCase())){
-cards.push({...x,next:today(),seen:false,interval:0,ease:2.5});added++
-}
-}
-save();draft=[];document.getElementById('drafts').innerHTML='';
+function clearImport(){
+pending=[];
+document.getElementById('preview').innerHTML='';
 document.getElementById('ocrStatus').textContent='';
-document.getElementById('files').value='';
-toast(`成功保存 ${added} 张新卡片`)
+document.getElementById('files').value=''
 }
 
-function exportData(){
-let blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'});
-let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WordLoop-backup.json';a.click();URL.revokeObjectURL(a.href)
+function parsePaste(){
+let t=document.getElementById('pasteText').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+let out=[];
+
+for(let i=0;i<t.length;i++){
+if(isEnglish(t[i])){
+let zh='';
+for(let j=i+1;j<Math.min(t.length,i+3);j++){
+if(hasChinese(t[j])){zh=t[j];break}
+if(isEnglish(t[j]))break
 }
-function importData(e){
-let f=e.target.files[0];if(!f)return;
+if(zh)out.push({en:cleanEnglish(t[i]),zh:cleanChinese(zh)})
+}
+}
+
+pending=dedupe(out);
+renderPending();
+toast('解析出 '+pending.length+' 个词条')
+}
+
+function startReview(){
+reviewQueue=cards.filter(due);
+showPage('review');
+nextReview()
+}
+
+function nextReview(){
+let el=document.getElementById('reviewArea');
+
+if(!reviewQueue.length){
+el.innerHTML='<div class="center"><h3>🎉 今日复习完成</h3><p>没有待复习卡片了。</p><button onclick="showPage(\'home\')">返回首页</button></div>';
+return
+}
+
+reviewCurrent=reviewQueue.shift();
+
+el.innerHTML=`
+<div class="small">剩余 ${reviewQueue.length+1} 张</div>
+<div class="reviewitem center">
+<h2>${esc(reviewCurrent.en)}</h2>
+<button class="secondary" onclick="speak('${reviewCurrent.en.replace(/'/g,"\\'")}')">🔊 发音</button>
+<div id="answer" class="hidden" style="font-size:22px;margin:18px">${esc(reviewCurrent.zh)}</div>
+</div>
+<button style="width:100%" onclick="document.getElementById('answer').classList.remove('hidden')">显示中文</button>
+<div class="row" style="margin-top:10px">
+<button class="secondary" onclick="grade(0)">忘记</button>
+<button class="secondary" onclick="grade(1)">困难</button>
+<button onclick="grade(2)">记住</button>
+<button onclick="grade(3)">简单</button>
+</div>`
+}
+
+function speak(s){
+if('speechSynthesis'in window){
+let u=new SpeechSynthesisUtterance(s);
+u.lang='en-US';
+speechSynthesis.speak(u)
+}
+}
+
+function grade(g){
+let c=reviewCurrent;
+
+if(g===0)c.interval=1;
+else if(g===1)c.interval=Math.max(1,(c.interval||1)*1.3);
+else if(g===2)c.interval=Math.max(3,(c.interval||1)*2);
+else c.interval=Math.max(7,(c.interval||1)*2.5);
+
+c.interval=Math.round(c.interval);
+c.reps=(c.reps||0)+1;
+
+let d=new Date();
+d.setDate(d.getDate()+c.interval);
+c.next=dayKey(d);
+
+save();
+nextReview()
+}
+
+function exportDeck(){
+let blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'});
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
+a.href=url;
+a.download='WordLoop-backup.json';
+a.click();
+URL.revokeObjectURL(url)
+}
+
+function importBackup(e){
+let f=e.target.files[0];
+if(!f)return;
 let r=new FileReader();
-r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;cards=x;save();toast('备份导入成功')}catch{toast('文件格式不正确')}};
+
+r.onload=()=>{
+try{
+let arr=JSON.parse(r.result);
+if(!Array.isArray(arr))throw Error();
+cards=arr;
+save();
+toast('备份导入成功')
+}catch{
+toast('备份文件格式不正确')
+}
+};
+
 r.readAsText(f)
 }
-function clearAll(){if(confirm('确认删除所有卡片？建议先导出备份。')){cards=[];save();toast('已清空')}}
+
 renderAll();
-</script></body></html>
+</script>
+</body>
+</html>
