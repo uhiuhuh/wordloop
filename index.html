@@ -1,52 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#3867e8">
-<title>WordLoop 6.0</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#3867e8"><title>WordLoop 6.1 全图词表识别</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6fb;color:#202536;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
-header{background:#3867e8;color:#fff;padding:20px 16px 18px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:25px}
-header p{margin:5px 0 0;opacity:.9}
-.wrap{max-width:850px;margin:auto;padding:12px}
-.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000b}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;gap:4px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:6}
-.nav button{flex:1;background:#f1f3f9;color:#28334c;padding:15px 4px;font-size:15px;border-radius:14px}
-button{border:0;border-radius:13px;background:#3867e8;color:white;padding:16px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px}
-button.secondary{background:#e9efff;color:#2855cb}
-button.danger{background:#fff0f0;color:#c23b3b}
-button:disabled{opacity:.5}
-input,textarea,select{width:100%;border:1px solid #d8deeb;border-radius:12px;padding:15px;font-size:17px;background:white;color:#202536}
-textarea{min-height:130px}
-label{font-weight:600;display:block;margin:8px 0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.small{font-size:14px;color:#778197}
-.hidden{display:none!important}
-.page{display:none}
-.page.active{display:block}
-.word{border:1px solid #e5e8f0;border-radius:14px;padding:14px;margin:10px 0}
-.word input{margin:5px 0}
-.tag{display:inline-block;background:#eaf0ff;color:#3867e8;padding:5px 9px;border-radius:99px;font-size:12px}
-.progress{height:10px;background:#edf0f7;border-radius:20px;overflow:hidden}
-.progress div{height:100%;background:#3867e8}
-.stat{font-size:30px;font-weight:800}
-.reviewitem{padding:20px;border-radius:15px;background:#f7f9ff;margin:10px 0}
-.center{text-align:center}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202536;color:white;padding:12px 16px;border-radius:12px;z-index:10;display:none;max-width:90%}
-</style>
-</head>
-<body>
-
-<header>
-<h1>🌱 WordLoop 6.0</h1>
-<p>截图识别 · 批量导入 · 间隔复习</p>
-</header>
-
-<main class="wrap">
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#202536;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}header{background:#3867e8;color:#fff;padding:20px 16px 18px;position:sticky;top:0;z-index:5}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}.wrap{max-width:850px;margin:auto;padding:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #0000000b}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;gap:4px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:6}.nav button{flex:1;background:#f1f3f9;color:#28334c;padding:12px 4px;font-size:13px;border-radius:14px}button{border:0;border-radius:13px;background:#3867e8;color:white;padding:13px 15px;font-size:16px;font-weight:650;cursor:pointer}button.secondary{background:#e9efff;color:#2855cb}button.danger{background:#fff0f0;color:#c23b3b}button:disabled{opacity:.5}input,textarea,select{width:100%;border:1px solid #d8deeb;border-radius:12px;padding:13px;font-size:16px;background:white;color:#202536}textarea{min-height:100px}label{font-weight:600;display:block;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.small{font-size:13px;color:#778197}.hidden{display:none!important}.page{display:none}.page.active{display:block}.word{border:1px solid #e5e8f0;border-radius:14px;padding:12px;margin:9px 0}.word input{margin:4px 0}.tag{display:inline-block;background:#eaf0ff;color:#3867e8;padding:5px 9px;border-radius:99px;font-size:12px}.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden}.progress div{height:100%;background:#3867e8}.stat{font-size:26px;font-weight:800}.reviewitem{padding:18px;border-radius:15px;background:#f7f9ff;margin:10px 0}.center{text-align:center}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#202536;color:white;padding:12px 16px;border-radius:12px;z-index:10;display:none;max-width:90%}
+</style></head><body>
+<header><h1>🌱 WordLoop 6.1</h1><p>整图多词识别 · 中英配对增强 · 批量导入</p></header><main class="wrap">
 
 <section id="home" class="page active">
 <div class="card">
@@ -57,38 +17,20 @@ label{font-weight:600;display:block;margin:8px 0}
 </div>
 <button style="width:100%;margin-top:14px" onclick="startReview()">开始复习</button>
 </div>
-
-<div class="card">
-<h3>📅 未来 7 天复习预测</h3>
-<div id="forecast"></div>
-</div>
-
-<div class="card">
-<h3>快捷入口</h3>
-<div class="row">
-<button class="secondary" onclick="showPage('import')">📷 截图导入</button>
-<button class="secondary" onclick="showPage('deck')">📚 我的词库</button>
-</div>
-</div>
+<div class="card"><h3>📅 未来 7 天复习预测</h3><div id="forecast"></div></div>
+<div class="card"><h3>快捷入口</h3><div class="row"><button class="secondary" onclick="showPage('import')">📷 截图导入</button><button class="secondary" onclick="showPage('deck')">📚 我的词库</button></div></div>
 </section>
 
 <section id="import" class="page">
 <div class="card">
 <h2>📷 批量截图识别</h2>
-<p class="small">选择多张截图。识别使用 Tesseract.js OCR，建议清晰、文字正向、尽量裁去无关区域。识别后请核对。</p>
-
+<p class="small">一次识别图片中整页/整列多个词条，增强中文行识别和中英配对。识别后请核对。</p>
 <label>选择图片（可多选）</label>
 <input id="files" type="file" accept="image/*" multiple>
-
-<div class="row" style="margin-top:10px">
-<button onclick="recognize()" id="ocrBtn">开始识别</button>
-<button class="secondary" onclick="clearImport()">清空</button>
-</div>
-
+<div class="row" style="margin-top:10px"><button onclick="recognize()" id="ocrBtn">开始识别</button><button class="secondary" onclick="clearImport()">清空</button></div>
 <div id="ocrStatus" class="small" style="margin:10px 0"></div>
 <div id="preview"></div>
 </div>
-
 <div class="card">
 <h3>手动粘贴文字备选</h3>
 <p class="small">若图片识别不佳，可粘贴 OCR 文字。尽量保持英文行与中文行相邻。</p>
@@ -114,12 +56,7 @@ fifth
 </div>
 </section>
 
-<section id="review" class="page">
-<div class="card">
-<h2>🧠 复习</h2>
-<div id="reviewArea"></div>
-</div>
-</section>
+<section id="review" class="page"><div class="card"><h2>🧠 复习</h2><div id="reviewArea"></div></div></section>
 
 <section id="stats" class="page">
 <div class="card">
@@ -140,41 +77,17 @@ fifth
 <button onclick="showPage('deck')">📚词库</button>
 <button onclick="showPage('stats')">📊预测</button>
 </nav>
-
 <div id="toast" class="toast"></div>
 
 <script>
 const KEY='wordloop_v6';
-let cards=JSON.parse(localStorage.getItem(KEY)||'[]'),
-pending=[],reviewQueue=[],reviewCurrent=null;
+let cards=JSON.parse(localStorage.getItem(KEY)||'[]'),pending=[],reviewQueue=[],reviewCurrent=null;
 
-function save(){
-localStorage.setItem(KEY,JSON.stringify(cards));
-renderAll()
-}
-
-function toast(s){
-let t=document.getElementById('toast');
-t.textContent=s;
-t.style.display='block';
-setTimeout(()=>t.style.display='none',2300)
-}
-
-function showPage(id){
-document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-renderAll()
-}
-
-function dayKey(d){
-let x=new Date(d);
-x.setHours(0,0,0,0);
-return x.toISOString().slice(0,10)
-}
-
-function due(c){
-return !c.next||c.next<=dayKey(new Date())
-}
+function save(){localStorage.setItem(KEY,JSON.stringify(cards));renderAll()}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');renderAll()}
+function dayKey(d){let x=new Date(d);x.setHours(0,0,0,0);return x.toISOString().slice(0,10)}
+function due(c){return !c.next||c.next<=dayKey(new Date())}
 
 function renderAll(){
 let dueN=cards.filter(due).length;
@@ -183,22 +96,15 @@ document.getElementById('totalCount').textContent=cards.length;
 document.getElementById('masterCount').textContent=cards.filter(c=>c.interval>=30).length;
 document.getElementById('statsTotal').textContent=cards.length;
 document.getElementById('statsMaster').textContent=cards.filter(c=>c.interval>=30).length;
-renderForecast();
-renderDeck();
-renderStatsForecast()
+renderForecast();renderDeck();renderStatsForecast()
 }
 
 function forecast(){
 let a=[];
 for(let i=0;i<7;i++){
-let d=new Date();
-d.setDate(d.getDate()+i);
+let d=new Date();d.setDate(d.getDate()+i);
 let k=dayKey(d);
-a.push({
-key:k,
-label:i===0?'今天':i===1?'明天':`${d.getMonth()+1}/${d.getDate()}`,
-count:cards.filter(c=>c.next===k||(!c.next&&i===0)).length
-})
+a.push({key:k,label:i===0?'今天':i===1?'明天':`${d.getMonth()+1}/${d.getDate()}`,count:cards.filter(c=>c.next===k||(!c.next&&i===0)).length})
 }
 return a
 }
@@ -233,46 +139,37 @@ el.innerHTML=list.map(c=>`
 </div>`).join('')||'<p class="small">词库为空</p>'
 }
 
-function esc(s){
-return String(s||'').replace(/[&<>"']/g,m=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[m]))
-}
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function deleteCard(id){if(confirm('删除这张卡片？')){cards=cards.filter(c=>c.id!==id);save()}}
 
-function deleteCard(id){
-if(confirm('删除这张卡片？')){
-cards=cards.filter(c=>c.id!==id);
-save()
-}
-}
-
-// OCR加载
+// OCR engine loading
 async function loadOCR(){
 if(window.Tesseract)return;
 await new Promise((ok,no)=>{
 let s=document.createElement('script');
 s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-s.onload=ok;
-s.onerror=no;
+s.onload=ok;s.onerror=no;
 document.head.appendChild(s)
 })
 }
 
-// 图片预处理
+// Image preprocessing
 function preprocess(file){
 return new Promise(resolve=>{
 let img=new Image(),url=URL.createObjectURL(file);
 img.onload=()=>{
-let scale=Math.min(2.5,1600/Math.max(img.width,img.height));
+let scale=Math.max(1.5,Math.min(3,2200/Math.max(img.width,img.height)));
 let canvas=document.createElement('canvas');
-canvas.width=img.width*scale;
-canvas.height=img.height*scale;
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
 let ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=true;
+ctx.imageSmoothingQuality='high';
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
 let data=ctx.getImageData(0,0,canvas.width,canvas.height);
 for(let i=0;i<data.data.length;i+=4){
 let v=(data.data[i]*.299+data.data[i+1]*.587+data.data[i+2]*.114);
-v=v>160?255:v<100?0:v;
+v=Math.max(0,Math.min(255,(v-128)*1.45+128));
 data.data[i]=data.data[i+1]=data.data[i+2]=v
 }
 ctx.putImageData(data,0,0);
@@ -287,80 +184,66 @@ img.src=url
 async function recognize(){
 let files=[...document.getElementById('files').files];
 if(!files.length){toast('请先选择图片');return}
-
-let btn=document.getElementById('ocrBtn'),
-status=document.getElementById('ocrStatus');
-btn.disabled=true;
-pending=[];
-
+let btn=document.getElementById('ocrBtn'),status=document.getElementById('ocrStatus');
+btn.disabled=true;pending=[];
 try{
 await loadOCR();
-let worker=await Tesseract.createWorker('eng+chi_sim');
-
+let worker=await Tesseract.createWorker('chi_sim+eng');
+await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:'6'});
 for(let i=0;i<files.length;i++){
-status.textContent=`正在识别 ${i+1}/${files.length}：${files[i].name}`;
+status.textContent=`正在整图识别 ${i+1}/${files.length}：${files[i].name}`;
 let img=await preprocess(files[i]);
 let result=await worker.recognize(img);
 pending.push(...parseOCR(result.data));
 }
-
 await worker.terminate();
 pending=dedupe(pending);
-status.textContent=`识别完成，共提取 ${pending.length} 个候选词。请检查后保存。`;
+status.textContent=`完成：识别并配对 ${pending.length} 个候选词条。中文可能有误，请核对后保存。`;
 renderPending()
 }catch(e){
-status.textContent='识别失败：'+e.message+'。请检查网络或使用粘贴文字解析。'
-}finally{
-btn.disabled=false
-}
+status.textContent='识别失败：'+e.message+'。请检查网络或尝试粘贴文本解析。'
+}finally{btn.disabled=false}
 }
 
 function parseOCR(data){
-let lines=(data.lines||[]).map(l=>({
-text:l.text.trim(),
-bbox:l.bbox,
-conf:l.confidence
-})).filter(l=>l.text);
+let lines=(data.lines||[]).map(l=>({text:(l.text||'').trim(),bbox:l.bbox,conf:l.confidence})).filter(l=>l.text&&l.bbox);
+if(!lines.length)return [];
+lines.sort((a,b)=>((a.bbox.y0+a.bbox.y1)/2)-((b.bbox.y0+b.bbox.y1)/2));
+let rows=lines.map(l=>({...l,cy:(l.bbox.y0+l.bbox.y1)/2,h:l.bbox.y1-l.bbox.y0}));
+let out=[],usedZh=new Set();
 
-if(!lines.length)lines=data.words.map(w=>({
-text:w.text.trim(),
-bbox:w.bbox,
-conf:w.confidence
-}));
+for(let i=0;i<rows.length;i++){
+let enLine=rows[i],en=cleanEnglish(enLine.text);
+if(!isEnglishLine(en))continue;
+let best=-1,bestScore=Infinity;
 
-let out=[];
-
-for(let i=0;i<lines.length;i++){
-let en=lines[i].text.replace(/^[\s•·]+/,'').trim();
-if(!isEnglish(en))continue;
-
-let zh='';
-for(let j=i+1;j<Math.min(lines.length,i+3);j++){
-let candidate=lines[j].text;
-if(hasChinese(candidate)){zh=candidate;break}
-if(isEnglish(candidate))break
+for(let j=i+1;j<rows.length;j++){
+let candidate=rows[j],gap=candidate.cy-enLine.cy;
+if(gap<=0)continue;
+if(gap>Math.max(enLine.h*5,130))break;
+if(isEnglishLine(candidate.text))break;
+if(!hasChinese(candidate.text))continue;
+if(usedZh.has(j))continue;
+let score=gap/Math.max(enLine.h,1);
+if(score<bestScore){bestScore=score;best=j}
 }
 
-if(zh)out.push({en:cleanEnglish(en),zh:cleanChinese(zh)})
+if(best>=0){
+let zh=cleanChinese(rows[best].text);
+if(zh){out.push({en,zh});usedZh.add(best)}
+}
 }
 return out
 }
 
-function isEnglish(s){
-return /^[A-Za-z][A-Za-z0-9'’\-.,!? ]{0,60}$/.test(s)&&/[A-Za-z]/.test(s)
+function isEnglishLine(s){
+s=String(s||'').trim();
+return /^[A-Za-z][A-Za-z0-9'’\-.,!? ]{0,70}$/.test(s)&&/[A-Za-z]/.test(s)&&!hasChinese(s)
 }
-
-function hasChinese(s){
-return /[\u4e00-\u9fff]/.test(s)
-}
-
-function cleanEnglish(s){
-return s.replace(/[•·|]/g,'').replace(/\s+/g,' ').replace(/[.,:;!?]+$/,'').trim()
-}
-
-function cleanChinese(s){
-return s.replace(/[•·|]/g,'').replace(/\s+/g,' ').trim()
-}
+function isEnglish(s){return isEnglishLine(s)}
+function hasChinese(s){return /[\u4e00-\u9fff]/.test(s)}
+function cleanEnglish(s){return String(s||'').replace(/[•·|]/g,'').replace(/\s+/g,' ').replace(/^[^A-Za-z]+/,'').replace(/[.,:;!?]+$/,'').trim()}
+function cleanChinese(s){return String(s||'').replace(/[•·|]/g,'').replace(/\s+/g,' ').trim()}
 
 function dedupe(a){
 let seen=new Set();
@@ -373,16 +256,12 @@ if(!pending.length){
 el.innerHTML='<p class="small">没有提取到成对词条。可以试试粘贴文本解析。</p>';
 return
 }
-
 el.innerHTML='<h3>核对识别结果 ('+pending.length+')</h3>'+pending.map((c,i)=>`
 <div class="word">
-<label>英文</label>
-<input value="${esc(c.en)}" id="p_en_${i}">
-<label>中文</label>
-<input value="${esc(c.zh)}" id="p_zh_${i}">
+<label>英文</label><input value="${esc(c.en)}" id="p_en_${i}">
+<label>中文</label><input value="${esc(c.zh)}" id="p_zh_${i}">
 <button class="danger" onclick="pending.splice(${i},1);renderPending()">移除</button>
-</div>`).join('')+
-'<button style="width:100%;margin-top:10px" onclick="savePending()">保存全部到词库</button>'
+</div>`).join('')+'<button style="width:100%;margin-top:10px" onclick="savePending()">保存全部到词库</button>'
 }
 
 function savePending(){
@@ -390,28 +269,18 @@ let arr=pending.map((c,i)=>({
 en:document.getElementById('p_en_'+i).value.trim(),
 zh:document.getElementById('p_zh_'+i).value.trim()
 })).filter(c=>c.en&&c.zh);
-
 let exists=new Set(cards.map(c=>c.en.toLowerCase()));
 let n=0;
-
 arr.forEach(c=>{
 if(!exists.has(c.en.toLowerCase())){
-cards.push({
-id:crypto.randomUUID(),
-en:c.en,
-zh:c.zh,
-next:dayKey(new Date()),
-interval:0,
-reps:0
-});
+cards.push({id:crypto.randomUUID(),en:c.en,zh:c.zh,next:dayKey(new Date()),interval:0,reps:0});
 n++
 }
 });
-
 pending=[];
 document.getElementById('preview').innerHTML='';
 save();
-toast(`保存 ${n} 张新卡片`)
+toast(`保存 ${n} 张卡片`)
 }
 
 function clearImport(){
@@ -422,9 +291,7 @@ document.getElementById('files').value=''
 }
 
 function parsePaste(){
-let t=document.getElementById('pasteText').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
-let out=[];
-
+let t=document.getElementById('pasteText').value.split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];
 for(let i=0;i<t.length;i++){
 if(isEnglish(t[i])){
 let zh='';
@@ -435,30 +302,20 @@ if(isEnglish(t[j]))break
 if(zh)out.push({en:cleanEnglish(t[i]),zh:cleanChinese(zh)})
 }
 }
-
 pending=dedupe(out);
 renderPending();
 toast('解析出 '+pending.length+' 个词条')
 }
 
-function startReview(){
-reviewQueue=cards.filter(due);
-showPage('review');
-nextReview()
-}
-
+function startReview(){reviewQueue=cards.filter(due);showPage('review');nextReview()}
 function nextReview(){
 let el=document.getElementById('reviewArea');
-
 if(!reviewQueue.length){
 el.innerHTML='<div class="center"><h3>🎉 今日复习完成</h3><p>没有待复习卡片了。</p><button onclick="showPage(\'home\')">返回首页</button></div>';
 return
 }
-
 reviewCurrent=reviewQueue.shift();
-
-el.innerHTML=`
-<div class="small">剩余 ${reviewQueue.length+1} 张</div>
+el.innerHTML=`<div class="small">剩余 ${reviewQueue.length+1} 张</div>
 <div class="reviewitem center">
 <h2>${esc(reviewCurrent.en)}</h2>
 <button class="secondary" onclick="speak('${reviewCurrent.en.replace(/'/g,"\\'")}')">🔊 发音</button>
@@ -483,19 +340,15 @@ speechSynthesis.speak(u)
 
 function grade(g){
 let c=reviewCurrent;
-
 if(g===0)c.interval=1;
 else if(g===1)c.interval=Math.max(1,(c.interval||1)*1.3);
 else if(g===2)c.interval=Math.max(3,(c.interval||1)*2);
 else c.interval=Math.max(7,(c.interval||1)*2.5);
-
 c.interval=Math.round(c.interval);
 c.reps=(c.reps||0)+1;
-
 let d=new Date();
 d.setDate(d.getDate()+c.interval);
 c.next=dayKey(d);
-
 save();
 nextReview()
 }
@@ -504,33 +357,20 @@ function exportDeck(){
 let blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'});
 let url=URL.createObjectURL(blob);
 let a=document.createElement('a');
-a.href=url;
-a.download='WordLoop-backup.json';
+a.href=url;a.download='WordLoop-backup.json';
 a.click();
 URL.revokeObjectURL(url)
 }
 
 function importBackup(e){
-let f=e.target.files[0];
-if(!f)return;
+let f=e.target.files[0];if(!f)return;
 let r=new FileReader();
-
 r.onload=()=>{
-try{
-let arr=JSON.parse(r.result);
-if(!Array.isArray(arr))throw Error();
-cards=arr;
-save();
-toast('备份导入成功')
-}catch{
-toast('备份文件格式不正确')
-}
+try{let arr=JSON.parse(r.result);if(!Array.isArray(arr))throw Error();cards=arr;save();toast('备份导入成功')}
+catch{toast('备份文件格式不正确')}
 };
-
 r.readAsText(f)
 }
 
 renderAll();
-</script>
-</body>
-</html>
+</script></body></html>
