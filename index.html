@@ -5,9 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f7fb">
-<title>WordLoop 10.1</title>
+<title>WordLoop 10.2</title>
 
 <style>
+:root {
+  --purple: #6258df;
+  --purple-light: #efedfc;
+  --bg: #f6f7fb;
+  --text: #20243a;
+  --muted: #9294a3;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -16,6 +25,7 @@
 html {
   width: 100%;
   min-height: 100%;
+  background: var(--bg);
 }
 
 body {
@@ -23,41 +33,70 @@ body {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  background: #f6f7fb;
-  color: #20243a;
+  background: var(--bg);
+  color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont,
-  "Segoe UI", sans-serif;
+    "Segoe UI", sans-serif;
   display: flex;
   flex-direction: column;
 }
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* 顶部标题 */
 
 header {
   background: white;
-  padding: 22px 20px 18px;
+  padding: 20px 20px 18px;
   flex-shrink: 0;
-  z-index: 5;
 }
 
 h1 {
-  font-size: 25px;
   margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+}
+
+.brand-number {
+  color: var(--purple);
 }
 
 .sub {
-  color: #999;
-  font-size: 13px;
   margin-top: 5px;
+  font-size: 14px;
+  color: var(--muted);
 }
+
+/* 页面区域 */
 
 main {
   width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 16px 16px 105px;
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  padding: 16px 14px 20px;
+  margin: 0 auto;
 }
 
 .page {
@@ -68,235 +107,433 @@ main {
 .page.active {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  gap: 14px;
 }
 
+/* 首页：不再使用 space-between 拉出巨大空白 */
+
 #home {
-  justify-content: space-between;
-  gap: 14px;
+  min-height: calc(100dvh - 190px);
+  justify-content: flex-start;
 }
 
 .card {
   background: white;
-  border-radius: 19px;
-  padding: 19px;
-  margin-bottom: 0;
-  box-shadow: 0 4px 18px rgba(30,35,70,.035);
+  border-radius: 22px;
+  padding: 21px;
+  box-shadow: 0 4px 18px rgba(30, 35, 70, .035);
+  min-width: 0;
 }
 
 h2 {
-  font-size: 19px;
   margin: 0 0 15px;
-}
-
-.stat {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 10px;
-}
-
-.stat .card {
-  text-align: center;
-  padding: 15px 5px;
-}
-
-.num {
-  font-size: 25px;
+  font-size: 21px;
+  line-height: 1.35;
   font-weight: 750;
-  color: #6258df;
+}
+
+p {
+  line-height: 1.7;
 }
 
 .small {
-  font-size: 12px;
-  color: #999;
-}
-
-button {
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 17px;
-  background: #6258df;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-button:active {
-  transform: scale(.98);
-}
-
-button.secondary {
-  background: #efedfc;
-  color: #6258df;
-}
-
-button.danger {
-  background: #fff0f0;
-  color: #d44;
-}
-
-button:disabled {
-  opacity: .4;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #e7e7ef;
-  border-radius: 12px;
-  margin: 7px 0 12px;
-  font-size: 15px;
-  background: white;
-  color: #222;
-  outline: none;
-}
-
-input:focus, textarea:focus {
-  border-color: #8178e9;
-}
-
-.actions {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.actions button {
-  flex: 1;
-}
-
-.word {
-  font-size: 31px;
-  font-weight: 750;
-  text-align: center;
-  margin: 30px 0 15px;
-  overflow-wrap: anywhere;
-}
-
-.meaning {
-  text-align: center;
-  color: #6258df;
-  font-size: 20px;
-  margin: 15px 0 24px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .center {
   text-align: center;
 }
 
+/* 首页欢迎卡片 */
+
+.hero {
+  padding: 24px 22px;
+}
+
+.hero h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.hero .progress {
+  margin: 18px 0;
+}
+
+/* 进度条 */
+
 .progress {
-  height: 8px;
-  background: #eee;
-  border-radius: 10px;
+  height: 9px;
+  width: 100%;
+  background: #eeeeF2;
+  border-radius: 99px;
   overflow: hidden;
-  margin: 16px 0;
 }
 
 .progress div {
   height: 100%;
-  background: #6258df;
   width: 0;
-  transition: width .3s;
+  background: var(--purple);
+  border-radius: inherit;
+  transition: width .25s;
 }
 
-.item {
-  padding: 14px 0;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
+/* 统计卡片 */
+
+.stat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  align-items: center;
 }
 
-.item:last-child {
-  border: 0;
-}
-
-.badge {
-  background: #f0efff;
-  color: #6258df;
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 12px;
-}
-
-.file {
-  background: #f5f4ff;
-  padding: 14px;
-  border-radius: 12px;
-}
-
-#feedback {
-  min-height: 28px;
+.stat .card {
+  padding: 19px 5px;
   text-align: center;
-  color: #6258df;
-  margin: 12px 0;
-}
-
-.bottom {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  min-height: 68px;
-  background: white;
   display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 8px 3px calc(8px + env(safe-area-inset-bottom));
-  box-shadow: 0 -3px 15px #0000000c;
-  z-index: 20;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
 }
 
-.bottom button {
-  background: none;
-  color: #999;
-  padding: 5px 2px;
-  font-size: 12px;
+.num {
+  color: var(--purple);
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .small {
+  font-size: 13px;
+}
+
+/* 今日学习 */
+
+#home .today-card {
+  padding: 22px;
+}
+
+#home .today-card h2 {
+  margin-bottom: 12px;
+}
+
+.today-line {
+  font-size: 18px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+/* 快捷功能 */
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.quick-actions button {
+  min-width: 0;
+  padding: 15px 8px;
+  font-size: 16px;
+}
+
+/* 通用按钮 */
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 50px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--purple);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.btn.secondary {
+  background: var(--purple-light);
+  color: var(--purple);
+}
+
+.btn.danger {
+  background: #fff0f0;
+  color: #d44;
+}
+
+.btn.full {
+  width: 100%;
+}
+
+/* 输入框 */
+
+input,
+textarea {
+  width: 100%;
+  display: block;
+  margin: 8px 0 13px;
+  padding: 15px;
+  border: 1px solid #e5e6ef;
+  border-radius: 13px;
+  background: white;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #9a92f1;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* 学习页面 */
+
+.study-card {
+  padding: 24px 20px;
+}
+
+.word {
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+  margin: 32px 0 18px;
+}
+
+.meaning {
+  text-align: center;
+  color: var(--purple);
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 18px 0 26px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.actions .btn {
   flex: 1;
-  border-radius: 8px;
+}
+
+.feedback {
+  min-height: 32px;
+  text-align: center;
+  color: var(--purple);
+  margin: 14px 0;
   line-height: 1.5;
 }
 
-.bottom button.active {
-  color: #6258df;
-  font-weight: bold;
+.answer-area {
+  margin-top: 20px;
+}
+
+/* 词库 */
+
+.word-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eeeeF3;
+}
+
+.word-item:last-child {
+  border-bottom: 0;
+}
+
+.word-item-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.word-item-main strong {
+  font-size: 17px;
+}
+
+.word-item-main .small {
+  margin-top: 4px;
+}
+
+.word-item .btn {
+  min-height: 40px;
+  padding: 9px 13px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-block;
+  background: var(--purple-light);
+  color: var(--purple);
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 13px;
 }
 
 .empty {
   text-align: center;
-  color: #aaa;
-  padding: 22px 0;
+  color: var(--muted);
+  padding: 25px 8px;
 }
+
+/* 图片导入 */
+
+.file-box {
+  background: #f5f4ff;
+  padding: 16px;
+  border-radius: 15px;
+}
+
+.file-box input {
+  background: white;
+}
+
+.file-status {
+  font-size: 13px;
+  color: var(--purple);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* 底部导航：始终铺满屏幕 */
+
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+
+  width: 100%;
+  max-width: none;
+
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+
+  background: rgba(255, 255, 255, .98);
+  border-top: 1px solid #eeeeF2;
+  box-shadow: 0 -5px 20px rgba(20, 25, 50, .045);
+
+  padding: 7px 4px calc(7px + var(--safe-bottom));
+}
+
+/* 每个导航项目独立布局 */
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+
+  min-width: 0;
+  min-height: 68px;
+  padding: 5px 0;
+
+  background: transparent;
+  color: #999cab;
+  border-radius: 12px;
+}
+
+/* 独立控制图标大小 */
+
+.nav-icon {
+  display: block;
+  font-size: 29px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+/* 独立控制导航文字 */
+
+.nav-label {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.nav-btn.active {
+  color: var(--purple);
+}
+
+.nav-btn.active .nav-label {
+  font-weight: 750;
+}
+
+/* 页面滚动时，底部导航不遮挡内容 */
+
+body {
+  padding-bottom: calc(76px + var(--safe-bottom));
+}
+
+.bottom {
+  transform: none;
+}
+
+/* 小屏幕适配 */
 
 @media (max-height: 700px) {
-  main {
-    padding-top: 10px;
-  }
-
   #home {
-    justify-content: flex-start;
+    min-height: auto;
   }
 
-  #home .card {
-    margin-bottom: 10px;
+  .hero {
+    padding: 18px;
+  }
+
+  .hero h2 {
+    font-size: 21px;
+  }
+
+  .stat .card {
+    padding: 15px 4px;
+  }
+
+  .num {
+    font-size: 27px;
+  }
+
+  .today-line {
+    font-size: 16px;
+  }
+
+  .nav-btn {
+    min-height: 60px;
+  }
+
+  .nav-icon {
+    font-size: 26px;
   }
 }
+
+/* 大屏幕：内容居中，导航仍铺满屏幕 */
 
 @media (min-width: 700px) {
   main {
+    max-width: 760px;
     padding-left: 24px;
     padding-right: 24px;
   }
 
+  header {
+    padding-left: max(24px, calc((100% - 760px) / 2));
+  }
+
   .bottom {
-    max-width: 680px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 18px 18px 0 0;
+    padding-left: max(4px, calc((100% - 760px) / 2));
+    padding-right: max(4px, calc((100% - 760px) / 2));
   }
 }
 </style>
@@ -305,183 +542,251 @@ input:focus, textarea:focus {
 <body>
 
 <header>
-  <h1>WordLoop <span style="color:#6258df">10.1</span></h1>
+  <h1>WordLoop <span class="brand-number">10.2</span></h1>
   <div class="sub">让每个单词都真正记住</div>
 </header>
 
 <main>
 
-<!-- 首页 -->
-<section class="page active" id="home">
+  <!-- 首页 -->
+  <section class="page active" id="home">
 
-  <div class="card">
-    <h2>今天也来学习吧！ 📚</h2>
-    <div class="small">你的单词记忆之旅</div>
-    <div class="progress">
-      <div id="homeProgress"></div>
-    </div>
-    <button onclick="showPage('study')">开始学习</button>
-  </div>
+    <div class="card hero">
+      <h2>今天也来学习吧！ 📚</h2>
+      <div class="small">你的单词记忆之旅</div>
 
-  <div class="stat">
-    <div class="card">
-      <div class="num" id="total">0</div>
-      <div class="small">词库总量</div>
-    </div>
-    <div class="card">
-      <div class="num" id="learned">0</div>
-      <div class="small">已掌握</div>
-    </div>
-    <div class="card">
-      <div class="num" id="due">0</div>
-      <div class="small">待复习</div>
-    </div>
-  </div>
+      <div class="progress">
+        <div id="homeProgress"></div>
+      </div>
 
-  <div class="card">
-    <h2>今日学习</h2>
-    <p>累计学习：<b id="today">0</b> 个单词</p>
-    <p>累计答对：<b id="correct">0</b> 次</p>
-  </div>
-
-  <div class="card">
-    <h2>快捷功能</h2>
-    <div class="actions">
-      <button onclick="showPage('library')">单词词库</button>
-      <button class="secondary" onclick="showPage('review')">开始复习</button>
-    </div>
-  </div>
-
-</section>
-
-<!-- 学习 -->
-<section class="page" id="study">
-  <div class="card">
-    <h2>单词拼写训练</h2>
-    <div class="small center">根据中文意思写出英文单词</div>
-
-    <div class="word" id="question">准备开始</div>
-    <div class="meaning" id="hint">请先添加单词</div>
-
-    <input
-      id="answer"
-      placeholder="输入英文单词..."
-      autocomplete="off"
-      autocapitalize="none"
-    >
-
-    <div class="actions">
-      <button onclick="checkAnswer()">检查答案</button>
-      <button class="secondary" onclick="showAnswer()">显示答案</button>
+      <button class="btn" onclick="showPage('study')">
+        开始学习
+      </button>
     </div>
 
-    <div id="feedback"></div>
+    <div class="stat">
+      <div class="card">
+        <div class="num" id="total">0</div>
+        <div class="small">词库总量</div>
+      </div>
 
-    <div class="center">
-      <button class="secondary" onclick="nextWord()">下一个单词</button>
+      <div class="card">
+        <div class="num" id="learned">0</div>
+        <div class="small">已掌握</div>
+      </div>
+
+      <div class="card">
+        <div class="num" id="due">0</div>
+        <div class="small">待复习</div>
+      </div>
     </div>
-  </div>
-</section>
 
-<!-- 词库 -->
-<section class="page" id="library">
-
-  <div class="card">
-    <h2>添加单词</h2>
-    <input id="newWord" placeholder="英文单词">
-    <input id="newMeaning" placeholder="中文意思">
-    <button onclick="addWord()">添加到词库</button>
-  </div>
-
-  <div class="card">
-    <h2>批量导入</h2>
-    <textarea id="bulk" rows="5"
-      placeholder="每行一个单词，格式：&#10;apple,苹果&#10;book,书籍&#10;water,水"></textarea>
-    <button onclick="bulkImport()">批量导入</button>
-  </div>
-
-  <div class="card">
-    <h2>单词图片识别</h2>
-    <div class="file">
-      <p>选择一张或多张单词图片</p>
-      <input id="images" type="file" accept="image/*" multiple>
-      <p class="small">
-        AI 图片识别需要配置后端服务。本版本保留入口，不会伪造识别结果。
+    <div class="card today-card">
+      <h2>今日学习</h2>
+      <p class="today-line">
+        累计学习：<b id="today">0</b> 个单词
       </p>
-      <button onclick="recognizeImages()">开始识别</button>
-      <div id="ocrStatus" class="small"></div>
+      <p class="today-line">
+        累计答对：<b id="correct">0</b> 次
+      </p>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>我的词库 <span class="badge" id="count">0</span></h2>
-    <input id="search" placeholder="搜索英文或中文..."
-      oninput="renderLibrary()">
-    <div id="wordList"></div>
-  </div>
-
-</section>
-
-<!-- 复习 -->
-<section class="page" id="review">
-  <div class="card">
-    <h2>间隔重复复习</h2>
-    <p class="small">根据每个单词的记忆情况安排复习</p>
-
-    <div class="word" id="reviewWord">暂无待复习单词</div>
-    <div class="meaning" id="reviewMeaning"></div>
-
-    <div id="reviewActions" class="actions" style="display:none">
-      <button onclick="gradeReview(0)" class="danger">忘记了</button>
-      <button onclick="gradeReview(1)" class="secondary">有点模糊</button>
-      <button onclick="gradeReview(2)">记住了</button>
+    <div class="card">
+      <h2>快捷功能</h2>
+      <div class="quick-actions">
+        <button class="btn" onclick="showPage('library')">
+          单词词库
+        </button>
+        <button class="btn secondary" onclick="showPage('review')">
+          开始复习
+        </button>
+      </div>
     </div>
-  </div>
-</section>
 
-<!-- 我的 -->
-<section class="page" id="mine">
-  <div class="card">
-    <h2>我的学习数据</h2>
-    <p>词库总量：<b id="mineTotal">0</b></p>
-    <p>已掌握：<b id="mineLearned">0</b></p>
-    <p>今日学习：<b id="mineToday">0</b></p>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>数据管理</h2>
-    <button onclick="exportData()">导出备份</button>
-    <button class="secondary"
-      onclick="document.getElementById('backup').click()">
-      恢复备份
-    </button>
-    <input id="backup" type="file" accept=".json,application/json"
-      onchange="importData(event)" style="display:none">
-    <button class="danger" onclick="clearData()" style="margin-top:12px">
-      清空全部数据
-    </button>
-  </div>
-</section>
+  <!-- 学习 -->
+  <section class="page" id="study">
+
+    <div class="card study-card">
+      <h2>单词拼写训练</h2>
+      <div class="small center">根据中文意思写出英文单词</div>
+
+      <div class="word" id="question">准备开始</div>
+      <div class="meaning" id="hint">请先添加单词</div>
+
+      <div class="answer-area">
+        <input
+          id="answer"
+          placeholder="输入英文单词..."
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+
+        <div class="actions">
+          <button class="btn" onclick="checkAnswer()">检查答案</button>
+          <button class="btn secondary" onclick="showAnswer()">显示答案</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="btn secondary full" onclick="nextWord()">
+          下一个单词
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 词库 -->
+  <section class="page" id="library">
+
+    <div class="card">
+      <h2>添加单词</h2>
+      <input id="newWord" placeholder="英文单词">
+      <input id="newMeaning" placeholder="中文意思">
+      <button class="btn full" onclick="addWord()">添加到词库</button>
+    </div>
+
+    <div class="card">
+      <h2>批量导入</h2>
+      <textarea
+        id="bulk"
+        rows="5"
+        placeholder="每行一个单词，格式：&#10;apple,苹果&#10;book,书籍&#10;water,水"
+      ></textarea>
+      <button class="btn full" onclick="bulkImport()">批量导入</button>
+    </div>
+
+    <div class="card">
+      <h2>单词图片识别</h2>
+      <div class="file-box">
+        <p>选择一张或多张单词图片</p>
+
+        <input id="images" type="file" accept="image/*" multiple>
+
+        <p class="small">
+          图片识别和自动翻译需要连接 AI 服务。当前版本保留图片选择入口，尚未接入 AI 识别服务。
+        </p>
+
+        <button class="btn full" onclick="recognizeImages()">
+          开始识别
+        </button>
+
+        <div id="ocrStatus" class="file-status"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        我的词库
+        <span class="badge" id="count">0</span>
+      </h2>
+
+      <input
+        id="search"
+        placeholder="搜索英文或中文..."
+        oninput="renderLibrary()"
+      >
+
+      <div id="wordList"></div>
+    </div>
+
+  </section>
+
+  <!-- 复习 -->
+  <section class="page" id="review">
+
+    <div class="card study-card">
+      <h2>间隔重复复习</h2>
+      <p class="small">根据每个单词的记忆情况安排复习</p>
+
+      <div class="word" id="reviewWord">暂无待复习单词</div>
+      <div class="meaning" id="reviewMeaning"></div>
+
+      <div id="reviewActions" class="actions" style="display:none">
+        <button class="btn danger" onclick="gradeReview(0)">忘记了</button>
+        <button class="btn secondary" onclick="gradeReview(1)">有点模糊</button>
+        <button class="btn" onclick="gradeReview(2)">记住了</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 我的 -->
+  <section class="page" id="mine">
+
+    <div class="card">
+      <h2>我的学习数据</h2>
+
+      <p>词库总量：<b id="mineTotal">0</b></p>
+      <p>已掌握：<b id="mineLearned">0</b></p>
+      <p>今日学习：<b id="mineToday">0</b></p>
+    </div>
+
+    <div class="card">
+      <h2>数据管理</h2>
+
+      <button class="btn full" onclick="exportData()">导出备份</button>
+
+      <button
+        class="btn secondary full"
+        style="margin-top:10px"
+        onclick="document.getElementById('backup').click()"
+      >
+        恢复备份
+      </button>
+
+      <input
+        id="backup"
+        type="file"
+        accept=".json,application/json"
+        onchange="importData(event)"
+        style="display:none"
+      >
+
+      <button
+        class="btn danger full"
+        style="margin-top:10px"
+        onclick="clearData()"
+      >
+        清空全部数据
+      </button>
+    </div>
+
+  </section>
 
 </main>
 
 <!-- 底部导航 -->
 <nav class="bottom">
-  <button class="active" data-page="home" onclick="showPage('home')">
-    🏠<br>首页
+
+  <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">首页</span>
   </button>
-  <button data-page="study" onclick="showPage('study')">
-    ✍️<br>学习
+
+  <button class="nav-btn" data-page="study" onclick="showPage('study')">
+    <span class="nav-icon">✍️</span>
+    <span class="nav-label">学习</span>
   </button>
-  <button data-page="library" onclick="showPage('library')">
-    📚<br>词库
+
+  <button class="nav-btn" data-page="library" onclick="showPage('library')">
+    <span class="nav-icon">📚</span>
+    <span class="nav-label">词库</span>
   </button>
-  <button data-page="review" onclick="showPage('review')">
-    🔄<br>复习
+
+  <button class="nav-btn" data-page="review" onclick="showPage('review')">
+    <span class="nav-icon">🔄</span>
+    <span class="nav-label">复习</span>
   </button>
-  <button data-page="mine" onclick="showPage('mine')">
-    👤<br>我的
+
+  <button class="nav-btn" data-page="mine" onclick="showPage('mine')">
+    <span class="nav-icon">👤</span>
+    <span class="nav-label">我的</span>
   </button>
+
 </nav>
 
 <script>
@@ -496,13 +801,24 @@ let db = {
   }
 };
 
+/* 数据管理 */
+
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
+
     if (saved && Array.isArray(saved.words)) {
       db = saved;
     }
-  } catch(e) {}
+  } catch (e) {}
+
+  if (!db.stats) {
+    db.stats = {
+      today: 0,
+      correct: 0,
+      lastDate: ''
+    };
+  }
 
   const today = new Date().toLocaleDateString();
 
@@ -517,9 +833,10 @@ function load() {
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
-  } catch(e) {
-    alert('存储空间不足，请导出备份');
+  } catch (e) {
+    alert('存储空间不足，请先导出备份');
   }
+
   updateStats();
 }
 
@@ -551,37 +868,40 @@ function updateStats() {
     (words.length ? learned / words.length * 100 : 0) + '%';
 }
 
-function showPage(id) {
-  const oldPage = document.querySelector('.page.active')?.id;
+/* 页面切换 */
 
-  document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(page => {
+    page.classList.remove('active');
   });
 
   document.getElementById(id).classList.add('active');
 
-  document.querySelectorAll('.bottom button').forEach(b => {
-    b.classList.toggle('active', b.dataset.page === id);
+  document.querySelectorAll('.nav-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === id);
   });
 
   if (id === 'library') renderLibrary();
   if (id === 'review') nextReview();
-  if (id === 'study' && oldPage !== 'study') nextWord();
+  if (id === 'study') nextWord();
 
   updateStats();
   window.scrollTo(0, 0);
 }
+
+/* 添加单词 */
 
 function insertWord(word, meaning) {
   if (!word || !meaning) return false;
 
   if (db.words.some(
     w => w.word.toLowerCase() === word.toLowerCase()
-  )) return false;
+  )) {
+    return false;
+  }
 
   db.words.push({
-    id: Date.now().toString() +
-      Math.random().toString(16).slice(2),
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
     word,
     meaning,
     interval: 0,
@@ -616,6 +936,8 @@ function addWord() {
   renderLibrary();
 }
 
+/* 批量导入 */
+
 function bulkImport() {
   const lines = document.getElementById('bulk').value.split('\n');
   let added = 0;
@@ -624,10 +946,12 @@ function bulkImport() {
     const parts = line.split(/[,，\t]/);
 
     if (parts.length >= 2) {
-      if (insertWord(
-        parts[0].trim().toLowerCase(),
-        parts.slice(1).join(',').trim()
-      )) added++;
+      const word = parts[0].trim().toLowerCase();
+      const meaning = parts.slice(1).join(',').trim();
+
+      if (insertWord(word, meaning)) {
+        added++;
+      }
     }
   });
 
@@ -637,34 +961,41 @@ function bulkImport() {
   alert('成功导入 ' + added + ' 个新单词');
 }
 
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[c]));
+/* 安全显示文字 */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
 }
 
+/* 词库 */
+
 function renderLibrary() {
-  const q = document.getElementById('search')
+  const query = document.getElementById('search')
     .value.toLowerCase();
 
-  const list = db.words.filter(w =>
-    w.word.toLowerCase().includes(q) ||
-    w.meaning.includes(q)
+  const list = db.words.filter(word =>
+    word.word.toLowerCase().includes(query) ||
+    word.meaning.includes(query)
   );
 
   document.getElementById('wordList').innerHTML =
-    list.map(w => `
-      <div class="item">
-        <div>
-          <b>${escapeHTML(w.word)}</b>
-          <div class="small">${escapeHTML(w.meaning)}</div>
+    list.map(word => `
+      <div class="word-item">
+        <div class="word-item-main">
+          <strong>${escapeHTML(word.word)}</strong>
+          <div class="small">${escapeHTML(word.meaning)}</div>
         </div>
-        <button class="danger"
-          onclick="deleteWord('${w.id}')">删除</button>
+
+        <button class="btn danger"
+          onclick="deleteWord('${word.id}')">
+          删除
+        </button>
       </div>
     `).join('') || '<div class="empty">还没有单词</div>';
 }
@@ -672,20 +1003,20 @@ function renderLibrary() {
 function deleteWord(id) {
   if (!confirm('确定删除这个单词吗？')) return;
 
-  db.words = db.words.filter(w => w.id !== id);
+  db.words = db.words.filter(word => word.id !== id);
 
   save();
   renderLibrary();
 }
+
+/* 拼写学习 */
 
 let current = null;
 
 function pickWord() {
   if (!db.words.length) return null;
 
-  return db.words[
-    Math.floor(Math.random() * db.words.length)
-  ];
+  return db.words[Math.floor(Math.random() * db.words.length)];
 }
 
 function nextWord() {
@@ -701,9 +1032,7 @@ function nextWord() {
   document.getElementById('feedback').textContent = '';
 
   if (current) {
-    setTimeout(() => {
-      document.getElementById('answer').focus();
-    }, 100);
+    document.getElementById('answer').focus();
   }
 }
 
@@ -721,8 +1050,7 @@ function checkAnswer() {
     db.stats.today++;
 
     current.interval = Math.max(1, current.interval + 1);
-    current.nextReview =
-      Date.now() + current.interval * 86400000;
+    current.nextReview = Date.now() + current.interval * 86400000;
 
     save();
   } else {
@@ -738,12 +1066,14 @@ function showAnswer() {
     '正确拼写：' + current.word;
 }
 
+/* 间隔复习 */
+
 let reviewing = null;
 
 function nextReview() {
   reviewing = db.words
-    .filter(w => w.nextReview <= Date.now())
-    .sort((a,b) => a.nextReview - b.nextReview)[0] || null;
+    .filter(word => word.nextReview <= Date.now())
+    .sort((a, b) => a.nextReview - b.nextReview)[0] || null;
 
   document.getElementById('reviewWord').textContent =
     reviewing ? reviewing.word : '🎉 暂无待复习单词';
@@ -767,6 +1097,7 @@ function gradeReview(grade) {
       1,
       Math.round((reviewing.interval || 1) * 1.2)
     );
+
     reviewing.nextReview =
       Date.now() + reviewing.interval * 86400000;
   } else {
@@ -777,10 +1108,7 @@ function gradeReview(grade) {
       reviewing.interval === 1 ? 3 :
       Math.round(reviewing.interval * reviewing.ease);
 
-    reviewing.ease = Math.max(
-      1.3,
-      reviewing.ease + 0.1
-    );
+    reviewing.ease = Math.max(1.3, reviewing.ease + 0.1);
 
     reviewing.nextReview =
       Date.now() + reviewing.interval * 86400000;
@@ -792,9 +1120,10 @@ function gradeReview(grade) {
   nextReview();
 }
 
-async function recognizeImages() {
-  const files = document.getElementById('images').files;
+/* 图片选择入口 */
 
+function recognizeImages() {
+  const files = document.getElementById('images').files;
   const status = document.getElementById('ocrStatus');
 
   if (!files.length) {
@@ -803,24 +1132,28 @@ async function recognizeImages() {
 
   status.textContent =
     '已选择 ' + files.length +
-    ' 张图片。AI 识别服务尚未连接，请配置后端 API。';
+    ' 张图片。AI 识别服务尚未连接，当前无法自动识别。';
 }
+
+/* 导出备份 */
 
 function exportData() {
   const blob = new Blob(
     [JSON.stringify(db, null, 2)],
-    {type:'application/json'}
+    { type: 'application/json' }
   );
 
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const link = document.createElement('a');
 
-  a.href = url;
-  a.download = 'WordLoop-backup.json';
-  a.click();
+  link.href = url;
+  link.download = 'WordLoop-backup.json';
+  link.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/* 恢复备份 */
 
 function importData(event) {
   const file = event.target.files[0];
@@ -832,18 +1165,19 @@ function importData(event) {
     try {
       const data = JSON.parse(reader.result);
 
-      if (!Array.isArray(data.words) ||
-          !data.stats ||
-          !Array.isArray(data.words)) {
-        throw Error();
+      if (!Array.isArray(data.words) || !data.stats) {
+        throw Error('Invalid backup');
       }
 
       db = data;
+
       save();
       renderLibrary();
+      nextWord();
+      nextReview();
 
       alert('恢复成功');
-    } catch(e) {
+    } catch (e) {
       alert('备份文件格式不正确');
     }
   };
@@ -851,6 +1185,8 @@ function importData(event) {
   reader.readAsText(file);
   event.target.value = '';
 }
+
+/* 清空数据 */
 
 function clearData() {
   if (!confirm('确定清空所有单词和学习记录吗？请先备份！')) {
@@ -871,6 +1207,8 @@ function clearData() {
   nextWord();
   nextReview();
 }
+
+/* 启动 */
 
 load();
 updateStats();
