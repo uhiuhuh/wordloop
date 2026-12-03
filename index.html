@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f5f5fc">
-<title>WordLoop 10.4</title>
+<title>WordLoop 10.5</title>
+
 <style>
 :root {
   --purple:#7865ff;
@@ -13,29 +14,78 @@
   --muted:#85859f;
   --line:#e8e7f2;
   --white:#fff;
-  --big:1;
 }
+
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   background:#f5f5fc;
   color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-size:calc(18px * var(--big));
+  font-size:18px;
 }
-button,input,textarea { font:inherit; }
-button { cursor:pointer; }
+
+button,input,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:16px;
+  padding:15px 18px;
+  font-weight:750;
+  background:var(--light);
+  color:var(--ink);
+}
+
+button:active {
+  transform:scale(.98);
+}
+
+.primary {
+  background:var(--purple);
+  color:white;
+}
+
+.secondary {
+  background:#f0eff8;
+}
+
+.full { width:100%; }
+
 header {
   background:white;
-  padding:22px 22px 18px;
+  padding:22px;
   border-bottom:1px solid var(--line);
 }
-.brand { font-size:30px;font-weight:900;letter-spacing:-1px; }
-.brand span { color:var(--purple); }
-.subtitle { color:var(--muted);font-size:15px;margin-top:5px; }
-main { max-width:760px;margin:auto;padding:18px 16px 120px; }
+
+.brand {
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.brand span {
+  color:var(--purple);
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:15px;
+  margin-top:5px;
+}
+
+main {
+  max-width:760px;
+  margin:auto;
+  padding:18px 16px 130px;
+}
+
 .page { display:none; }
 .page.active { display:block; }
+
 .card {
   background:white;
   border-radius:25px;
@@ -43,508 +93,1222 @@ main { max-width:760px;margin:auto;padding:18px 16px 120px; }
   margin-bottom:18px;
   box-shadow:0 2px 10px #28204a05;
 }
-h2 { font-size:24px;margin:0 0 18px;font-weight:850; }
-h3 { font-size:20px;margin:0 0 12px; }
-.muted { color:var(--muted);font-size:15px; }
-.stats { display:grid;grid-template-columns:repeat(3,1fr);gap:10px; }
+
+h2 {
+  font-size:24px;
+  margin:0 0 18px;
+  font-weight:850;
+}
+
+h3 {
+  font-size:20px;
+  margin:0 0 12px;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:15px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
 .stat {
-  background:var(--light);border-radius:18px;
-  padding:18px 6px;text-align:center;
+  background:var(--light);
+  border-radius:18px;
+  padding:18px 6px;
+  text-align:center;
 }
-.stat strong { display:block;font-size:30px;font-weight:900; }
-.stat span { display:block;color:var(--muted);font-size:14px;margin-top:6px; }
-button {
-  border:0;border-radius:16px;padding:15px 18px;
-  font-weight:750;background:var(--light);color:var(--ink);
+
+.stat strong {
+  display:block;
+  font-size:30px;
+  font-weight:900;
 }
-.primary { background:var(--purple);color:white; }
-.secondary { background:#f0eff8; }
-.full { width:100%; }
-.row { display:flex;align-items:center;gap:12px; }
+
+.stat span {
+  display:block;
+  color:var(--muted);
+  font-size:14px;
+  margin-top:6px;
+}
+
+.row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
 .between { justify-content:space-between; }
-input,textarea {
-  width:100%;border:1px solid var(--line);
-  border-radius:15px;padding:15px;background:#fff;
-  color:var(--ink);outline:none;
-}
-input:focus,textarea:focus { border-color:var(--purple); }
-textarea { min-height:130px;resize:vertical; }
+
 .word {
-  font-size:clamp(40px,10vw,64px);font-weight:900;
-  text-align:center;letter-spacing:-1px;overflow-wrap:anywhere;
+  font-size:clamp(40px,10vw,64px);
+  font-weight:900;
+  text-align:center;
+  letter-spacing:-1px;
+  overflow-wrap:anywhere;
 }
+
 .translation {
-  font-size:clamp(25px,6vw,34px);font-weight:750;
-  text-align:center;margin:18px 0;
+  font-size:clamp(25px,6vw,34px);
+  font-weight:750;
+  text-align:center;
+  margin:18px 0;
 }
+
 .study-box { padding:28px 14px; }
-.study-count { text-align:center;color:var(--muted);font-size:15px; }
+
+.study-count {
+  text-align:center;
+  color:var(--muted);
+  font-size:15px;
+}
+
 .answer { margin:24px 0; }
-.answer input { text-align:center;font-size:24px;font-weight:700; }
-.feedback { min-height:30px;text-align:center;font-weight:750;margin:15px 0; }
-.big-btn { min-height:64px;font-size:20px; }
+
+.answer input {
+  text-align:center;
+  font-size:24px;
+  font-weight:700;
+}
+
+input,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:15px;
+  background:#fff;
+  color:var(--ink);
+  outline:none;
+}
+
+input:focus,textarea:focus {
+  border-color:var(--purple);
+}
+
+textarea {
+  min-height:130px;
+  resize:vertical;
+}
+
+.feedback {
+  min-height:30px;
+  text-align:center;
+  font-weight:750;
+  margin:15px 0;
+}
+
+.big-btn {
+  min-height:64px;
+  font-size:20px;
+}
+
 .word-row {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;padding:17px 0;border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:17px 0;
+  border-bottom:1px solid var(--line);
 }
+
 .word-row:last-child { border-bottom:0; }
+
 .word-row strong { font-size:20px; }
-.word-row small { display:block;color:var(--muted);font-size:15px;margin-top:5px; }
-.icon-btn { font-size:25px;padding:12px 16px; }
+
+.word-row small {
+  display:block;
+  color:var(--muted);
+  font-size:15px;
+  margin-top:5px;
+}
+
+.icon-btn {
+  font-size:25px;
+  padding:12px 16px;
+}
+
+.pill {
+  background:var(--light);
+  padding:7px 12px;
+  border-radius:99px;
+  font-size:14px;
+}
+
+.filter-row {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+.filter-btn {
+  flex:1;
+  min-width:85px;
+  padding:13px 10px;
+  font-size:16px;
+}
+
+.filter-btn.active {
+  background:var(--purple);
+  color:white;
+}
+
 .plan-row {
-  display:flex;align-items:center;gap:12px;
-  padding:15px 0;border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
 }
-.plan-date { width:65px;color:var(--muted);font-size:15px;flex-shrink:0; }
-.bar { height:10px;background:#efedf7;border-radius:99px;flex:1;overflow:hidden; }
-.bar span { display:block;height:100%;background:#b8adff;border-radius:99px; }
-.plan-count { min-width:25px;text-align:right;font-weight:800; }
+
+.plan-date {
+  width:65px;
+  color:var(--muted);
+  font-size:15px;
+  flex-shrink:0;
+}
+
+.bar {
+  height:10px;
+  background:#efedf7;
+  border-radius:99px;
+  flex:1;
+  overflow:hidden;
+}
+
+.bar span {
+  display:block;
+  height:100%;
+  background:#b8adff;
+  border-radius:99px;
+}
+
+.plan-count {
+  min-width:25px;
+  text-align:right;
+  font-weight:800;
+}
+
 .chart {
-  height:170px;display:flex;align-items:flex-end;
-  gap:5px;padding:20px 0 0;
+  height:170px;
+  display:flex;
+  align-items:flex-end;
+  gap:5px;
+  padding:20px 0 0;
 }
-.chart-col { flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:8px;min-width:0; }
-.chart-bar { width:100%;max-width:24px;background:#c8c0ff;border-radius:6px 6px 0 0;min-height:3px; }
-.chart-label { font-size:11px;color:var(--muted);white-space:nowrap; }
+
+.chart-col {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  height:100%;
+  justify-content:flex-end;
+  gap:8px;
+  min-width:0;
+}
+
+.chart-bar {
+  width:100%;
+  max-width:24px;
+  background:#c8c0ff;
+  border-radius:6px 6px 0 0;
+  min-height:3px;
+}
+
+.chart-label {
+  font-size:11px;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.empty {
+  text-align:center;
+  padding:35px 10px;
+  color:var(--muted);
+}
+
+.small-note {
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.settings-row {
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.settings-row input[type="range"] {
+  padding:0;
+  margin-top:15px;
+  accent-color:var(--purple);
+}
+
 nav {
-  position:fixed;bottom:0;left:0;right:0;
-  background:#ffffffF5;border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(5,1fr);
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#ffffffF5;
+  border-top:1px solid var(--line);
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
   padding:10px 4px max(14px,env(safe-area-inset-bottom));
-  z-index:10;backdrop-filter:blur(12px);
+  z-index:10;
+  backdrop-filter:blur(12px);
 }
+
 nav button {
-  background:transparent;padding:8px 2px 5px;
-  color:var(--muted);border-radius:14px;
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-  font-size:14px;min-width:0;
+  background:transparent;
+  padding:8px 2px 5px;
+  color:var(--muted);
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  font-size:14px;
+  min-width:0;
 }
-nav button .ico { font-size:31px;line-height:1.2; }
-nav button.active { color:var(--purple);background:var(--light); }
-nav button span:last-child { font-weight:750; }
-.empty { text-align:center;padding:35px 10px;color:var(--muted); }
-.small-note { font-size:14px;color:var(--muted);line-height:1.6; }
-.pill { background:var(--light);padding:7px 12px;border-radius:99px;font-size:14px; }
-.settings-row { padding:15px 0;border-bottom:1px solid var(--line); }
+
+nav button .ico {
+  font-size:31px;
+  line-height:1.2;
+}
+
+nav button.active {
+  color:var(--purple);
+  background:var(--light);
+}
+
+nav button span:last-child {
+  font-weight:750;
+}
+
 @media(min-width:600px) {
   main { padding-top:24px; }
-  header { padding-left:max(22px,calc((100% - 716px)/2)); }
+  header {
+    padding-left:max(22px,calc((100% - 716px)/2));
+  }
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="brand">WordLoop <span>10.4</span></div>
+  <div class="brand">WordLoop <span>10.5</span></div>
   <div class="subtitle">让每个单词都真正记住</div>
 </header>
 
 <main>
+
+<!-- 首页 -->
 <section id="home" class="page active">
+
   <div class="card">
     <h2>今日学习</h2>
+
     <div class="stats">
-      <div class="stat"><strong id="homeDue">0</strong><span>待复习</span></div>
-      <div class="stat"><strong id="homeNew">0</strong><span>新单词</span></div>
-      <div class="stat"><strong id="homeDone">0</strong><span>今日完成</span></div>
+      <div class="stat">
+        <strong id="homeDue">0</strong>
+        <span>待复习</span>
+      </div>
+      <div class="stat">
+        <strong id="homeNew">0</strong>
+        <span>新单词</span>
+      </div>
+      <div class="stat">
+        <strong id="homeDone">0</strong>
+        <span>今日完成</span>
+      </div>
     </div>
+
     <div style="height:18px"></div>
-    <button class="primary full big-btn" onclick="startStudy()">开始学习 →</button>
+
+    <button class="primary full big-btn" onclick="startStudy()">
+      开始学习 →
+    </button>
+
+    <div style="height:12px"></div>
+
+    <button class="secondary full big-btn" onclick="startRandomStudy()">
+      🎲 随机学习词库单词
+    </button>
   </div>
+
   <div class="card">
     <h2>未来30天复习计划</h2>
+
     <div class="stats">
-      <div class="stat"><strong id="total30">0</strong><span>预计复习总量</span></div>
-      <div class="stat"><strong id="avg30">0</strong><span>每日平均</span></div>
-      <div class="stat"><strong id="max30">0</strong><span>单日最高</span></div>
+      <div class="stat">
+        <strong id="total30">0</strong>
+        <span>预计复习总量</span>
+      </div>
+      <div class="stat">
+        <strong id="avg30">0</strong>
+        <span>每日平均</span>
+      </div>
+      <div class="stat">
+        <strong id="max30">0</strong>
+        <span>单日最高</span>
+      </div>
     </div>
+
     <h3 style="margin-top:24px">每日复习趋势</h3>
     <div id="homeChart" class="chart"></div>
-    <div class="small-note">柱形代表当天预计到期的单词数。</div>
-    <button class="secondary full" style="margin-top:18px" onclick="showPage('review')">查看完整复习计划</button>
+
+    <div class="small-note">
+      柱形代表当天预计到期的单词数量。
+    </div>
+
+    <button class="secondary full" style="margin-top:18px"
+      onclick="showPage('review')">
+      查看完整复习计划
+    </button>
   </div>
+
 </section>
 
+<!-- 学习 -->
 <section id="study" class="page">
+
   <div class="card">
     <div class="row between">
       <h2>单词学习</h2>
       <span class="pill" id="studyProgress">准备开始</span>
     </div>
+
     <div class="study-box">
       <div class="study-count" id="studyHint">中文提示</div>
       <div class="translation" id="studyMeaning">点击开始学习</div>
+
       <div class="answer">
-        <input id="studyAnswer" autocomplete="off" autocapitalize="none"
-          placeholder="输入英文拼写" onkeydown="if(event.key==='Enter')checkAnswer()">
+        <input id="studyAnswer"
+          autocomplete="off"
+          autocapitalize="none"
+          placeholder="输入英文拼写"
+          onkeydown="if(event.key==='Enter')checkAnswer()">
       </div>
+
       <div id="studyFeedback" class="feedback"></div>
-      <button class="primary full big-btn" id="checkBtn" onclick="checkAnswer()">检查答案</button>
+
+      <button class="primary full big-btn" id="checkBtn"
+        onclick="checkAnswer()">
+        检查答案
+      </button>
+
       <div id="studyRating" style="display:none;gap:10px;margin-top:12px">
         <button class="secondary full" onclick="rateCard(1)">没记住</button>
         <button class="primary full" onclick="rateCard(3)">记住了</button>
       </div>
     </div>
+
     <div class="row">
       <button class="secondary full" onclick="skipCard()">跳过</button>
       <button class="secondary full" onclick="showAnswer()">查看答案</button>
     </div>
+
+    <div style="height:12px"></div>
+
+    <button class="primary full big-btn" onclick="startRandomStudy()">
+      🎲 随机学习词库单词
+    </button>
   </div>
+
 </section>
 
+<!-- 词库 -->
 <section id="words" class="page">
+
   <div class="card">
     <h2>我的词库</h2>
-    <input id="searchWord" placeholder="搜索英文或中文" oninput="renderWords()">
-    <div style="height:14px"></div>
+
+    <input id="searchWord"
+      placeholder="搜索英文或中文"
+      oninput="renderWords()">
+
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all"
+        onclick="setWordFilter('all')">全部</button>
+
+      <button class="filter-btn" data-filter="learned"
+        onclick="setWordFilter('learned')">已学习</button>
+
+      <button class="filter-btn" data-filter="due"
+        onclick="setWordFilter('due')">待复习</button>
+
+      <button class="filter-btn" data-filter="new"
+        onclick="setWordFilter('new')">新单词</button>
+    </div>
+
     <div id="wordList"></div>
   </div>
+
   <div class="card">
     <h2>添加单词</h2>
+
     <input id="newEnglish" placeholder="英文，例如 apple">
+
     <div style="height:12px"></div>
+
     <input id="newChinese" placeholder="中文释义，例如 苹果">
+
     <div style="height:12px"></div>
+
     <button class="primary full" onclick="addWord()">添加到词库</button>
   </div>
+
   <div class="card">
     <h2>批量导入</h2>
-    <p class="small-note">每行一个单词，英文和中文之间用逗号、制表符或空格分隔。</p>
-    <textarea id="bulkWords" placeholder="apple, 苹果&#10;important, 重要的&#10;improve, 提高"></textarea>
+
+    <p class="small-note">
+      每行一个单词，英文和中文之间用逗号、制表符或空格分隔。
+    </p>
+
+    <textarea id="bulkWords"
+      placeholder="apple, 苹果&#10;important, 重要的&#10;improve, 提高"></textarea>
+
     <div style="height:12px"></div>
+
     <button class="primary full" onclick="importWords()">导入单词</button>
   </div>
+
 </section>
 
+<!-- 复习 -->
 <section id="review" class="page">
+
   <div class="card">
     <h2>未来30天复习计划</h2>
+
     <div class="stats">
-      <div class="stat"><strong id="reviewTotal">0</strong><span>预计复习总量</span></div>
-      <div class="stat"><strong id="reviewAvg">0</strong><span>每日平均</span></div>
-      <div class="stat"><strong id="reviewMax">0</strong><span>单日最高</span></div>
+      <div class="stat">
+        <strong id="reviewTotal">0</strong>
+        <span>预计复习总量</span>
+      </div>
+      <div class="stat">
+        <strong id="reviewAvg">0</strong>
+        <span>每日平均</span>
+      </div>
+      <div class="stat">
+        <strong id="reviewMax">0</strong>
+        <span>单日最高</span>
+      </div>
     </div>
+
     <h3 style="margin-top:25px">每日复习趋势</h3>
     <div id="reviewChart" class="chart"></div>
-    <p class="small-note">柱形代表当天预计到期的单词数。点击日期可查看当天计划。</p>
+
+    <p class="small-note">
+      点击每日计划中的日期，可以查看当天预计复习的单词。
+    </p>
   </div>
+
   <div class="card">
     <h2>每日计划</h2>
     <div id="planList"></div>
   </div>
+
 </section>
 
+<!-- 我的 -->
 <section id="me" class="page">
+
   <div class="card">
     <h2>我的学习数据</h2>
+
     <div class="stats">
-      <div class="stat"><strong id="meTotal">0</strong><span>词库单词</span></div>
-      <div class="stat"><strong id="meLearned">0</strong><span>已学习</span></div>
-      <div class="stat"><strong id="meDone">0</strong><span>累计复习</span></div>
+      <div class="stat">
+        <strong id="meTotal">0</strong>
+        <span>词库单词</span>
+      </div>
+      <div class="stat">
+        <strong id="meLearned">0</strong>
+        <span>已学习</span>
+      </div>
+      <div class="stat">
+        <strong id="meDone">0</strong>
+        <span>累计复习</span>
+      </div>
     </div>
   </div>
+
   <div class="card">
-    <h2>显示设置</h2>
+    <h2>字体与图标设置</h2>
+
     <div class="settings-row">
       <div class="row between">
-        <strong>字体大小</strong><span id="fontLabel">200%</span>
+        <strong>字体大小</strong>
+        <span id="fontLabel">100%</span>
       </div>
-      <input type="range" min="100" max="200" step="10" value="200" id="fontSize"
+
+      <input type="range" min="100" max="400" step="10"
+        value="100" id="fontSize"
         oninput="setFont(this.value)">
     </div>
+
     <div class="settings-row">
       <div class="row between">
-        <strong>图标大小</strong><span id="iconLabel">200%</span>
+        <strong>图标大小</strong>
+        <span id="iconLabel">100%</span>
       </div>
-      <input type="range" min="100" max="200" step="10" value="200" id="iconSize"
+
+      <input type="range" min="100" max="400" step="10"
+        value="100" id="iconSize"
         oninput="setIcons(this.value)">
     </div>
+
+    <p class="small-note">
+      字体和图标可以分别调整，最大支持400%。
+    </p>
+
+    <button class="secondary full" onclick="resetDisplay()">
+      恢复默认大小
+    </button>
   </div>
+
   <div class="card">
     <h2>数据管理</h2>
-    <button class="secondary full" onclick="exportData()">导出词库备份</button>
+
+    <button class="secondary full" onclick="exportData()">
+      导出词库备份
+    </button>
+
     <div style="height:12px"></div>
-    <button class="secondary full" onclick="document.getElementById('importFile').click()">导入备份文件</button>
-    <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="loadBackup(event)">
+
+    <button class="secondary full"
+      onclick="document.getElementById('importFile').click()">
+      导入备份文件
+    </button>
+
+    <input id="importFile" type="file"
+      accept=".json,application/json"
+      style="display:none"
+      onchange="loadBackup(event)">
+
     <div style="height:12px"></div>
-    <button class="secondary full" onclick="resetProgress()">重置学习进度</button>
-    <p class="small-note">数据保存在当前浏览器。清理浏览器数据可能导致记录丢失，请定期导出备份。</p>
+
+    <button class="secondary full" onclick="resetProgress()">
+      重置学习进度
+    </button>
+
+    <p class="small-note">
+      数据保存在当前浏览器。清理浏览器数据可能导致记录丢失，请定期导出备份。
+    </p>
   </div>
+
 </section>
+
 </main>
 
 <nav>
-  <button class="active" data-page="home" onclick="showPage('home')"><span class="ico">🏠</span><span>首页</span></button>
-  <button data-page="study" onclick="showPage('study')"><span class="ico">✍️</span><span>学习</span></button>
-  <button data-page="words" onclick="showPage('words')"><span class="ico">📚</span><span>词库</span></button>
-  <button data-page="review" onclick="showPage('review')"><span class="ico">🔄</span><span>复习</span></button>
-  <button data-page="me" onclick="showPage('me')"><span class="ico">👤</span><span>我的</span></button>
+  <button class="active" data-page="home" onclick="showPage('home')">
+    <span class="ico">🏠</span><span>首页</span>
+  </button>
+
+  <button data-page="study" onclick="showPage('study')">
+    <span class="ico">✍️</span><span>学习</span>
+  </button>
+
+  <button data-page="words" onclick="showPage('words')">
+    <span class="ico">📚</span><span>词库</span>
+  </button>
+
+  <button data-page="review" onclick="showPage('review')">
+    <span class="ico">🔄</span><span>复习</span>
+  </button>
+
+  <button data-page="me" onclick="showPage('me')">
+    <span class="ico">👤</span><span>我的</span>
+  </button>
 </nav>
 
 <script>
-const KEY="wordloop104-data";
-const DAY=86400000;
+const KEY="wordloop105-data";
 const today=()=>new Date().toISOString().slice(0,10);
+
 const plusDays=(date,n)=>{
   const d=new Date(date+"T12:00:00");
   d.setDate(d.getDate()+n);
   return d.toISOString().slice(0,10);
 };
+
 const fmt=date=>{
   const d=new Date(date+"T12:00:00");
   return `${d.getMonth()+1}/${d.getDate()}`;
 };
+
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 let data={words:[],doneToday:0,totalReviews:0};
+let queue=[];
+let current=null;
+let randomMode=false;
+let wordFilter="all";
+let studyStarted=false;
+
 try {
   const saved=JSON.parse(localStorage.getItem(KEY)||"null");
   if(saved && Array.isArray(saved.words)) data=saved;
 } catch(e) {}
 
-let queue=[],current=null,answerShown=false,checked=false;
-
 function save(){
   localStorage.setItem(KEY,JSON.stringify(data));
   refresh();
 }
+
 function showPage(page){
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  if(page==="study"&&!current)startStudy();
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.toggle("active",p.id===page);
+  });
+
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  if(page==="study"&&!studyStarted){
+    startStudy();
+  }
+
   if(page==="words")renderWords();
   if(page==="review")renderPlan();
+
   refresh();
   window.scrollTo(0,0);
 }
+
 function dueWords(){
-  return data.words.filter(w=>w.due<=today());
+  return data.words.filter(w=>w.seen && w.due<=today());
 }
+
 function freshWords(){
   return data.words.filter(w=>!w.seen);
 }
+
+function startStudy(){
+  randomMode=false;
+  studyStarted=true;
+
+  queue=[...dueWords(),...freshWords()];
+  current=null;
+
+  nextCard();
+  showPage("study");
+}
+
+function nextCard(){
+  if(randomMode){
+    nextRandomCard();
+    return;
+  }
+
+  current=queue.shift()||null;
+
+  resetStudyUI();
+
+  if(!current){
+    document.getElementById("studyHint").textContent="本轮完成";
+    document.getElementById("studyMeaning").textContent="太棒了！";
+    document.getElementById("studyProgress").textContent="已完成";
+    document.getElementById("studyAnswer").placeholder="今日单词已完成";
+    return;
+  }
+
+  document.getElementById("studyHint").textContent="中文提示";
+  document.getElementById("studyMeaning").textContent=current.chinese;
+  document.getElementById("studyProgress").textContent=`剩余 ${queue.length+1}`;
+  document.getElementById("studyAnswer").placeholder="输入英文拼写";
+}
+
+function startRandomStudy(){
+  if(!data.words.length){
+    alert("词库还是空的，请先添加一些单词！");
+    return;
+  }
+
+  randomMode=true;
+  studyStarted=true;
+  queue=[];
+  current=null;
+
+  nextRandomCard();
+  showPage("study");
+}
+
+function nextRandomCard(){
+  if(!data.words.length){
+    current=null;
+    return;
+  }
+
+  const candidates=data.words.filter(w=>w.id!==current?.id);
+  const pool=candidates.length?candidates:data.words;
+
+  current=pool[Math.floor(Math.random()*pool.length)];
+
+  resetStudyUI();
+
+  document.getElementById("studyHint").textContent="随机学习";
+  document.getElementById("studyMeaning").textContent=current.chinese;
+  document.getElementById("studyProgress").textContent="随机模式";
+  document.getElementById("studyAnswer").placeholder="输入英文拼写";
+}
+
+function resetStudyUI(){
+  document.getElementById("studyAnswer").value="";
+  document.getElementById("studyFeedback").textContent="";
+  document.getElementById("studyRating").style.display="none";
+  document.getElementById("checkBtn").style.display="block";
+}
+
+function checkAnswer(){
+  if(!current)return;
+
+  const val=document.getElementById("studyAnswer").value.trim().toLowerCase();
+  const correct=current.english.trim().toLowerCase();
+
+  if(val===correct){
+    document.getElementById("studyFeedback").textContent="✓ 拼写正确！";
+    document.getElementById("studyFeedback").style.color="#23966b";
+    document.getElementById("studyRating").style.display="flex";
+    document.getElementById("checkBtn").style.display="none";
+  }else{
+    document.getElementById("studyFeedback").textContent="再试一次，或者查看答案";
+    document.getElementById("studyFeedback").style.color="#d27a38";
+  }
+}
+
+function showAnswer(){
+  if(!current)return;
+
+  document.getElementById("studyFeedback").textContent="正确答案："+current.english;
+  document.getElementById("studyRating").style.display="flex";
+  document.getElementById("checkBtn").style.display="none";
+}
+
 function schedule(w,remembered){
   if(!remembered){
     w.interval=0;
     w.due=plusDays(today(),1);
   }else{
     const intervals=[1,3,7,14,30,60,120];
-    w.interval=intervals[Math.min(w.interval||0,intervals.length-1)];
+    const index=Math.min(w.interval||0,intervals.length-1);
+
+    w.interval=intervals[index];
     w.due=plusDays(today(),w.interval);
     w.seen=true;
   }
+
   w.reviews=(w.reviews||0)+1;
   w.last=today();
+
   data.totalReviews=(data.totalReviews||0)+1;
 }
-function startStudy(){
-  queue=[...dueWords(),...freshWords()];
-  current=null;
-  nextCard();
-  showPage("study");
-}
-function nextCard(){
-  current=queue.shift()||null;
-  answerShown=false;
-  checked=false;
-  document.getElementById("studyAnswer").value="";
-  document.getElementById("studyFeedback").textContent="";
-  document.getElementById("studyRating").style.display="none";
-  document.getElementById("checkBtn").style.display="block";
-  if(!current){
-    document.getElementById("studyHint").textContent="本轮完成";
-    document.getElementById("studyMeaning").textContent="太棒了！";
-    document.getElementById("studyAnswer").placeholder="今日单词已完成";
-    document.getElementById("studyProgress").textContent="已完成";
-    return;
-  }
-  document.getElementById("studyHint").textContent="中文提示";
-  document.getElementById("studyMeaning").textContent=current.chinese;
-  document.getElementById("studyProgress").textContent=`剩余 ${queue.length+1}`;
-  document.getElementById("studyAnswer").placeholder="输入英文拼写";
-  document.getElementById("studyAnswer").focus();
-}
-function checkAnswer(){
-  if(!current)return;
-  const val=document.getElementById("studyAnswer").value.trim().toLowerCase();
-  const correct=current.english.trim().toLowerCase();
-  if(val===correct){
-    document.getElementById("studyFeedback").textContent="✓ 拼写正确！";
-    document.getElementById("studyFeedback").style.color="#23966b";
-    document.getElementById("studyRating").style.display="flex";
-    document.getElementById("checkBtn").style.display="none";
-    checked=true;
-  }else{
-    document.getElementById("studyFeedback").textContent="再试一次，或者查看答案";
-    document.getElementById("studyFeedback").style.color="#d27a38";
-  }
-}
-function showAnswer(){
-  if(!current)return;
-  document.getElementById("studyFeedback").textContent="正确答案："+current.english;
-  document.getElementById("studyRating").style.display="flex";
-  document.getElementById("checkBtn").style.display="none";
-  answerShown=true;
-}
+
 function rateCard(level){
   if(!current)return;
+
   schedule(current,level===3);
+
   data.doneToday=(data.doneToday||0)+1;
-  const id=current.id;
+
   current=null;
-  nextCard();
+
+  if(randomMode){
+    nextRandomCard();
+  }else{
+    nextCard();
+  }
+
   save();
 }
+
 function skipCard(){
   if(!current)return;
-  queue.push(current);
-  nextCard();
+
+  if(!randomMode){
+    queue.push(current);
+    nextCard();
+  }else{
+    nextRandomCard();
+  }
 }
+
 function addWord(){
   const english=document.getElementById("newEnglish").value.trim();
   const chinese=document.getElementById("newChinese").value.trim();
-  if(!english||!chinese){alert("请填写英文和中文释义");return;}
-  if(data.words.some(w=>w.english.toLowerCase()===english.toLowerCase())){
-    alert("这个单词已经在词库里了");return;
+
+  if(!english||!chinese){
+    alert("请填写英文和中文释义");
+    return;
   }
-  data.words.push({id:uid(),english,chinese,due:today(),interval:0,seen:false,reviews:0});
+
+  if(data.words.some(w=>w.english.toLowerCase()===english.toLowerCase())){
+    alert("这个单词已经在词库里了");
+    return;
+  }
+
+  data.words.push({
+    id:uid(),
+    english,
+    chinese,
+    due:today(),
+    interval:0,
+    seen:false,
+    reviews:0
+  });
+
   document.getElementById("newEnglish").value="";
   document.getElementById("newChinese").value="";
-  save();renderWords();
+
+  save();
+  renderWords();
 }
+
 function importWords(){
   const text=document.getElementById("bulkWords").value.trim();
-  if(!text){alert("请先输入单词");return;}
+
+  if(!text){
+    alert("请先输入单词");
+    return;
+  }
+
   let added=0;
+
   text.split(/\n/).forEach(line=>{
     const parts=line.split(/[,\t，;；]/).map(s=>s.trim()).filter(Boolean);
-    let english=parts[0],chinese=parts.slice(1).join(" ");
+
+    let english=parts[0];
+    let chinese=parts.slice(1).join(" ");
+
     if(parts.length===1){
       const p=line.trim().split(/\s+/);
-      english=p.shift();chinese=p.join(" ");
+      english=p.shift();
+      chinese=p.join(" ");
     }
+
     if(!english||!chinese)return;
+
     if(data.words.some(w=>w.english.toLowerCase()===english.toLowerCase()))return;
-    data.words.push({id:uid(),english,chinese,due:today(),interval:0,seen:false,reviews:0});
+
+    data.words.push({
+      id:uid(),
+      english,
+      chinese,
+      due:today(),
+      interval:0,
+      seen:false,
+      reviews:0
+    });
+
     added++;
   });
+
   document.getElementById("bulkWords").value="";
-  save();renderWords();
+
+  save();
+  renderWords();
+
   alert(`成功导入 ${added} 个单词`);
 }
+
+function setWordFilter(filter){
+  wordFilter=filter;
+
+  document.querySelectorAll("[data-filter]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.filter===filter);
+  });
+
+  renderWords();
+}
+
 function renderWords(){
   const q=(document.getElementById("searchWord")?.value||"").toLowerCase();
-  const list=data.words.filter(w=>w.english.toLowerCase().includes(q)||w.chinese.toLowerCase().includes(q));
+
+  let list=data.words.filter(w=>
+    w.english.toLowerCase().includes(q) ||
+    w.chinese.toLowerCase().includes(q)
+  );
+
+  if(wordFilter==="learned"){
+    list=list.filter(w=>w.seen);
+  }
+
+  if(wordFilter==="due"){
+    list=list.filter(w=>w.seen&&w.due<=today());
+  }
+
+  if(wordFilter==="new"){
+    list=list.filter(w=>!w.seen);
+  }
+
   const root=document.getElementById("wordList");
-  if(!list.length){root.innerHTML='<div class="empty">词库空空的，添加几个单词开始吧</div>';return;}
-  root.innerHTML=list.map(w=>`
-    <div class="word-row">
-      <div><strong>${escapeHTML(w.english)}</strong><small>${escapeHTML(w.chinese)}</small></div>
-      <button class="icon-btn" aria-label="删除单词" onclick="deleteWord('${w.id}')">🗑️</button>
-    </div>`).join("");
+
+  if(!list.length){
+    root.innerHTML='<div class="empty">没有找到符合条件的单词</div>';
+    return;
+  }
+
+  root.innerHTML=list.map(w=>{
+    let status="新单词";
+
+    if(w.seen&&w.due<=today()){
+      status="待复习";
+    }else if(w.seen){
+      status="已学习";
+    }
+
+    return `
+      <div class="word-row">
+        <div>
+          <strong>${escapeHTML(w.english)}</strong>
+          <small>${escapeHTML(w.chinese)}</small>
+          <small>${status} · 下次复习：${w.due}</small>
+        </div>
+        <button class="icon-btn"
+          aria-label="删除单词"
+          onclick="deleteWord('${w.id}')">🗑️</button>
+      </div>
+    `;
+  }).join("");
 }
+
 function escapeHTML(s){
-  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
+
 function deleteWord(id){
   if(!confirm("确定删除这个单词吗？"))return;
+
   data.words=data.words.filter(w=>w.id!==id);
-  save();renderWords();
+
+  save();
+  renderWords();
 }
+
 function planCounts(){
   const counts=[];
+
   for(let i=0;i<30;i++){
     const date=plusDays(today(),i);
-    counts.push({date,count:data.words.filter(w=>w.due===date&&w.seen).length});
+
+    counts.push({
+      date,
+      count:data.words.filter(w=>w.seen&&w.due===date).length
+    });
   }
+
   return counts;
 }
+
 function chartHTML(counts){
   const max=Math.max(1,...counts.map(x=>x.count));
+
   return counts.map((x,i)=>`
     <div class="chart-col" title="${fmt(x.date)}：${x.count}个">
-      <div class="chart-bar" style="height:${Math.max(3,x.count/max*100)}%"></div>
+      <div class="chart-bar"
+        style="height:${Math.max(3,x.count/max*100)}%">
+      </div>
       <div class="chart-label">${i%5===0?fmt(x.date):""}</div>
-    </div>`).join("");
+    </div>
+  `).join("");
 }
+
 function renderPlan(){
   const counts=planCounts();
   const total=counts.reduce((s,x)=>s+x.count,0);
   const max=Math.max(0,...counts.map(x=>x.count));
   const avg=Math.round(total/30);
-  ["reviewTotal","total30"].forEach(id=>document.getElementById(id).textContent=total);
-  ["reviewAvg","avg30"].forEach(id=>document.getElementById(id).textContent=avg);
-  ["reviewMax","max30"].forEach(id=>document.getElementById(id).textContent=max);
+
+  ["reviewTotal","total30"].forEach(id=>{
+    document.getElementById(id).textContent=total;
+  });
+
+  ["reviewAvg","avg30"].forEach(id=>{
+    document.getElementById(id).textContent=avg;
+  });
+
+  ["reviewMax","max30"].forEach(id=>{
+    document.getElementById(id).textContent=max;
+  });
+
   document.getElementById("reviewChart").innerHTML=chartHTML(counts);
   document.getElementById("homeChart").innerHTML=chartHTML(counts.slice(0,14));
+
   document.getElementById("planList").innerHTML=counts.map((x,i)=>`
     <div class="plan-row" onclick="showDatePlan('${x.date}')">
-      <div class="plan-date">${i===0?"今天":i===1?"明天":fmt(x.date)}</div>
-      <div class="bar"><span style="width:${max?x.count/max*100:0}%"></span></div>
+      <div class="plan-date">
+        ${i===0?"今天":i===1?"明天":fmt(x.date)}
+      </div>
+      <div class="bar">
+        <span style="width:${max?x.count/max*100:0}%"></span>
+      </div>
       <div class="plan-count">${x.count}</div>
-    </div>`).join("");
+    </div>
+  `).join("");
 }
+
 function showDatePlan(date){
-  const words=data.words.filter(w=>w.due===date&&w.seen);
+  const words=data.words.filter(w=>w.seen&&w.due===date);
   const title=date===today()?"今天":fmt(date);
-  const message=words.length?words.map(w=>`${w.english}  ${w.chinese}`).join("\n"):"这一天没有安排复习单词。";
+
+  const message=words.length
+    ?words.map(w=>`${w.english}  ${w.chinese}`).join("\n")
+    :"这一天没有安排复习单词。";
+
   alert(`${title} · ${words.length} 个单词\n\n${message}`);
 }
+
 function refresh(){
   const due=dueWords().length;
   const fresh=freshWords().length;
   const done=data.doneToday||0;
+
   document.getElementById("homeDue").textContent=due;
   document.getElementById("homeNew").textContent=fresh;
   document.getElementById("homeDone").textContent=done;
+
   document.getElementById("meTotal").textContent=data.words.length;
   document.getElementById("meLearned").textContent=data.words.filter(w=>w.seen).length;
   document.getElementById("meDone").textContent=data.totalReviews||0;
+
   renderPlan();
 }
+
+/* 全局字体缩放 */
 function setFont(value){
-  document.documentElement.style.setProperty("--big",value/100);
+  value=Number(value);
+
+  document.documentElement.style.setProperty("--font-scale",value/100);
+
+  document.querySelectorAll("body *").forEach(el=>{
+    if(el.id==="fontSize"||el.id==="iconSize")return;
+    if(el.classList.contains("ico"))return;
+
+    if(!el.dataset.baseFont){
+      el.dataset.baseFont=getComputedStyle(el).fontSize;
+    }
+
+    const base=parseFloat(el.dataset.baseFont);
+
+    if(base){
+      el.style.fontSize=(base*value/100)+"px";
+    }
+  });
+
   document.getElementById("fontLabel").textContent=value+"%";
+
   localStorage.setItem("wordloop-font",value);
 }
+
+/* 全局图标缩放 */
 function setIcons(value){
-  document.querySelectorAll("nav .ico").forEach(el=>el.style.fontSize=(31*value/100)+"px");
+  value=Number(value);
+
+  document.querySelectorAll("nav .ico").forEach(el=>{
+    el.style.fontSize=(31*value/100)+"px";
+  });
+
   document.getElementById("iconLabel").textContent=value+"%";
+
   localStorage.setItem("wordloop-icons",value);
 }
+
+function resetDisplay(){
+  setFont(100);
+  setIcons(100);
+
+  document.getElementById("fontSize").value=100;
+  document.getElementById("iconSize").value=100;
+}
+
 function exportData(){
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify(data,null,2)],{
+    type:"application/json"
+  });
+
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=url;a.download="wordloop-backup.json";a.click();
+
+  a.href=url;
+  a.download="wordloop-backup.json";
+  a.click();
+
   URL.revokeObjectURL(url);
 }
+
 function loadBackup(event){
-  const file=event.target.files[0];if(!file)return;
+  const file=event.target.files[0];
+  if(!file)return;
+
   const reader=new FileReader();
+
   reader.onload=()=>{
     try{
       const parsed=JSON.parse(reader.result);
+
       if(!Array.isArray(parsed.words))throw new Error();
+
       if(!confirm("导入备份会替换当前词库，确定继续吗？"))return;
-      data=parsed;save();renderWords();alert("备份导入成功");
-    }catch(e){alert("文件格式不正确");}
+
+      data=parsed;
+
+      save();
+      renderWords();
+
+      alert("备份导入成功");
+    }catch(e){
+      alert("文件格式不正确");
+    }
   };
+
   reader.readAsText(file);
 }
+
 function resetProgress(){
   if(!confirm("确定重置所有单词的学习进度吗？词库内容会保留。"))return;
-  data.words.forEach(w=>{w.due=today();w.interval=0;w.seen=false;w.reviews=0;});
-  data.doneToday=0;data.totalReviews=0;
-  save();alert("学习进度已重置");
+
+  data.words.forEach(w=>{
+    w.due=today();
+    w.interval=0;
+    w.seen=false;
+    w.reviews=0;
+  });
+
+  data.doneToday=0;
+  data.totalReviews=0;
+
+  save();
+
+  alert("学习进度已重置");
 }
 
-const oldFont=localStorage.getItem("wordloop-font")||200;
-const oldIcons=localStorage.getItem("wordloop-icons")||200;
+/* 恢复字体和图标设置 */
+const oldFont=localStorage.getItem("wordloop-font")||100;
+const oldIcons=localStorage.getItem("wordloop-icons")||100;
+
 document.getElementById("fontSize").value=oldFont;
 document.getElementById("iconSize").value=oldIcons;
-setFont(oldFont);setIcons(oldIcons);
+
+setFont(oldFont);
+setIcons(oldIcons);
+
 refresh();
 renderWords();
 </script>
+
 </body>
 </html>
