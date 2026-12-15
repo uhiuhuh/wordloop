@@ -796,4 +796,1744 @@ const icons={
  star:'M12 2l3.1 6.4 7 1-5 5 1 7L12 18l-6.1 3.4 1-7-5-5 7-1z',
  sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',
  eye:'M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
- deck:'M2 7l10-5 10 5-10 5zM2
+ deck:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ edit:'M3 19l1-5L16 2l5 5L9 19l-6 1zM13 5l5 5M13 21h8',
+ check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+ down:'M6 9l6 6 6-6'
+};
+
+function icon(name){
+ return `<svg viewBox="0 0 24 24"
+ fill="none" stroke="currentColor"
+ stroke-width="1.9"
+ stroke-linecap="round"
+ stroke-linejoin="round"
+ aria-hidden="true">
+ <path d="${icons[name]||''}"/>
+ </svg>`;
+}
+
+$('addButton').innerHTML=icon('add');
+$('sizeButton').innerHTML=icon('settings');
+
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,
+ c=>'&#'+c.charCodeAt(0)+';');
+}
+
+function uid(){
+ return Date.now().toString(36)
+ +Math.random().toString(36).slice(2);
+}
+
+function landscape(){
+ const svg=`
+ <svg xmlns="http://www.w3.org/2000/svg"
+ viewBox="0 0 800 400">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1">
+ <stop stop-color="#72cbd8"/>
+ <stop offset="1" stop-color="#fff4c9"/>
+ </linearGradient>
+ <linearGradient id="water" x2="0" y2="1">
+ <stop stop-color="#89ddd0"/>
+ <stop offset="1" stop-color="#148b8c"/>
+ </linearGradient>
+ </defs>
+
+ <rect width="800" height="400" fill="url(#sky)"/>
+
+ <circle cx="565" cy="78" r="55" fill="#ffe89d55"/>
+ <circle cx="565" cy="78" r="43" fill="#ffcc61"/>
+
+ <path d="M0 110Q20 70 55 90Q96 25 139 94Q180 90 205 110Z"
+ fill="#fffdf1"/>
+
+ <path d="M585 135Q626 89 656 103Q701 39 753 106Q783 98 800 122V135Z"
+ fill="#fffdf1"/>
+
+ <path d="M0 210L117 110L171 146L305 54L432 167L550 113L800 232V280H0Z"
+ fill="#73b6ae"/>
+
+ <path d="M96 130L117 110L171 146L134 135L128 150L115 127Z"
+ fill="#fff"/>
+
+ <path d="M120 239L305 54L510 260Z"
+ fill="#378c86"/>
+
+ <path d="M305 54L407 164L365 153L390 180L333 140L355 178L305 123L276 146L287 115L230 145Z"
+ fill="#fffdf4"/>
+
+ <path d="M305 55L510 260H411L337 159L356 178L305 122Z"
+ fill="#226f6c"/>
+
+ <path d="M0 151Q143 159 271 218T562 200T800 141V276H0Z"
+ fill="#4d9b8c"/>
+
+ <path d="M0 188Q218 251 400 250Q626 226 800 178V280H0Z"
+ fill="#267a6e"/>
+
+ <rect y="255" width="800" height="145"
+ fill="url(#water)"/>
+
+ <path d="M0 255H800L655 274L708 281L540 296L589 277L398 266L194 276L269 284L0 280Z"
+ fill="#2a887b60"/>
+
+ <g fill="#e4fff4" opacity=".6">
+ <path d="M108 298h158l-22 3H121Z"/>
+ <path d="M348 317h106l-9 3h-104Z"/>
+ <path d="M507 293h142l-23 4H520Z"/>
+ <path d="M203 357h124l-10 4H210Z"/>
+ <path d="M523 373h170l-16 4H510Z"/>
+ </g>
+
+ <path d="M0 215L87 255L263 281L114 296H0Z"
+ fill="#10594f"/>
+
+ <path d="M800 201L690 255L538 279L677 296H800Z"
+ fill="#10594f"/>
+
+ <g fill="#0d5148">
+ ${
+ Array.from({length:24},(_,i)=>{
+ let x=i*9;
+ let h=95-(i*3);
+ return `<path d="M${x} ${270-h}
+ l-17 ${h}h34Z"/>
+ <path d="M${800-x} ${270-h}
+ l-17 ${h}h34Z"/>`;
+ }).join('')
+ }
+ </g>
+
+ <path d="M412 318Q480 326 548 318L524 333H439Z"
+ fill="#e96941"/>
+
+ <path d="M408 317H551L542 322H421Z"
+ fill="#ffd185"/>
+
+ <path d="M0 308L90 330L206 382L291 400H0Z"
+ fill="#103f3a"/>
+
+ <path d="M800 308L703 340L550 400H800Z"
+ fill="#103f3a"/>
+
+ <g fill="#10483e">
+ ${
+ [20,62,112,693,747,788].map((x,i)=>{
+ let h=[231,175,113,101,160,220][i];
+ return `<path d="M${x} ${380-h}
+ l-31 ${h*.66}h15l-30 ${h*.34}
+ h92l-30 -${h*.34}h15Z"/>`;
+ }).join('')
+ }
+ </g>
+
+ <g stroke="#284d48" fill="none" stroke-width="3">
+ <path d="M441 85q10 0 15 8q5-8 15-8"/>
+ <path d="M479 75q8 0 12 7q5-7 13-7"/>
+ </g>
+ </svg>`;
+
+ return 'data:image/svg+xml;charset=utf-8,'
+ +encodeURIComponent(svg);
+}
+
+const starter=[
+ ['lake','湖泊','leɪk','The lake is beautiful.',''],
+ ['mountain','山峰','ˈmaʊntən','We climbed the mountain.','⛰️'],
+ ['forest','森林','ˈfɒrɪst','I walked through the forest.','🌲'],
+ ['river','河流','ˈrɪvə','The river is clean.','🏞️'],
+ ['apple','苹果','ˈæpəl','I eat an apple every day.','🍎'],
+ ['water','水','ˈwɔːtə','I need some water.','💧'],
+ ['bread','面包','bred','I like fresh bread.','🍞'],
+ ['milk','牛奶','mɪlk','I drink milk every morning.','🥛'],
+ ['car','汽车','kɑː','This is my car.','🚗'],
+ ['road','道路','rəʊd','The road is long.','🛣️'],
+ ['bridge','桥梁','brɪdʒ','We crossed the bridge.','🌉'],
+ ['house','房子','haʊs','My house is near the lake.','🏠'],
+ ['book','书','bʊk','I am reading a book.','📚'],
+ ['school','学校','skuːl','I go to school by bus.','🏫'],
+ ['sun','太阳','sʌn','The sun is bright.','☀️'],
+ ['moon','月亮','muːn','Look at the moon.','🌙'],
+ ['rain','雨','reɪn','I like the rain.','🌧️'],
+ ['snow','雪','snəʊ','The snow is white.','❄️'],
+ ['beach','海滩','biːtʃ','We went to the beach.','🏖️'],
+ ['airplane','飞机','ˈeəpleɪn','The airplane is in the sky.','✈️']
+];
+
+const defaultSettings={
+ word:100,
+ picture:100,
+ icon:100,
+ ui:100
+};
+
+function initialData(){
+ return {
+  version:1,
+  settings:{...defaultSettings},
+  deck:'日常英语',
+  decks:['日常英语'],
+  mode:'flip',
+  logs:[],
+  cards:starter.map((c,i)=>({
+   id:uid(),
+   en:c[0],
+   cn:c[1],
+   ipa:c[2],
+   example:c[3],
+   emoji:c[4],
+   image:i===0?landscape():'',
+   deck:'日常英语',
+   due:0,
+   interval:0,
+   reviews:0,
+   star:false
+  }))
+ };
+}
+
+let data;
+let db;
+let page='study';
+let queue=[];
+let total=0;
+let revealed=false;
+let inputAnswer='';
+let filter='all';
+let freeMode=false;
+let lastAction=null;
+let tempImage='';
+let tempEmoji='';
+let toastTimer;
+let reviewTimer;
+
+function openDatabase(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('WordLoopAnki13',1);
+
+  request.onupgradeneeded=()=>{
+   request.result.createObjectStore('store');
+  };
+
+  request.onsuccess=()=>{
+   db=request.result;
+   const r=db.transaction('store')
+   .objectStore('store').get('data');
+
+   r.onsuccess=()=>resolve(r.result);
+   r.onerror=()=>reject(r.error);
+  };
+
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+function save(){
+ try{
+  if(db){
+   let t=db.transaction('store','readwrite');
+   t.objectStore('store').put(data,'data');
+
+   t.onabort=()=>{
+    toast('保存失败，请检查存储空间并导出备份');
+   };
+  }else{
+   localStorage.setItem(
+    'WordLoopAnki13',
+    JSON.stringify(data)
+   );
+  }
+ }catch(e){
+  toast('保存失败，请导出备份');
+ }
+}
+
+function toast(text){
+ clearTimeout(toastTimer);
+
+ let t=$('toast');
+
+ if($('modal').open){
+  $('modal').appendChild(t);
+ }else{
+  document.body.appendChild(t);
+ }
+
+ t.textContent=text;
+
+ toastTimer=setTimeout(()=>{
+  t.textContent='';
+ },2200);
+}
+
+function applySettings(){
+ Object.keys(defaultSettings).forEach(k=>{
+  document.documentElement.style.setProperty(
+   '--'+k,
+   data.settings[k]/100
+  );
+ });
+}
+
+function currentDeck(){
+ return data.cards.filter(c=>c.deck===data.deck);
+}
+
+function currentCard(){
+ return data.cards.find(c=>c.id===queue[0]);
+}
+
+function resetQueue(type='normal'){
+ clearTimeout(reviewTimer);
+
+ let cards=currentDeck();
+
+ freeMode=type!=='normal';
+
+ if(type==='normal'){
+  cards=cards.filter(c=>c.due<=Date.now());
+
+  cards.sort((a,b)=>{
+   if(!a.due&&b.due)return 1;
+   if(a.due&&!b.due)return -1;
+   return a.due-b.due;
+  });
+ }
+
+ if(type==='star'){
+  cards=cards.filter(c=>c.star);
+ }
+
+ if(type==='random'){
+  for(let i=cards.length-1;i>0;i--){
+   let j=Math.floor(Math.random()*(i+1));
+   [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+ }
+
+ queue=cards.map(c=>c.id);
+ total=queue.length;
+ revealed=false;
+ inputAnswer='';
+ lastAction=null;
+}
+
+function navigate(p){
+ page=p;
+
+ if(p==='study'&&(!queue.length||freeMode)){
+  resetQueue();
+ }
+
+ render();
+ window.scrollTo(0,0);
+}
+
+function render(){
+ $('nav').innerHTML=[
+  ['study','学习','study'],
+  ['library','词库','book'],
+  ['stats','统计','stats'],
+  ['settings','设置','settings']
+ ].map(([k,n,i])=>`
+ <button class="${page===k?'active':''}"
+ onclick="navigate('${k}')">
+ ${icon(i)}
+ ${n}
+ </button>
+ `).join('');
+
+ if(page==='study')renderStudy();
+ if(page==='library')renderLibrary();
+ if(page==='stats')renderStats();
+ if(page==='settings')renderSettings();
+}
+
+function deckButton(){
+ return `
+ <button class="deck-name"
+ onclick="openDecks()">
+ ${icon('deck')}
+ <span>${escapeHTML(data.deck)}</span>
+ ${icon('down')}
+ </button>`;
+}
+
+function switchMode(mode){
+ data.mode=mode;
+ revealed=false;
+ inputAnswer='';
+ save();
+ renderStudy();
+}
+
+function renderStudy(){
+ const c=currentCard();
+
+ const top=`
+ <div class="between">
+ ${deckButton()}
+
+ <div class="mode">
+ <button
+ class="${data.mode==='flip'?'active':''}"
+ onclick="switchMode('flip')">
+ ${icon('study')} 翻卡
+ </button>
+
+ <button
+ class="${data.mode==='spell'?'active':''}"
+ onclick="switchMode('spell')">
+ ${icon('edit')} 拼写
+ </button>
+ </div>
+ </div>`;
+
+ if(!c){
+  let cards=currentDeck();
+
+  let next=Math.min(...cards.map(c=>c.due));
+
+  $('app').innerHTML=top+`
+  <div class="panel empty gap">
+
+  <div style="font-size:65px">🎉</div>
+
+  <h2>
+  ${cards.length?'本轮学习完成':'词库为空'}
+  </h2>
+
+  <p class="small">
+  ${
+   cards.length&&next>Date.now()
+   ?'下次复习时间<br>'+
+   new Date(next).toLocaleString('zh-CN')
+   :'可以继续自由练习或添加新卡片'
+  }
+  </p>
+
+  <button class="primary full gap"
+  onclick="startPractice('random')">
+  随机练习
+  </button>
+
+  <button class="secondary full gap"
+  onclick="editCard()">
+  添加新卡片
+  </button>
+
+  ${lastAction?
+  '<button class="full" onclick="undo()">撤销上次评分</button>'
+  :''}
+
+  </div>`;
+
+  clearTimeout(reviewTimer);
+
+  if(next>Date.now()&&Number.isFinite(next)&&!freeMode){
+   reviewTimer=setTimeout(()=>{
+    if(page==='study'&&!queue.length){
+     resetQueue();
+     renderStudy();
+    }
+   },Math.min(next-Date.now()+300,2147483647));
+  }
+
+  return;
+ }
+
+ const index=total-queue.length+1;
+
+ const spell=data.mode==='spell';
+
+ const english=`
+ <div class="english">
+ ${escapeHTML(c.en)}
+ </div>
+
+ <div class="phonetic">
+
+ ${c.ipa?'/'+escapeHTML(c.ipa)+'/':''}
+
+ <button class="icon-btn"
+ aria-label="朗读"
+ onclick="event.stopPropagation();speak()">
+ ${icon('sound')}
+ </button>
+ </div>`;
+
+ const chinese=`
+ <div class="chinese">
+ ${escapeHTML(c.cn)}
+ </div>`;
+
+ let media='';
+
+ if(c.image){
+  media=`
+  <img class="picture"
+  src="${escapeHTML(c.image)}"
+  alt="单词配图"
+  onclick="event.stopPropagation();zoomImage()">`;
+ }else if(c.emoji){
+  media=`
+  <div class="emoji">
+  ${escapeHTML(c.emoji)}
+  </div>`;
+ }
+
+ let answerHTML='';
+
+ if(revealed){
+  let result='';
+
+  if(spell&&inputAnswer){
+   const correct=
+   inputAnswer.trim().toLowerCase()
+   ===c.en.trim().toLowerCase();
+
+   result=correct
+   ?'<p class="green gap">✓ 拼写正确</p>'
+   :`<p class="gap" style="color:#d74949">
+   你的答案 ${escapeHTML(inputAnswer)}
+   </p>`;
+  }
+
+  answerHTML=`
+  <div class="answer">
+  ${spell?english:chinese}
+  ${result}
+
+  <div class="example">
+  ${escapeHTML(c.example||'')}
+  </div>
+  </div>`;
+ }
+
+ $('app').innerHTML=top+`
+
+ <div class="progress">
+
+ <div class="track">
+ <div style="width:${index/total*100}%"></div>
+ </div>
+
+ <span>
+ <b class="green">${index}</b> / ${total}
+ </span>
+
+ </div>
+
+ <div class="card-stack">
+
+ <div class="flashcard"
+ onclick="if(!revealed&&data.mode==='flip')showAnswer()">
+
+ <div class="between">
+ <span class="badge">
+ ● ${freeMode?'自由练习':c.reviews?'复习':'新卡'}
+ </span>
+
+ <button class="star ${c.star?'marked':''}"
+ aria-label="收藏"
+ onclick="event.stopPropagation();toggleStar()">
+ ${icon('star')}
+ </button>
+ </div>
+
+ <div class="face">
+
+ ${media}
+
+ ${spell?chinese:english}
+
+ ${
+ spell&&!revealed?
+ `<input id="spellInput"
+ class="spelling"
+ placeholder="请输入英文"
+ value="${escapeHTML(inputAnswer)}"
+ autocomplete="off"
+ autocorrect="off"
+ autocapitalize="none"
+ spellcheck="false"
+ oninput="inputAnswer=this.value"
+ onkeydown="if(event.key==='Enter')showAnswer()">`
+ :''
+ }
+
+ ${answerHTML}
+
+ </div>
+ </div>
+ </div>
+
+ ${
+ !revealed?
+ `<button class="primary show-answer"
+ onclick="showAnswer()">
+ ${icon(spell?'check':'eye')}
+ ${spell?'检查拼写':'显示答案'}
+ </button>`
+ :freeMode?
+ `<button class="primary show-answer"
+ onclick="nextCard()">下一张</button>`
+ :ratingButtons(c)
+ }
+
+ ${
+ lastAction?
+ `<button class="full small gap"
+ onclick="undo()">
+ 撤销上次评分
+ </button>`
+ :''
+ }
+
+ ${
+ freeMode?
+ '<p class="small center gap">自由练习不会改变复习时间</p>'
+ :''
+ }
+ `;
+}
+
+function showAnswer(){
+ if(revealed||!currentCard())return;
+
+ if($('spellInput')){
+  inputAnswer=$('spellInput').value;
+  $('spellInput').blur();
+ }
+
+ revealed=true;
+ renderStudy();
+
+ requestAnimationFrame(()=>{
+  const r=document.querySelector(
+   '.ratings,.show-answer'
+  );
+
+  if(r&&r.getBoundingClientRect().bottom>
+  window.innerHeight-90){
+   window.scrollTo({
+    top:document.body.scrollHeight,
+    behavior:'smooth'
+   });
+  }
+ });
+}
+
+function intervals(c){
+ let d=c.interval||0;
+
+ return [
+  1/1440,
+  d>=1?Math.ceil(d*1.2):10/1440,
+  d>=1?Math.ceil(d*2.5):1,
+  d>=1?Math.ceil(d*3.5):4
+ ];
+}
+
+function intervalText(d){
+ return d<1
+ ?Math.round(d*1440)+'分钟'
+ :d+'天';
+}
+
+function ratingButtons(c){
+ const names=['重来','困难','良好','简单'];
+ const styles=['again','hard','good','easy'];
+
+ return `
+ <div class="ratings">
+ ${
+ intervals(c).map((v,i)=>`
+ <button class="${styles[i]}"
+ onclick="rate(${i})">
+ ${names[i]}
+ <small>${intervalText(v)}</small>
+ </button>`).join('')
+ }
+ </div>`;
+}
+
+function rate(i){
+ const c=currentCard();
+
+ if(!c||!revealed)return;
+
+ lastAction={
+  card:{...c},
+  answer:inputAnswer
+ };
+
+ const d=intervals(c)[i];
+
+ c.interval=d;
+ c.due=Date.now()+Math.round(d*86400000);
+ c.reviews=(c.reviews||0)+1;
+
+ data.logs.push({
+  at:Date.now(),
+  card:c.id,
+  rating:i
+ });
+
+ save();
+ nextCard();
+}
+
+function nextCard(){
+ queue.shift();
+
+ if(!queue.length&&!freeMode){
+  const due=currentDeck().filter(
+   c=>c.due<=Date.now()
+  );
+
+  queue=due.map(c=>c.id);
+  total+=queue.length;
+ }
+
+ revealed=false;
+ inputAnswer='';
+
+ renderStudy();
+ window.scrollTo(0,0);
+}
+
+function undo(){
+ if(!lastAction)return;
+
+ let c=data.cards.find(
+  c=>c.id===lastAction.card.id
+ );
+
+ if(!c)return;
+
+ Object.assign(c,lastAction.card);
+
+ queue.unshift(c.id);
+ data.logs.pop();
+
+ inputAnswer=lastAction.answer;
+ lastAction=null;
+ revealed=true;
+
+ save();
+ renderStudy();
+}
+
+function toggleStar(){
+ const c=currentCard();
+
+ if(!c)return;
+
+ c.star=!c.star;
+ save();
+ renderStudy();
+
+ toast(c.star?'已收藏':'已取消收藏');
+}
+
+function speak(){
+ const c=currentCard();
+
+ if(!c)return;
+
+ if(!window.speechSynthesis){
+  toast('当前浏览器不支持朗读');
+  return;
+ }
+
+ speechSynthesis.cancel();
+
+ const voice=new SpeechSynthesisUtterance(c.en);
+
+ voice.lang='en-US';
+ voice.rate=.85;
+
+ speechSynthesis.speak(voice);
+}
+
+function startPractice(type){
+ resetQueue(type);
+
+ if(!queue.length){
+  toast('没有可练习的卡片');
+  return;
+ }
+
+ page='study';
+ render();
+ window.scrollTo(0,0);
+}
+
+function openModal(title,html){
+ closeModal();
+
+ $('modal').innerHTML=`
+ <div class="sheet">
+
+ <div class="between sheet-title">
+ <h2>${title}</h2>
+
+ <button class="icon-btn"
+ onclick="closeModal()">
+ ${icon('close')}
+ </button>
+ </div>
+
+ ${html}
+ </div>`;
+
+ $('modal').showModal();
+ $('modal').scrollTop=0;
+}
+
+function closeModal(){
+ if($('toast')&&$('modal').contains($('toast'))){
+  document.body.appendChild($('toast'));
+ }
+
+ if($('modal').open){
+  $('modal').close();
+ }
+}
+
+$('modal').addEventListener('cancel',e=>{
+ e.preventDefault();
+ closeModal();
+});
+
+function zoomImage(){
+ const c=currentCard();
+
+ if(!c||!c.image)return;
+
+ openModal('查看图片',`
+ <img src="${escapeHTML(c.image)}"
+ style="width:100%;max-height:75dvh;
+ object-fit:contain;border-radius:15px">
+ `);
+}
+
+function openSizes(){
+ const c=currentCard()||currentDeck()[0];
+
+ const ranges=[
+  ['word','卡片文字',60,400],
+  ['picture','卡片图片',40,200],
+  ['icon','按钮图标',80,180],
+  ['ui','界面文字',90,140]
+ ];
+
+ openModal('显示大小',`
+
+ <div class="preview">
+ <img src="${escapeHTML(c?.image||landscape())}">
+ <b>${escapeHTML(c?.en||'lake')}</b>
+ ${icon('sound')}
+ </div>
+
+ ${
+ ranges.map(([key,name,min,max])=>`
+ <label class="between">
+ <span>${name}</span>
+ <span class="green" id="v_${key}">
+ ${data.settings[key]}%
+ </span>
+ </label>
+
+ <input type="range"
+ min="${min}"
+ max="${max}"
+ step="5"
+ value="${data.settings[key]}"
+ oninput="changeSize('${key}',this.value)"
+ onchange="save()">
+ `).join('')
+ }
+
+ <p class="small">
+ 拖动滑块实时调整大小。图片保持原比例，
+ 最大宽度为卡片宽度，点击图片可查看大图。
+ </p>
+
+ <div class="flex gap">
+
+ <button class="secondary full"
+ onclick="resetSizes()">
+ 恢复默认
+ </button>
+
+ <button class="primary full"
+ onclick="save();closeModal()">
+ 完成
+ </button>
+
+ </div>
+ `);
+}
+
+function changeSize(key,value){
+ data.settings[key]=Number(value);
+
+ $('v_'+key).textContent=value+'%';
+
+ applySettings();
+}
+
+function resetSizes(){
+ data.settings={...defaultSettings};
+ applySettings();
+ save();
+ openSizes();
+}
+
+function openDecks(){
+ openModal('选择词库',`
+
+ ${
+ data.decks.map((d,i)=>`
+ <button class="row full"
+ onclick="chooseDeck(${i})">
+
+ <span>${escapeHTML(d)}</span>
+
+ <span class="small">
+ ${data.cards.filter(c=>c.deck===d).length} 张
+ ${d===data.deck?'✓':''}
+ </span>
+
+ </button>
+ `).join('')
+ }
+
+ <label>新建词库</label>
+
+ <input id="newDeck"
+ placeholder="例如 PTE基础词汇"
+ maxlength="40">
+
+ <button class="primary full"
+ onclick="createDeck()">
+ 创建词库
+ </button>
+ `);
+}
+
+function createDeck(){
+ let name=$('newDeck').value.trim();
+
+ if(!name||data.decks.includes(name)){
+  toast('名称为空或词库已存在');
+  return;
+ }
+
+ data.decks.push(name);
+ chooseDeck(data.decks.length-1);
+}
+
+function chooseDeck(i){
+ data.deck=data.decks[i];
+ filter='all';
+
+ save();
+ closeModal();
+ resetQueue();
+ render();
+}
+
+function editCard(id){
+ let c=data.cards.find(c=>c.id===id)||{};
+
+ tempImage=c.image||'';
+ tempEmoji=c.emoji||'';
+
+ openModal(id?'编辑卡片':'添加卡片',`
+
+ <p class="small">
+ 当前词库 ${escapeHTML(data.deck)}
+ </p>
+
+ <label>英文</label>
+ <input id="editEn"
+ value="${escapeHTML(c.en)}"
+ placeholder="apple"
+ autocapitalize="none"
+ autocorrect="off">
+
+ <label>中文</label>
+ <input id="editCn"
+ value="${escapeHTML(c.cn)}"
+ placeholder="苹果">
+
+ <label>音标（选填）</label>
+ <input id="editIpa"
+ value="${escapeHTML(c.ipa)}"
+ placeholder="ˈæpəl">
+
+ <label>例句或笔记（选填）</label>
+ <textarea id="editExample"
+ placeholder="I like apples.">${escapeHTML(c.example)}</textarea>
+
+ <label>卡片图片</label>
+
+ <div id="imagePreview" class="center">
+ ${
+ tempImage?
+ `<img src="${escapeHTML(tempImage)}"
+ style="max-width:100%;max-height:160px;
+ border-radius:15px">`
+ :tempEmoji?
+ `<div style="font-size:65px">
+ ${escapeHTML(tempEmoji)}
+ </div>`:''
+ }
+ </div>
+
+ <input type="file"
+ accept="image/*"
+ id="imageFile"
+ onchange="readImage(this)">
+
+ <button class="secondary full"
+ onclick="removeImage()">
+ 移除图片
+ </button>
+
+ <button id="saveCardButton"
+ class="primary full gap"
+ onclick="saveCard('${id||''}')">
+ 保存卡片
+ </button>
+
+ ${
+ id?
+ `<button class="danger full gap"
+ onclick="deleteCard('${id}')">
+ 删除卡片
+ </button>`:''
+ }
+ `);
+}
+
+async function readImage(input){
+ const file=input.files[0];
+
+ if(!file)return;
+
+ const button=$('saveCardButton');
+
+ button.disabled=true;
+
+ let url=URL.createObjectURL(file);
+
+ try{
+  const image=new Image();
+
+  image.src=url;
+  await image.decode();
+
+  const canvas=document.createElement('canvas');
+
+  const scale=Math.min(
+   1,
+   1280/Math.max(image.width,image.height)
+  );
+
+  canvas.width=Math.max(1,Math.round(image.width*scale));
+  canvas.height=Math.max(1,Math.round(image.height*scale));
+
+  const ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='white';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+  tempImage=canvas.toDataURL('image/jpeg',.85);
+  tempEmoji='';
+
+  $('imagePreview').innerHTML=`
+  <img src="${tempImage}"
+  style="max-width:100%;max-height:160px;
+  border-radius:15px">`;
+
+ }catch(e){
+  toast('图片读取失败，请更换图片');
+ }finally{
+  URL.revokeObjectURL(url);
+  button.disabled=false;
+ }
+}
+
+function removeImage(){
+ tempImage='';
+ tempEmoji='';
+ $('imagePreview').innerHTML='';
+ $('imageFile').value='';
+}
+
+function saveCard(id){
+ const en=$('editEn').value.trim();
+ const cn=$('editCn').value.trim();
+
+ if(!en||!cn){
+  toast('请填写英文和中文');
+  return;
+ }
+
+ const values={
+  en,
+  cn,
+  ipa:$('editIpa').value.trim().replace(/^\/|\/$/g,''),
+  example:$('editExample').value.trim(),
+  image:tempImage,
+  emoji:tempEmoji
+ };
+
+ if(id){
+  const c=data.cards.find(c=>c.id===id);
+  Object.assign(c,values);
+ }else{
+  data.cards.push({
+   ...values,
+   id:uid(),
+   deck:data.deck,
+   due:0,
+   interval:0,
+   reviews:0,
+   star:false
+  });
+ }
+
+ save();
+ closeModal();
+ resetQueue();
+
+ filter='all';
+
+ render();
+ toast('卡片已保存');
+}
+
+function deleteCard(id){
+ if(!confirm('确定删除这张卡片吗？'))return;
+
+ data.cards=data.cards.filter(c=>c.id!==id);
+
+ save();
+ closeModal();
+ resetQueue();
+ render();
+
+ toast('已删除卡片');
+}
+
+function renderLibrary(){
+ $('app').innerHTML=`
+ <div class="between">
+ ${deckButton()}
+
+ <button class="secondary"
+ onclick="openImport()">
+ 批量导入
+ </button>
+ </div>
+
+ <div class="gap">
+
+ <input id="search"
+ placeholder="搜索英文或中文"
+ oninput="renderList()">
+
+ </div>
+
+ <div class="mode" style="justify-content:space-around">
+ ${
+ [
+ ['all','全部'],
+ ['new','新卡'],
+ ['due','复习'],
+ ['star','收藏']
+ ].map(([k,n])=>`
+ <button class="${filter===k?'active':''}"
+ onclick="filter='${k}';renderLibrary()">
+ ${n}
+ </button>`).join('')
+ }
+ </div>
+
+ <div class="flex gap">
+
+ <button class="primary full"
+ onclick="editCard()">
+ ＋ 添加卡片
+ </button>
+
+ <button class="secondary full"
+ onclick="startPractice('${filter==='star'?'star':'random'}')">
+ ${filter==='star'?'练习收藏':'随机练习'}
+ </button>
+
+ </div>
+
+ <div id="list" class="panel gap"></div>
+ `;
+
+ renderList();
+}
+
+function renderList(){
+ const q=$('search').value.trim().toLowerCase();
+
+ let cards=currentDeck().filter(c=>{
+  let match=(c.en+' '+c.cn)
+  .toLowerCase().includes(q);
+
+  if(filter==='new')return match&&!c.reviews;
+
+  if(filter==='due'){
+   return match&&c.reviews&&c.due<=Date.now();
+  }
+
+  if(filter==='star')return match&&c.star;
+
+  return match;
+ });
+
+ $('list').innerHTML=`
+ <p class="small">共 ${cards.length} 张卡片</p>
+
+ ${
+ cards.map(c=>`
+ <div class="row">
+
+ ${
+ c.image?
+ `<img loading="lazy"
+ src="${escapeHTML(c.image)}">`
+ :`<span style="font-size:32px">
+ ${escapeHTML(c.emoji||'📄')}
+ </span>`
+ }
+
+ <div class="row-info">
+
+ <b>
+ ${escapeHTML(c.en)}
+ ${c.star?'⭐':''}
+ </b>
+
+ <div class="small">
+ ${escapeHTML(c.cn)}
+ </div>
+
+ <div class="small">
+ ${
+ !c.reviews?'新卡'
+ :c.due<=Date.now()?'待复习'
+ :'复习 '+new Date(c.due).toLocaleDateString()
+ }
+ </div>
+
+ </div>
+
+ <button class="icon-btn"
+ onclick="editCard('${c.id}')">
+ ${icon('edit')}
+ </button>
+
+ </div>
+ `).join('')
+ }
+ `;
+}
+
+function openImport(){
+ openModal('批量导入单词',`
+
+ <p class="small">
+ 每行一个单词，英文在前，中文在后。
+ 可以使用空格、逗号或制表符分隔。
+ 英文短语请使用逗号分隔。
+ </p>
+
+ <textarea id="bulkWords"
+ style="min-height:250px"
+ placeholder="apple 苹果
+water 水
+school 学校
+take care,保重"></textarea>
+
+ <button class="primary full"
+ onclick="importWords()">
+ 开始导入
+ </button>
+ `);
+}
+
+function importWords(){
+ let lines=$('bulkWords').value
+ .split(/\r?\n/)
+ .map(s=>s.trim())
+ .filter(Boolean);
+
+ let existing=new Set(
+  currentDeck().map(c=>c.en.toLowerCase())
+ );
+
+ let count=0;
+ let skipped=0;
+
+ for(let line of lines){
+  let m=line.match(/^(.+?)[,，\t]+(.+)$/)
+  ||line.match(/^(\S+)\s+(.+)$/);
+
+  if(!m){
+   skipped++;
+   continue;
+  }
+
+  let en=m[1].trim();
+  let cn=m[2].trim();
+
+  if(!en||!cn||existing.has(en.toLowerCase())){
+   skipped++;
+   continue;
+  }
+
+  data.cards.push({
+   id:uid(),
+   en,
+   cn,
+   ipa:'',
+   example:'',
+   image:'',
+   emoji:'',
+   deck:data.deck,
+   reviews:0,
+   interval:0,
+   due:0,
+   star:false
+  });
+
+  existing.add(en.toLowerCase());
+  count++;
+ }
+
+ save();
+ closeModal();
+
+ filter='all';
+
+ resetQueue();
+ render();
+
+ toast(`导入 ${count} 个，跳过 ${skipped} 个`);
+}
+
+function renderStats(){
+ let today=new Date().toDateString();
+
+ let todayCount=data.logs.filter(l=>
+  new Date(l.at).toDateString()===today
+ ).length;
+
+ let learned=data.cards.filter(c=>c.reviews>0).length;
+
+ let due=data.cards.filter(c=>
+  c.reviews&&c.due<=Date.now()
+ ).length;
+
+ let stars=data.cards.filter(c=>c.star).length;
+
+ let mastered=data.cards.filter(c=>
+  c.interval>=21
+ ).length;
+
+ let week=[];
+
+ for(let i=6;i>=0;i--){
+  const d=new Date();
+
+  d.setDate(d.getDate()-i);
+
+  const count=data.logs.filter(l=>
+   new Date(l.at).toDateString()===d.toDateString()
+  ).length;
+
+  week.push({
+   label:i===0?'今天':`${d.getMonth()+1}/${d.getDate()}`,
+   count
+  });
+ }
+
+ const max=Math.max(1,...week.map(w=>w.count));
+
+ $('app').innerHTML=`
+
+ <h2>学习统计</h2>
+
+ <div class="panel gap">
+
+ <div class="stats">
+ <div>
+ <strong>${todayCount}</strong>
+ <span>今日学习</span>
+ </div>
+
+ <div>
+ <strong>${learned}</strong>
+ <span>已学单词</span>
+ </div>
+
+ <div>
+ <strong>${due}</strong>
+ <span>待复习</span>
+ </div>
+ </div>
+ </div>
+
+ <div class="panel">
+
+ <div class="stats">
+ <div>
+ <strong>${data.cards.length}</strong>
+ <span>全部卡片</span>
+ </div>
+
+ <div>
+ <strong>${stars}</strong>
+ <span>收藏单词</span>
+ </div>
+
+ <div>
+ <strong>${mastered}</strong>
+ <span>间隔≥21天</span>
+ </div>
+ </div>
+ </div>
+
+ <div class="panel">
+ <h3>近七天学习记录</h3>
+
+ <div class="chart">
+
+ ${
+ week.map(w=>`
+ <div class="column">
+ <b>${w.count}</b>
+ <i style="height:${w.count/max*115}px"></i>
+ <small>${w.label}</small>
+ </div>`).join('')
+ }
+
+ </div>
+ </div>
+
+ <div class="panel">
+ <h3>词库学习进度</h3>
+
+ ${
+ data.decks.map(d=>{
+  let cards=data.cards.filter(c=>c.deck===d);
+  let n=cards.filter(c=>c.reviews).length;
+
+  return `
+  <div class="gap">
+
+  <div class="between">
+  <b>${escapeHTML(d)}</b>
+  <span class="small">${n}/${cards.length}</span>
+  </div>
+
+  <div class="track gap">
+  <div style="width:${cards.length?n/cards.length*100:0}%">
+  </div>
+  </div>
+  </div>`;
+ }).join('')
+ }
+
+ </div>
+
+ <p class="small center">
+ 学习次数按每次评分计算，自由练习不计入统计。
+ </p>
+ `;
+}
+
+function renderSettings(){
+ $('app').innerHTML=`
+
+ <h2>设置</h2>
+
+ <div class="panel gap">
+
+ <h3>显示与布局</h3>
+
+ <div class="row">
+ <span>卡片文字</span>
+ <b class="green">${data.settings.word}%</b>
+ </div>
+
+ <div class="row">
+ <span>图片大小</span>
+ <b class="green">${data.settings.picture}%</b>
+ </div>
+
+ <div class="row">
+ <span>图标大小</span>
+ <b class="green">${data.settings.icon}%</b>
+ </div>
+
+ <div class="row">
+ <span>界面文字</span>
+ <b class="green">${data.settings.ui}%</b>
+ </div>
+
+ <button class="primary full gap"
+ onclick="openSizes()">
+ ${icon('settings')} 调整显示大小
+ </button>
+
+ </div>
+
+ <div class="panel">
+
+ <h3>学习管理</h3>
+
+ <button class="secondary full gap"
+ onclick="openDecks()">
+ 选择或新建词库
+ </button>
+
+ <button class="secondary full gap"
+ onclick="startPractice('random')">
+ 随机练习全部单词
+ </button>
+
+ <button class="secondary full gap"
+ onclick="startPractice('star')">
+ 练习收藏单词
+ </button>
+
+ </div>
+
+ <div class="panel">
+
+ <h3>数据管理</h3>
+
+ <p class="small gap">
+ 学习记录、图片和词库保存在当前浏览器中。
+ 更换设备或清除浏览器数据之前，请先导出备份。
+ </p>
+
+ <button class="primary full gap"
+ onclick="exportData()">
+ 导出全部数据
+ </button>
+
+ <button class="secondary full gap"
+ onclick="$('backupFile').click()">
+ 恢复备份
+ </button>
+
+ <input type="file"
+ id="backupFile"
+ accept=".json,application/json"
+ style="display:none"
+ onchange="restoreData(this)">
+
+ </div>
+
+ <div class="panel">
+
+ <h3>复习规则</h3>
+
+ <div class="row">
+ <span>重来</span><b>1分钟</b>
+ </div>
+
+ <div class="row">
+ <span>困难（新卡）</span><b>10分钟</b>
+ </div>
+
+ <div class="row">
+ <span>良好（新卡）</span><b>1天</b>
+ </div>
+
+ <div class="row">
+ <span>简单（新卡）</span><b>4天</b>
+ </div>
+
+ <p class="small gap">
+ 已学习卡片会根据评分延长或缩短复习间隔。
+ </p>
+
+ </div>
+
+ <p class="small center">
+ WordLoop Anki 1.0
+ <br>iPhone 13 Pro Edition
+ </p>
+ `;
+}
+
+function exportData(){
+ const blob=new Blob(
+  [JSON.stringify(data)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement('a');
+
+ a.href=url;
+
+ a.download='WordLoop_'
+ +new Date().toISOString().slice(0,10)
+ +'.json';
+
+ document.body.appendChild(a);
+
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function restoreData(input){
+ let file=input.files[0];
+
+ if(!file)return;
+
+ try{
+  let backup=JSON.parse(await file.text());
+
+  if(
+   backup.version!==1||
+   !Array.isArray(backup.cards)||
+   !Array.isArray(backup.logs)||
+   !Array.isArray(backup.decks)||
+   !backup.decks.includes(backup.deck)||
+   !backup.cards.every(c=>
+    typeof c.en==='string'&&
+    typeof c.cn==='string'&&
+    typeof c.id==='string'&&
+    /^[a-z0-9]+$/i.test(c.id)&&
+    Number.isFinite(c.due)&&
+    Number.isFinite(c.interval)&&
+    (!c.image||
+    /^data:image\/(jpeg|png|webp|svg\+xml)/i.test(c.image))
+   )
+  ){
+   throw new Error();
+  }
+
+  if(!confirm(
+   `将恢复 ${backup.cards.length} 张卡片，并覆盖当前数据，是否继续？`
+  ))return;
+
+  data=backup;
+
+  data.settings={
+   ...defaultSettings,
+   ...data.settings
+  };
+
+  for(let k of Object.keys(defaultSettings)){
+   let n=Number(data.settings[k]);
+
+   data.settings[k]=Number.isFinite(n)
+   ?Math.max(40,Math.min(400,n))
+   :100;
+  }
+
+  applySettings();
+
+  save();
+
+  resetQueue();
+
+  page='study';
+
+  render();
+
+  toast('数据恢复成功');
+
+ }catch(e){
+  toast('备份格式错误，请选择正确的JSON文件');
+ }
+
+ input.value='';
+}
+
+document.addEventListener('keydown',e=>{
+ if($('modal').open||page!=='study')return;
+
+ if(e.target.matches('input,textarea,button'))return;
+
+ if(e.code==='Space'&&!revealed){
+  e.preventDefault();
+  showAnswer();
+ }
+
+ if(revealed&&!freeMode&&['1','2','3','4'].includes(e.key)){
+  rate(Number(e.key)-1);
+ }
+});
+
+document.addEventListener('visibilitychange',()=>{
+ if(
+  !document.hidden&&
+  data&&
+  page==='study'&&
+  !queue.length&&
+  !freeMode
+ ){
+  resetQueue();
+  render();
+ }
+});
+
+$('modal').addEventListener('close',()=>{
+ if(page==='settings'&&data){
+  renderSettings();
+ }
+});
+
+async function init(){
+ try{
+  data=await openDatabase();
+ }catch(e){
+  db=null;
+
+  try{
+   data=JSON.parse(
+    localStorage.getItem('WordLoopAnki13')
+   );
+  }catch{}
+ }
+
+ if(!data){
+  data=initialData();
+  save();
+ }
+
+ applySettings();
+ resetQueue();
+ render();
+}
+
+init();
+</script>
+
+</body>
+</html>
