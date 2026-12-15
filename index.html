@@ -2,2454 +2,3303 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087f50">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WordLoop">
-<title>WordLoop 背单词</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#58c98d">
+<title>词屿 · WordIsland</title>
 
 <style>
-*{
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --green: #32bd79;
+    --green-dark: #21965c;
+    --green-light: #e1f8eb;
+    --blue: #4285f4;
+    --orange: #ff9d32;
+    --red: #ff626b;
+    --ink: #25394a;
+    --muted: #8394a3;
+    --bg: #f5f8f7;
+    --surface: #ffffff;
+    --border: #e3ebe7;
+    --shadow: 0 8px 30px rgba(43, 77, 63, .06);
 }
 
-:root{
-  --green:#087f50;
-  --green2:#12a66a;
-  --light:#e5f5ec;
-  --bg:#f3f7f4;
-  --card:#ffffff;
-  --text:#19372b;
-  --muted:#819488;
-  --line:#e2ece5;
-  --red:#e25555;
-  --zoom:1;
+body {
+    font-family: "Nunito", "PingFang SC", "Microsoft YaHei",
+                 system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,
-  "PingFang SC","Microsoft YaHei",sans-serif;
-  font-size:calc(17px * var(--zoom));
-  line-height:1.5;
+button, input, textarea, select {
+    font: inherit;
 }
 
-button,input,textarea,select{
-  font:inherit;
-  border:none;
-  outline:none;
-  border-radius:15px;
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    font-weight: 800;
+    transition: transform .18s, background .18s,
+                box-shadow .18s, opacity .18s;
+    touch-action: manipulation;
 }
 
-button{
-  cursor:pointer;
-  background:transparent;
-  color:inherit;
-  font-weight:600;
-  padding:13px;
-  transition:.15s;
-  touch-action:manipulation;
+button:hover {
+    transform: translateY(-2px);
 }
 
-button:active{
-  transform:scale(.96);
+button:active {
+    transform: translateY(3px) scale(.97);
 }
 
-input,textarea,select{
-  width:100%;
-  padding:15px;
-  background:#f5f8f6;
-  border:1px solid var(--line);
-  margin:8px 0;
-  color:var(--text);
+button:disabled {
+    opacity: .45;
+    pointer-events: none;
 }
 
-input:focus,textarea:focus{
-  border-color:var(--green);
+button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible {
+    outline: 3px solid #70b5ff;
+    outline-offset: 3px;
 }
 
-textarea{
-  resize:vertical;
+[hidden] {
+    display: none !important;
 }
 
-header,main,nav{
-  max-width:800px;
-  margin:auto;
+header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
 }
 
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:18px;
-  padding-top:max(18px,env(safe-area-inset-top));
+.header-inner {
+    max-width: 1120px;
+    padding: 0 26px;
+    margin: auto;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
 }
 
-.logo{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  font-size:1.35em;
-  font-weight:800;
-  letter-spacing:-1px;
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 25px;
+    font-weight: 1000;
+    color: var(--green-dark);
+    white-space: nowrap;
 }
 
-.logo-icon{
-  width:1.8em;
-  height:1.8em;
-  display:grid;
-  place-items:center;
-  background:var(--green);
-  color:white;
-  border-radius:14px;
-  font-size:1.15em;
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    background: #fff0d9;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    transform: rotate(-6deg);
 }
 
-main{
-  padding:0 16px 150px;
-  overflow-wrap:anywhere;
+.logo small {
+    font-size: 12px;
+    display: block;
+    letter-spacing: .5px;
+    color: var(--muted);
+    font-weight: 700;
 }
 
-h1,h2,h3,p{
-  margin:12px 0;
+nav {
+    display: flex;
+    gap: 8px;
 }
 
-h2{
-  font-size:1.5em;
+nav button {
+    border-radius: 14px;
+    padding: 12px 20px;
+    color: var(--muted);
+    font-size: 15px;
+    white-space: nowrap;
 }
 
-h3{
-  font-size:1.12em;
+nav button.active {
+    color: var(--green-dark);
+    background: var(--green-light);
 }
 
-small,.sub{
-  color:var(--muted);
-  font-size:.82em;
-  font-weight:400;
+.header-stats {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 17px;
+    font-weight: 900;
+    white-space: nowrap;
 }
 
-.card{
-  background:var(--card);
-  padding:20px;
-  margin:14px 0;
-  border-radius:24px;
-  border:1px solid var(--line);
-  box-shadow:0 5px 18px #15432a05;
+.streak {
+    color: #f28b23;
 }
 
-.row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
+.xp {
+    color: #e6a400;
 }
 
-.row>span{
-  flex:1;
-  min-width:0;
+main {
+    max-width: 1100px;
+    margin: 34px auto;
+    padding: 0 24px 60px;
 }
 
-.hero{
-  position:relative;
-  background:#075745;
-  color:white;
-  overflow:hidden;
-  padding:25px;
-  border-radius:26px;
-  min-height:220px;
+.page {
+    animation: pageIn .4s cubic-bezier(.2,.8,.3,1);
 }
 
-.hero svg{
-  position:absolute;
-  right:0;
-  bottom:0;
-  width:min(100%,480px);
-  height:100%;
-  pointer-events:none;
+@keyframes pageIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.hero-content{
-  position:relative;
-  z-index:1;
+.study-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 26px;
+    align-items: start;
 }
 
-.hero-number{
-  font-size:3em;
-  font-weight:800;
-  line-height:1.4;
+.panel {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 25px;
+    box-shadow: var(--shadow);
+    padding: 23px;
 }
 
-.hero-btn{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  background:#ddffa4;
-  color:#164736;
-  padding:15px 25px;
-  margin-top:20px;
-  border-radius:18px;
-  font-size:1.05em;
+.study-main {
+    min-width: 0;
 }
 
-.green{
-  background:var(--green);
-  color:white;
-  width:100%;
-  padding:17px;
-  margin:10px 0;
+.study-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 3px 18px;
 }
 
-.soft{
-  background:var(--light);
-  color:var(--green);
-  width:100%;
-  padding:16px;
-  margin:8px 0;
+.study-heading h2 {
+    font-size: 23px;
+    font-weight: 900;
 }
 
-.link{
-  color:var(--green);
-  font-size:.92em;
-  padding:8px;
+.badge {
+    padding: 8px 13px;
+    background: var(--green-light);
+    border-radius: 30px;
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
 }
 
-.danger{
-  color:var(--red);
-  background:#fff0f0;
-  width:100%;
-  margin-top:12px;
+.progress {
+    width: 100%;
+    height: 15px;
+    border-radius: 50px;
+    background: #e7efeb;
+    overflow: hidden;
 }
 
-.grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  text-align:center;
-  gap:5px;
+.progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #45c77d, #78dc83);
+    transition: width .7s cubic-bezier(.2,.8,.2,1);
+    position: relative;
 }
 
-.grid b{
-  display:block;
-  font-size:1.55em;
-  margin-bottom:5px;
+.progress-fill::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 7px;
+    right: 7px;
+    height: 4px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.35);
 }
 
-.grid>div+div{
-  border-left:1px solid var(--line);
+.card {
+    margin-top: 23px;
+    background: white;
+    border: 2px solid var(--border);
+    border-bottom: 6px solid #dce7e1;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    position: relative;
 }
 
-.deck{
-  display:flex;
-  align-items:center;
-  gap:15px;
-  background:white;
-  width:100%;
-  text-align:left;
-  margin:12px 0;
-  padding:19px;
-  border-radius:22px;
-  border:1px solid var(--line);
+.card.enter {
+    animation: cardEnter .48s cubic-bezier(.2,.8,.2,1);
 }
 
-.deck-info{
-  flex:1;
-  min-width:0;
+@keyframes cardEnter {
+    0% {
+        opacity: 0;
+        transform: translateX(35px) scale(.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
 }
 
-.deck-icon{
-  width:2.8em;
-  height:2.8em;
-  display:grid;
-  place-items:center;
-  border-radius:18px;
-  font-size:1.25em;
-  flex-shrink:0;
+.card.good {
+    animation: happyCard .4s ease;
 }
 
-.bar{
-  height:7px;
-  border-radius:20px;
-  background:#e8eee9;
-  overflow:hidden;
-  margin:10px 0;
+@keyframes happyCard {
+    50% {
+        transform: translateY(-9px) rotate(-1deg);
+        border-color: #62d795;
+    }
 }
 
-.bar div{
-  height:100%;
-  background:var(--green2);
-  border-radius:20px;
-  transition:width .3s;
+.card.again {
+    animation: shake .36s ease;
 }
 
-footer{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  background:white;
-  border-top:1px solid var(--line);
-  padding-bottom:env(safe-area-inset-bottom);
-  z-index:20;
+@keyframes shake {
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
 }
 
-nav{
-  display:flex;
-  justify-content:space-around;
-  padding:8px;
+.scene {
+    height: 205px;
+    background: linear-gradient(180deg, #c6efff, #ecfbff);
+    position: relative;
+    overflow: hidden;
 }
 
-nav button{
-  flex:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  gap:5px;
-  font-size:.83em;
-  color:#819489;
-  padding:9px 2px;
+.landscape {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
 }
 
-nav svg{
-  width:1.85em;
-  height:1.85em;
+.sun {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #ffda66;
+    top: 26px;
+    right: 13%;
+    box-shadow: 0 0 0 12px #ffe99488,
+                0 0 0 25px #ffea9e44;
+    animation: sunlight 4s ease-in-out infinite;
 }
 
-.active{
-  background:var(--light);
-  color:var(--green);
+@keyframes sunlight {
+    50% {
+        transform: scale(1.08);
+    }
 }
 
-.study{
-  text-align:center;
-  padding:30px 16px;
-  min-height:48vh;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
+.cloud {
+    width: 80px;
+    height: 25px;
+    background: white;
+    border-radius: 50px;
+    position: absolute;
+    opacity: .85;
+    animation: drift 9s ease-in-out infinite alternate;
 }
 
-.word{
-  font-size:2.5em;
-  font-weight:800;
-  margin:35px 0;
-  line-height:1.4;
-  overflow-wrap:anywhere;
+.cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
 }
 
-.study input{
-  text-align:center;
-  font-size:1.35em;
-  padding:18px;
-  background:white;
-  border:2px solid var(--line);
+.cloud::before {
+    width: 36px;
+    height: 36px;
+    left: 12px;
+    top: -18px;
 }
 
-.study input:focus{
-  border-color:var(--green);
+.cloud::after {
+    width: 28px;
+    height: 28px;
+    right: 10px;
+    top: -11px;
 }
 
-.mode{
-  display:flex;
-  gap:5px;
-  background:white;
-  padding:6px;
-  border-radius:18px;
-  margin:15px 0;
+.cloud.one {
+    top: 47px;
+    left: 10%;
 }
 
-.mode button{
-  flex:1;
-  padding:12px 3px;
-  font-size:.9em;
+.cloud.two {
+    top: 90px;
+    right: 24%;
+    scale: .65;
+    animation-delay: -4s;
 }
 
-.grades{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:7px;
+@keyframes drift {
+    from { transform: translateX(-12px); }
+    to { transform: translateX(20px); }
 }
 
-.grades button{
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-  align-items:center;
-  justify-content:center;
-  padding:16px 2px;
-  border-radius:17px;
+.fox-container {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 176px;
+    height: 176px;
+    transform: translateX(-50%);
+    z-index: 3;
 }
 
-.grades small{
-  color:inherit;
+.fox {
+    width: 100%;
+    height: 100%;
+    transform-origin: center bottom;
+    animation: breathe 3s ease-in-out infinite;
+    overflow: visible;
 }
 
-.good{
-  color:#0b985b;
+@keyframes breathe {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-5px) scale(1.02, .99);
+    }
 }
 
-.bad{
-  color:#dc4545;
+.fox-container.cheer {
+    animation: cheer .65s cubic-bezier(.2,.7,.2,1);
 }
 
-.answer-word{
-  font-size:1.9em;
-  color:var(--green);
-  font-weight:800;
-  margin:20px 0;
+@keyframes cheer {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0);
+    }
+    20% {
+        transform: translateX(-50%) translateY(4px) scale(1.1,.9);
+    }
+    55% {
+        transform: translateX(-50%) translateY(-23px) rotate(-8deg);
+    }
+    80% {
+        transform: translateX(-50%) translateY(0) scale(1.08,.94);
+    }
 }
 
-.filter{
-  display:flex;
-  gap:5px;
-  margin:10px 0;
+.eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4s infinite;
 }
 
-.filter button{
-  flex:1;
-  font-size:.86em;
-  padding:12px 3px;
+@keyframes blink {
+    0%, 44%, 48%, 100% { transform: scaleY(1); }
+    46% { transform: scaleY(.08); }
 }
 
-.word-item{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:16px 0;
-  border-bottom:1px solid var(--line);
-  gap:10px;
+.tail {
+    transform-origin: 140px 140px;
+    animation: tailWag 2s ease-in-out infinite;
 }
 
-.word-item:last-child{
-  border-bottom:none;
+@keyframes tailWag {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(10deg); }
 }
 
-.word-item>div{
-  flex:1;
-  min-width:0;
+.ear {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: earMove 5s infinite;
 }
 
-.word-item b{
-  font-size:1.12em;
+@keyframes earMove {
+    0%, 65%, 75%, 100% { transform: rotate(0); }
+    70% { transform: rotate(-9deg); }
 }
 
-#warning{
-  background:#fff0cc;
-  text-align:center;
+.card-tag {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,.85);
+    padding: 7px 13px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #3686a7;
+    z-index: 4;
 }
 
-body.focus footer,
-body.focus header{
-  display:none;
+.favorite {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: rgba(255,255,255,.9);
+    font-size: 25px;
+    color: #eca900;
+    z-index: 4;
 }
 
-body.focus main{
-  padding-top:max(15px,env(safe-area-inset-top));
-  padding-bottom:40px;
+.word-content {
+    padding: 27px 28px 30px;
+    text-align: center;
 }
 
-.empty{
-  padding:35px 10px;
-  text-align:center;
-  color:var(--muted);
+.word-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
 }
 
-@media(max-width:480px){
-  main{
-    padding-left:13px;
-    padding-right:13px;
-  }
+.word {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -.8px;
+    color: #243a4c;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.speak {
+    background: #e7f4ff;
+    color: #3289d7;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+}
+
+.speak.playing {
+    animation: soundWave .6s infinite alternate;
+}
+
+@keyframes soundWave {
+    to {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 8px #d7edff;
+    }
+}
+
+.phonetic {
+    color: var(--muted);
+    margin-top: 9px;
+    font-size: 18px;
+    min-height: 24px;
+}
+
+.question-hint {
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.answer {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 2px dashed var(--border);
+    animation: reveal .42s cubic-bezier(.2,.8,.2,1);
+    transform-origin: center top;
+}
+
+@keyframes reveal {
+    from {
+        transform: perspective(600px) rotateX(-35deg);
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+        transform: perspective(600px) rotateX(0);
+    }
+}
+
+.meaning {
+    font-size: 27px;
+    font-weight: 900;
+    color: var(--green-dark);
+    overflow-wrap: anywhere;
+}
+
+.example {
+    margin-top: 16px;
+    background: #f4f8fa;
+    border-radius: 17px;
+    padding: 16px;
+    line-height: 1.7;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.example-cn {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.primary {
+    background: var(--green);
+    color: white;
+    border-radius: 17px;
+    box-shadow: 0 5px 0 var(--green-dark);
+    padding: 16px 23px;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.primary:hover {
+    background: #28c47a;
+}
+
+.primary:active {
+    box-shadow: 0 1px 0 var(--green-dark);
+}
+
+.reveal-btn {
+    width: 100%;
+    margin-top: 24px;
+    min-height: 61px;
+    font-size: 19px;
+}
+
+kbd {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 12px;
+    opacity: .7;
+    margin-left: 8px;
+}
+
+.ratings {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+    animation: pageIn .35s ease;
+}
+
+.rating {
+    border: 2px solid var(--c);
+    color: var(--c);
+    background: var(--b);
+    box-shadow: 0 4px 0 var(--c);
+    border-radius: 17px;
+    padding: 14px 4px;
+    font-size: 17px;
+}
+
+.rating small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.rating:active {
+    box-shadow: none;
+}
+
+.rating:nth-child(1) {
+    --c: #e6525f;
+    --b: #fff0f1;
+}
+
+.rating:nth-child(2) {
+    --c: #e48b23;
+    --b: #fff6e7;
+}
+
+.rating:nth-child(3) {
+    --c: #25a968;
+    --b: #e8f9ef;
+}
+
+.rating:nth-child(4) {
+    --c: #4287dc;
+    --b: #eaf4ff;
+}
+
+.keyboard-tip {
+    text-align: center;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+aside {
+    display: grid;
+    gap: 20px;
+}
+
+.panel h3 {
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 18px;
+}
+
+.goal-row {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.ring {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green) 0%, #eaf0eb 0%);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.ring-inner {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: white;
+    display: grid;
+    place-items: center;
+    font-size: 31px;
+}
+
+.goal-num {
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.sub {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.link {
+    color: var(--green-dark);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-top: 20px;
+}
+
+.day {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.day-circle {
+    width: 28px;
+    height: 28px;
+    margin: 7px auto 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #eef2f0;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.day-circle.done {
+    background: var(--green);
+    color: white;
+}
+
+.day-circle.today {
+    outline: 2px solid #76dba4;
+    outline-offset: 2px;
+}
+
+.level-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.level-title strong {
+    font-size: 19px;
+}
+
+.level-title span {
+    color: #e49b00;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.level-progress {
+    background: #fff2cc;
+}
+
+.level-progress .progress-fill {
+    background: linear-gradient(90deg, #ffbc32, #ffdc67);
+}
+
+.stat-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+}
+
+.stat-line:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.stat-line b {
+    font-size: 19px;
+}
+
+.secondary {
+    padding: 12px 17px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    color: #557083;
+    background: white;
+    font-size: 14px;
+}
+
+.secondary:hover {
+    background: #f2f7f4;
+}
+
+.full {
+    width: 100%;
+}
+
+.page-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.page-title h1 {
+    font-size: 28px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+input, textarea, select {
+    border: 2px solid var(--border);
+    background: #f9fbfa;
+    padding: 13px 15px;
+    border-radius: 13px;
+    color: var(--ink);
+    width: 100%;
+    transition: border .2s;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--green);
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.toolbar select {
+    width: auto;
+}
+
+.word-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.word-item:last-child {
+    border-bottom: none;
+}
+
+.word-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.word-info strong {
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.word-info p {
+    margin-top: 5px;
+    color: #607788;
+    font-size: 14px;
+}
+
+.word-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+    background: #f1f5f3;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.icon-btn:hover {
+    background: #e3ede7;
+}
+
+.danger {
+    color: #e6525f;
+}
+
+.empty {
+    text-align: center;
+    padding: 50px 10px;
+    color: var(--muted);
+}
+
+.complete {
+    text-align: center;
+    padding: 54px 25px;
+    margin-top: 24px;
+}
+
+.complete-icon {
+    font-size: 82px;
+    display: inline-block;
+    animation: float 2.3s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+.complete h2 {
+    font-size: 26px;
+    margin: 18px 0 10px;
+}
+
+.complete p {
+    margin-bottom: 22px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.stat-box {
+    text-align: center;
+}
+
+.stat-box .big {
+    font-size: 33px;
+    margin: 10px 0;
+    font-weight: 900;
+}
+
+.stat-box .emoji {
+    font-size: 31px;
+}
+
+.chart {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    height: 225px;
+    margin-top: 25px;
+}
+
+.chart-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+    height: 100%;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.bar {
+    width: min(62px, 90%);
+    border-radius: 12px 12px 5px 5px;
+    background: linear-gradient(#70dca0, #32bd79);
+    min-height: 5px;
+    transform-origin: bottom;
+    animation: grow .8s cubic-bezier(.2,.7,.2,1);
+}
+
+@keyframes grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+dialog {
+    margin: auto;
+    width: min(480px, calc(100% - 30px));
+    max-height: 90dvh;
+    padding: 28px;
+    border: 0;
+    border-radius: 25px;
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 25px 90px #18372e35;
+}
+
+dialog[open] {
+    animation: pop .3s cubic-bezier(.2,.8,.3,1.2);
+}
+
+dialog::backdrop {
+    background: rgba(25,49,59,.38);
+    backdrop-filter: blur(5px);
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(.86) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
 
-  .card{
-    padding:17px;
-  }
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+dialog label {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 15px 0 7px;
+}
+
+dialog .primary {
+    margin-top: 23px;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translate(-50%, 30px);
+    opacity: 0;
+    pointer-events: none;
+    background: #243f4d;
+    color: white;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 15px 24px;
+    border-radius: 16px;
+    z-index: 100;
+    box-shadow: 0 10px 35px #152b3930;
+    transition: .3s cubic-bezier(.2,.8,.2,1);
+    max-width: 90vw;
+    text-align: center;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.particle {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    border-radius: 3px;
+    animation: confetti var(--duration) ease-out forwards;
+}
+
+@keyframes confetti {
+    from {
+        transform: translate(0, 0) rotate(0);
+        opacity: 1;
+    }
+    to {
+        transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+        opacity: 0;
+    }
+}
+
+.xp-pop {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    font-size: 24px;
+    color: #e8a300;
+    font-weight: 1000;
+    text-shadow: 0 2px 0 white;
+    animation: xpFly 1s ease-out forwards;
+}
+
+@keyframes xpFly {
+    0% { opacity: 0; transform: translateY(10px) scale(.7); }
+    25% { opacity: 1; transform: translateY(-10px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-85px) scale(.95); }
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.settings-row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--green);
+}
+
+.storage-warning {
+    background: #fff1d8;
+    color: #925618;
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .study-layout {
+        grid-template-columns: 1fr;
+    }
+
+    aside {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    .header-inner {
+        padding: 0 17px;
+        gap: 10px;
+    }
 
-  .hero{
-    padding:22px;
-  }
+    nav button {
+        padding: 10px 13px;
+    }
 
-  .deck{
-    padding:15px;
-    gap:12px;
-  }
+    .header-stats {
+        gap: 12px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 620px) {
+    main {
+        margin: 22px auto;
+        padding: 0 15px 100px;
+    }
+
+    .header-inner {
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .logo-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 24px;
+    }
+
+    .logo small {
+        font-size: 10px;
+    }
+
+    nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+        background: white;
+        border-top: 2px solid var(--border);
+        justify-content: space-around;
+        box-shadow: 0 -5px 25px #29463709;
+    }
+
+    nav button {
+        flex: 1;
+        padding: 13px 5px;
+        font-size: 15px;
+    }
+
+    .study-heading h2 {
+        font-size: 21px;
+    }
+
+    .scene {
+        height: 172px;
+    }
+
+    .fox-container {
+        width: 150px;
+        height: 150px;
+    }
+
+    .word-content {
+        padding: 23px 15px 25px;
+    }
+
+    .word {
+        font-size: 35px;
+    }
+
+    .meaning {
+        font-size: 23px;
+    }
 
-  .grades{
-    font-size:.9em;
-  }
+    .ratings {
+        gap: 7px;
+    }
+
+    .rating {
+        font-size: 15px;
+        padding: 13px 2px;
+        border-radius: 14px;
+    }
+
+    .rating small {
+        font-size: 11px;
+    }
+
+    .keyboard-tip, kbd {
+        display: none;
+    }
+
+    aside {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .toast {
+        bottom: 100px;
+    }
+
+    .word-item {
+        gap: 7px;
+    }
+
+    .word-actions {
+        gap: 4px;
+    }
+
+    .icon-btn {
+        width: 31px;
+        height: 33px;
+        font-size: 15px;
+    }
+
+    .word-info strong {
+        font-size: 17px;
+    }
+
+    .toolbar select {
+        flex: 1;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+}
 
-  .word{
-    font-size:2.25em;
-  }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<div id="warning"></div>
+<div id="storageWarning" class="storage-warning" hidden>
+    浏览器无法保存数据，请及时导出备份。
+</div>
 
 <header>
-  <div class="logo">
-    <div class="logo-icon">∞</div>
-    WordLoop
-  </div>
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon">🦊</div>
+            <div>
+                词屿
+                <small>WordIsland</small>
+            </div>
+        </div>
 
-  <button class="link" onclick="addWord()">
-    ＋ 添加
-  </button>
+        <nav>
+            <button class="active" data-page="study">🏝️ 学习</button>
+            <button data-page="library">📚 词库</button>
+            <button data-page="stats">📊 统计</button>
+        </nav>
+
+        <div class="header-stats">
+            <span class="streak">🔥 <span id="streak">0</span></span>
+            <span class="xp">⚡ <span id="xp">0</span></span>
+            <button id="settingsBtn" aria-label="设置">⚙️</button>
+        </div>
+    </div>
 </header>
 
-<main id="app"></main>
+<main>
 
-<footer>
-  <nav id="nav"></nav>
-</footer>
+    <section class="page" id="studyPage">
+        <div class="study-layout">
+
+            <div class="study-main">
+                <div class="study-heading">
+                    <h2>今日学习</h2>
+                    <span class="badge" id="progressText">0 / 20</span>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-fill" id="studyProgress"></div>
+                </div>
+
+                <div id="studyArea">
+                    <article class="card" id="card">
+
+                        <div class="scene">
+
+                            <div class="sun"></div>
+                            <div class="cloud one"></div>
+                            <div class="cloud two"></div>
+
+                            <svg class="landscape"
+                                 viewBox="0 0 740 220"
+                                 preserveAspectRatio="none"
+                                 aria-hidden="true">
+
+                                <path d="M0 155 Q100 60 240 150
+                                         Q340 210 510 125
+                                         Q630 65 740 145 V220 H0Z"
+                                      fill="#a8dfb7"/>
+
+                                <path d="M0 165 Q145 116 290 173
+                                         Q470 222 740 125 V220 H0Z"
+                                      fill="#80d29c"/>
+
+                                <path d="M0 193 Q160 162 330 184
+                                         Q535 207 740 170 V220 H0Z"
+                                      fill="#5cc58c"/>
+
+                                <g fill="#46ad77">
+                                    <path d="M90 165 l25 -65 25 65Z"/>
+                                    <path d="M125 173 l19 -48 19 48Z"/>
+                                    <path d="M603 170 l24 -63 24 63Z"/>
+                                    <path d="M642 175 l16 -43 16 43Z"/>
+                                </g>
+
+                                <g stroke="#389b63" stroke-width="4"
+                                   stroke-linecap="round" fill="none">
+                                    <path d="M50 205 l-6 -10 M50 205 l6 -12"/>
+                                    <path d="M210 198 l-5 -8 M210 198 l6 -10"/>
+                                    <path d="M560 205 l-6 -9 M560 205 l7 -12"/>
+                                    <path d="M690 199 l-6 -8 M690 199 l6 -10"/>
+                                </g>
+
+                                <g fill="#fff4af">
+                                    <circle cx="174" cy="187" r="4"/>
+                                    <circle cx="552" cy="181" r="4"/>
+                                    <circle cx="675" cy="192" r="5"/>
+                                    <circle cx="83" cy="195" r="4"/>
+                                </g>
+                            </svg>
+
+                            <span class="card-tag" id="cardTag">新单词</span>
+
+                            <button class="favorite" id="favoriteBtn"
+                                    aria-label="收藏单词">☆</button>
+
+                            <div class="fox-container" id="fox">
+                                <svg class="fox" viewBox="0 0 200 200"
+                                     aria-label="小狐狸">
+
+                                    <ellipse cx="100" cy="184"
+                                             rx="66" ry="10"
+                                             fill="#247c5535"/>
+
+                                    <g class="tail">
+                                        <path d="M127 171
+                                            Q190 180 183 113
+                                            Q150 113 139 144Z"
+                                            fill="#f58c36"/>
+                                        <path d="M183 113
+                                            Q164 112 153 126
+                                            L166 131 L165 143
+                                            Q183 138 183 113Z"
+                                            fill="#fff4df"/>
+                                    </g>
+
+                                    <ellipse cx="100" cy="144"
+                                             rx="43" ry="39"
+                                             fill="#ee8c37"/>
+
+                                    <ellipse cx="100" cy="149"
+                                             rx="28" ry="30"
+                                             fill="#fff1d6"/>
+
+                                    <ellipse cx="73" cy="177"
+                                             rx="20" ry="10"
+                                             fill="#87482e"/>
+
+                                    <ellipse cx="127" cy="177"
+                                             rx="20" ry="10"
+                                             fill="#87482e"/>
+
+                                    <g class="ear">
+                                        <path d="M40 78 Q24 42 33 12
+                                            Q66 17 83 51Z"
+                                            fill="#f59642"/>
+                                        <path d="M43 58 L42 28
+                                            Q59 34 68 51Z"
+                                            fill="#f9c5a0"/>
+                                    </g>
+
+                                    <path d="M160 78 Q176 42 167 12
+                                        Q134 17 117 51Z"
+                                        fill="#f59642"/>
+
+                                    <path d="M157 58 L158 28
+                                        Q141 34 132 51Z"
+                                        fill="#f9c5a0"/>
+
+                                    <path d="M100 38
+                                        C52 38 30 60 29 91
+                                        Q26 130 100 140
+                                        Q174 130 171 91
+                                        C170 60 148 38 100 38Z"
+                                        fill="#ff9e48"/>
+
+                                    <path d="M30 85
+                                        Q68 72 100 106
+                                        Q132 72 170 85
+                                        Q176 127 100 140
+                                        Q24 127 30 85Z"
+                                        fill="#fff3db"/>
+
+                                    <g class="eyes">
+                                        <ellipse cx="70" cy="84"
+                                                 rx="7" ry="10"
+                                                 fill="#343142"/>
+                                        <ellipse cx="130" cy="84"
+                                                 rx="7" ry="10"
+                                                 fill="#343142"/>
+                                        <circle cx="72" cy="80" r="2.6"
+                                                fill="white"/>
+                                        <circle cx="132" cy="80" r="2.6"
+                                                fill="white"/>
+                                    </g>
+
+                                    <ellipse cx="50" cy="102"
+                                             rx="10" ry="5"
+                                             fill="#ffb09b"/>
+
+                                    <ellipse cx="150" cy="102"
+                                             rx="10" ry="5"
+                                             fill="#ffb09b"/>
+
+                                    <path d="M91 104
+                                        Q100 99 109 104
+                                        Q109 111 100 114
+                                        Q91 111 91 104Z"
+                                        fill="#3c3340"/>
+
+                                    <path d="M100 113
+                                        Q94 124 87 116
+                                        M100 113 Q106 124 113 116"
+                                        stroke="#3c3340"
+                                        stroke-width="3"
+                                        stroke-linecap="round"
+                                        fill="none"/>
+
+                                    <path d="M63 130 Q100 148 137 130
+                                        L137 143 Q100 160 63 143Z"
+                                        fill="#4285da"/>
+
+                                    <path d="M119 141 L140 165
+                                        L127 169 L110 145Z"
+                                        fill="#3471c3"/>
+
+                                    <path d="M56 146 Q43 169 67 167"
+                                        fill="#f59b46"/>
+
+                                    <path d="M144 146 Q157 169 133 167"
+                                        fill="#f59b46"/>
+
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="word-content">
+                            <div class="word-line">
+                                <h1 class="word" id="word"></h1>
+
+                                <button class="speak" id="speakBtn"
+                                        aria-label="朗读单词">
+                                    <svg width="25" height="25"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2.2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round">
+                                        <path d="M11 5 L6 9 H3 V15
+                                                 H6 L11 19Z"
+                                              fill="currentColor"/>
+                                        <path d="M15 8 Q19 12 15 16"/>
+                                        <path d="M18 5 Q25 12 18 19"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="phonetic" id="phonetic"></div>
+
+                            <p class="question-hint" id="questionHint">
+                                先想一想，它是什么意思？
+                            </p>
+
+                            <div class="answer" id="answer" hidden>
+                                <div class="meaning" id="meaning"></div>
+
+                                <div class="example" id="exampleBox">
+                                    <div id="example"></div>
+                                    <div class="example-cn"
+                                         id="exampleCn"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <button class="primary reveal-btn" id="revealBtn">
+                        显示答案 <kbd>Space</kbd>
+                    </button>
+
+                    <div class="ratings" id="ratings" hidden>
+                        <button class="rating" data-grade="0">
+                            忘记了
+                            <small id="interval0"></small>
+                        </button>
+                        <button class="rating" data-grade="1">
+                            有点难
+                            <small id="interval1"></small>
+                        </button>
+                        <button class="rating" data-grade="2">
+                            记得
+                            <small id="interval2"></small>
+                        </button>
+                        <button class="rating" data-grade="3">
+                            太简单
+                            <small id="interval3"></small>
+                        </button>
+                    </div>
+
+                    <div class="keyboard-tip">
+                        空格显示答案 · 数字 1–4 评分 · R 朗读
+                    </div>
+                </div>
+
+                <div class="panel complete" id="complete" hidden>
+                    <div class="complete-icon">🏆</div>
+                    <h2 id="completeTitle">本轮学习完成！</h2>
+                    <p class="sub" id="completeText"></p>
+                    <button class="primary" id="continueBtn">
+                        继续学习
+                    </button>
+                </div>
+
+            </div>
+
+            <aside>
+                <div class="panel">
+                    <h3>🎯 每日目标</h3>
+
+                    <div class="goal-row">
+                        <div class="ring" id="goalRing">
+                            <div class="ring-inner" id="goalEmoji">🌱</div>
+                        </div>
+                        <div>
+                            <div class="goal-num" id="goalNum">0 / 20</div>
+                            <div class="sub">今日已学词数</div>
+                            <button class="link" id="editGoal">
+                                修改目标
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="week" id="week"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="level-title">
+                        <strong id="level">Lv.1</strong>
+                        <span id="levelXP">0 / 200 XP</span>
+                    </div>
+
+                    <div class="progress level-progress">
+                        <div class="progress-fill"
+                             id="levelProgress"></div>
+                    </div>
+
+                    <p class="sub" style="margin-top:12px"
+                       id="levelName">🌱 初心探险家</p>
+                </div>
+
+                <div class="panel">
+                    <h3>📖 学习概览</h3>
+
+                    <div class="stat-line">
+                        <span>待复习</span>
+                        <b id="dueCount" style="color:#ec9328">0</b>
+                    </div>
+
+                    <div class="stat-line">
+                        <span>新单词</span>
+                        <b id="newCount" style="color:#4285f4">0</b>
+                    </div>
+
+                    <div class="stat-line">
+                        <span>已熟悉</span>
+                        <b id="matureCount" style="color:#32bd79">0</b>
+                    </div>
+
+                    <button class="secondary full"
+                            style="margin-top:20px"
+                            id="undoBtn">
+                        ↶ 撤销上一次评分
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="page" id="libraryPage" hidden>
+        <div class="page-title">
+            <div>
+                <h1>我的词库</h1>
+                <p class="sub" id="libraryCount"></p>
+            </div>
+
+            <button class="primary" id="addBtn">＋ 添加单词</button>
+        </div>
+
+        <div class="panel">
+            <div class="toolbar">
+                <input id="search" placeholder="🔍 搜索单词或中文释义">
+
+                <select id="filter" aria-label="筛选单词">
+                    <option value="all">全部单词</option>
+                    <option value="new">未学习</option>
+                    <option value="due">待复习</option>
+                    <option value="fav">我的收藏</option>
+                    <option value="mature">已熟悉</option>
+                </select>
+
+                <button class="secondary" id="importBtn">
+                    批量导入
+                </button>
+
+                <button class="secondary" id="exportBtn">
+                    导出备份
+                </button>
+
+                <button class="secondary" id="restoreBtn">
+                    恢复备份
+                </button>
+
+                <input type="file" id="restoreFile"
+                       accept=".json,application/json" hidden>
+            </div>
+
+            <div id="wordList"></div>
+        </div>
+    </section>
+
+    <section class="page" id="statsPage" hidden>
+        <div class="page-title">
+            <h1>学习统计</h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="panel stat-box">
+                <div class="emoji">🔥</div>
+                <div class="big" id="statStreak">0</div>
+                <div class="sub">连续学习天数</div>
+            </div>
+
+            <div class="panel stat-box">
+                <div class="emoji">📚</div>
+                <div class="big" id="statLearned">0</div>
+                <div class="sub">已学习单词</div>
+            </div>
+
+            <div class="panel stat-box">
+                <div class="emoji">⚡</div>
+                <div class="big" id="statXP">0</div>
+                <div class="sub">累计经验值</div>
+            </div>
+
+            <div class="panel stat-box">
+                <div class="emoji">🎯</div>
+                <div class="big" id="statAccuracy">—</div>
+                <div class="sub">自评记住率</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>最近七天的学习记录</h3>
+            <p class="sub">每天学习过的不同单词数量</p>
+            <div class="chart" id="chart"></div>
+        </div>
+
+        <div class="panel" style="margin-top:22px">
+            <h3>🧠 记忆进度</h3>
+
+            <div class="stat-line">
+                <span>尚未学习</span>
+                <b id="statNew">0</b>
+            </div>
+
+            <div class="stat-line">
+                <span>学习中</span>
+                <b id="statLearning">0</b>
+            </div>
+
+            <div class="stat-line">
+                <span>已熟悉（复习间隔 ≥ 21 天）</span>
+                <b id="statMature">0</b>
+            </div>
+
+            <div class="stat-line">
+                <span>累计评分次数</span>
+                <b id="statReviews">0</b>
+            </div>
+        </div>
+    </section>
+</main>
+
+<dialog id="wordDialog">
+    <form id="wordForm">
+        <div class="dialog-header">
+            <h2 id="wordDialogTitle">添加单词</h2>
+            <button type="button" class="icon-btn"
+                    data-close="wordDialog">✕</button>
+        </div>
+
+        <label for="inputWord">英文单词 *</label>
+        <input id="inputWord" required maxlength="100"
+               placeholder="例如 adventure">
+
+        <label for="inputMeaning">中文释义 *</label>
+        <input id="inputMeaning" required maxlength="500"
+               placeholder="例如 n. 冒险；奇遇">
+
+        <label for="inputPhonetic">音标</label>
+        <input id="inputPhonetic" maxlength="150"
+               placeholder="/ədˈventʃər/">
+
+        <label for="inputExample">英文例句</label>
+        <input id="inputExample" maxlength="1000"
+               placeholder="Life is an adventure.">
+
+        <label for="inputExampleCn">例句翻译</label>
+        <input id="inputExampleCn" maxlength="1000"
+               placeholder="生活是一场冒险。">
+
+        <button type="submit" class="primary full">保存单词</button>
+    </form>
+</dialog>
+
+<dialog id="importDialog">
+    <form id="importForm">
+        <div class="dialog-header">
+            <h2>批量导入</h2>
+            <button type="button" class="icon-btn"
+                    data-close="importDialog">✕</button>
+        </div>
+
+        <p class="sub">
+            每行一个单词，用竖线 | 或制表符分隔。
+            前两项必填，重复单词会自动跳过。
+        </p>
+
+        <textarea id="importText" required
+            style="margin-top:16px"
+            placeholder="apple|苹果
+beautiful|美丽的
+dream|梦想|/driːm/|Follow your dream.|追随你的梦想。"></textarea>
+
+        <button class="primary full" type="submit">开始导入</button>
+    </form>
+</dialog>
+
+<dialog id="settingsDialog">
+    <form id="settingsForm">
+        <div class="dialog-header">
+            <h2>学习设置</h2>
+            <button type="button" class="icon-btn"
+                    data-close="settingsDialog">✕</button>
+        </div>
+
+        <label for="goalInput">每日目标词数</label>
+        <input type="number" id="goalInput"
+               min="1" max="1000" required>
+
+        <label for="voiceSelect">发音偏好</label>
+        <select id="voiceSelect">
+            <option value="en-US">美式英语</option>
+            <option value="en-GB">英式英语</option>
+        </select>
+
+        <div class="settings-row">
+            <strong>自动朗读单词</strong>
+            <input type="checkbox" id="autoSpeak">
+        </div>
+
+        <div class="settings-row">
+            <strong>答题音效</strong>
+            <input type="checkbox" id="soundEnabled">
+        </div>
+
+        <p class="sub" style="margin-top:20px">
+            数据保存在当前浏览器中，建议定期去词库导出备份。
+        </p>
+
+        <button type="submit" class="primary full">保存设置</button>
+    </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
+"use strict";
+
+/* =========================================
+   1. 基础工具
+========================================= */
+
 const $ = id => document.getElementById(id);
 
-const STORAGE_KEY = "wordloop.trail.v1";
+const DAY = 86400000;
+const MINUTE = 60000;
+const STORE_KEY = "wordIsland_v1";
 
-const defaultNames = [
-  "日常生活",
-  "出行与交通",
-  "学习与工作"
+function uid() {
+    return globalThis.crypto?.randomUUID?.()
+        || Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function dayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+
+    return `${y}-${m}-${d}`;
+}
+
+function previousDate(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    return d;
+}
+
+function makeWord(word, meaning, phonetic = "",
+                  example = "", exampleCn = "") {
+    return {
+        id: uid(),
+        word,
+        meaning,
+        phonetic,
+        example,
+        exampleCn,
+        favorite: false,
+
+        // 间隔记忆相关数据
+        due: 0,
+        interval: 0,
+        ease: 2.5,
+        repetitions: 0,
+        reviews: 0,
+        lapses: 0
+    };
+}
+
+/* =========================================
+   2. 内置词库
+   可直接在这里继续添加单词
+========================================= */
+
+const starterWords = [
+    ["adventure", "n. 冒险；奇遇", "/ədˈventʃər/",
+     "Life is a wonderful adventure.", "生活是一场精彩的冒险。"],
+
+    ["curious", "adj. 好奇的", "/ˈkjʊriəs/",
+     "Stay curious about the world.", "保持对世界的好奇心。"],
+
+    ["brave", "adj. 勇敢的", "/breɪv/",
+     "Be brave and try again.", "勇敢一点，再试一次。"],
+
+    ["discover", "v. 发现；探索", "/dɪˈskʌvər/",
+     "We discovered a new path.", "我们发现了一条新路。"],
+
+    ["journey", "n. 旅程", "/ˈdʒɜːrni/",
+     "Every journey starts with a step.", "每段旅程都始于第一步。"],
+
+    ["improve", "v. 改善；提高", "/ɪmˈpruːv/",
+     "Practice helps you improve.", "练习能帮助你进步。"],
+
+    ["achieve", "v. 实现；达到", "/əˈtʃiːv/",
+     "You can achieve your goals.", "你能实现自己的目标。"],
+
+    ["patient", "adj. 有耐心的；n. 病人", "/ˈpeɪʃənt/",
+     "Be patient with yourself.", "对自己耐心一点。"],
+
+    ["wonder", "n. 奇迹；v. 想知道", "/ˈwʌndər/",
+     "I wonder what happens next.", "我想知道接下来会发生什么。"],
+
+    ["peaceful", "adj. 宁静的", "/ˈpiːsfəl/",
+     "The lake is peaceful in the morning.", "清晨的湖面很宁静。"],
+
+    ["explore", "v. 探索", "/ɪkˈsplɔːr/",
+     "Let's explore the forest.", "让我们探索这片森林。"],
+
+    ["inspire", "v. 鼓舞；启发", "/ɪnˈspaɪər/",
+     "Good stories inspire us.", "好故事能启发我们。"],
+
+    ["valuable", "adj. 宝贵的", "/ˈvæljuəbəl/",
+     "Time is valuable.", "时间很宝贵。"],
+
+    ["focus", "v. 集中注意力；n. 焦点", "/ˈfoʊkəs/",
+     "Focus on one thing at a time.", "一次专注于一件事。"],
+
+    ["progress", "n. 进步；进展", "/ˈprɑːɡres/",
+     "You are making progress.", "你正在进步。"],
+
+    ["challenge", "n. 挑战", "/ˈtʃælɪndʒ/",
+     "I enjoy a good challenge.", "我喜欢有意思的挑战。"],
+
+    ["opportunity", "n. 机会", "/ˌɑːpərˈtuːnəti/",
+     "This is a great opportunity.", "这是一个很好的机会。"],
+
+    ["confident", "adj. 自信的", "/ˈkɑːnfɪdənt/",
+     "She feels confident today.", "她今天很自信。"],
+
+    ["habit", "n. 习惯", "/ˈhæbɪt/",
+     "Reading is a good habit.", "阅读是一个好习惯。"],
+
+    ["effort", "n. 努力", "/ˈefərt/",
+     "Your effort matters.", "你的努力很重要。"],
+
+    ["imagine", "v. 想象", "/ɪˈmædʒɪn/",
+     "Imagine a world full of colors.", "想象一个充满色彩的世界。"],
+
+    ["knowledge", "n. 知识", "/ˈnɑːlɪdʒ/",
+     "Knowledge opens doors.", "知识为我们打开大门。"],
+
+    ["independent", "adj. 独立的", "/ˌɪndɪˈpendənt/",
+     "He is becoming more independent.", "他正变得更加独立。"],
+
+    ["creative", "adj. 有创造力的", "/kriˈeɪtɪv/",
+     "She has many creative ideas.", "她有很多有创意的想法。"],
+
+    ["remarkable", "adj. 非凡的；显著的", "/rɪˈmɑːrkəbəl/",
+     "You made remarkable progress.", "你取得了显著的进步。"],
+
+    ["potential", "n. 潜力；adj. 潜在的", "/pəˈtenʃəl/",
+     "Everyone has potential.", "每个人都有潜力。"],
+
+    ["precious", "adj. 珍贵的", "/ˈpreʃəs/",
+     "These memories are precious.", "这些回忆很珍贵。"],
+
+    ["sincere", "adj. 真诚的", "/sɪnˈsɪr/",
+     "Thank you for your sincere advice.", "感谢你真诚的建议。"],
+
+    ["grateful", "adj. 感激的", "/ˈɡreɪtfəl/",
+     "I am grateful for your help.", "我很感激你的帮助。"],
+
+    ["persist", "v. 坚持；持续", "/pərˈsɪst/",
+     "If you persist, you will improve.", "坚持下去，你就会进步。"]
 ];
 
-const seed = [
+/* =========================================
+   3. 本地数据存储
+========================================= */
 
-`morning,早晨
-evening,傍晚
-breakfast,早餐
-lunch,午餐
-dinner,晚餐
-water,水
-bread,面包
-milk,牛奶
-egg,鸡蛋
-coffee,咖啡
-rice,米饭
-apple,苹果
-kitchen,厨房
-bedroom,卧室
-bathroom,浴室
-window,窗户
-door,门
-chair,椅子
-table,桌子
-phone,手机
-family,家庭
-friend,朋友
-neighbor,邻居
-happy,开心的
-tired,疲惫的
-hungry,饥饿的
-thirsty,口渴的
-clean,打扫
-cook,做饭
-wash,清洗
-sleep,睡觉
-wake,醒来
-buy,购买
-pay,付款
-price,价格
-cheap,便宜的
-expensive,昂贵的
-today,今天
-tomorrow,明天
-yesterday,昨天
-always,总是
-sometimes,有时
-usually,通常
-never,从不
-weather,天气
-sunny,晴朗的
-rain,雨
-cold,寒冷的
-warm,温暖的
-busy,忙碌的`,
-
-`road,道路
-street,街道
-bridge,桥梁
-tunnel,隧道
-traffic,交通
-bicycle,自行车
-train,火车
-bus,公交车
-car,汽车
-driver,司机
-station,车站
-airport,机场
-ticket,票
-passport,护照
-luggage,行李
-hotel,酒店
-room,房间
-map,地图
-city,城市
-village,村庄
-country,国家
-beach,海滩
-river,河流
-lake,湖泊
-mountain,山
-forest,森林
-park,公园
-left,左边
-right,右边
-straight,直行
-near,附近的
-far,远的
-north,北方
-south,南方
-east,东方
-west,西方
-turn,转弯
-drive,驾驶
-walk,步行
-travel,旅行
-arrive,到达
-leave,离开
-wait,等待
-stop,停止
-cross,穿过
-lost,迷路的
-distance,距离
-direction,方向
-journey,旅程
-destination,目的地`,
-
-`study,学习
-school,学校
-college,学院
-student,学生
-teacher,老师
-lesson,课
-book,书
-page,页
-pencil,铅笔
-paper,纸
-question,问题
-answer,答案
-read,阅读
-write,写
-listen,听
-speak,说话
-understand,理解
-remember,记住
-forget,忘记
-practice,练习
-improve,提高
-exam,考试
-result,结果
-course,课程
-degree,学位
-apply,申请
-language,语言
-example,例子
-important,重要的
-difficult,困难的
-job,工作
-office,办公室
-meeting,会议
-report,报告
-project,项目
-plan,计划
-team,团队
-manager,经理
-experience,经验
-skill,技能
-training,培训
-safety,安全
-measure,测量
-design,设计
-engineer,工程师
-building,建筑物
-material,材料
-equipment,设备
-quality,质量
-test,测试`
-
-];
-
-function fresh(en,zh,d){
-  return {
-    en,
-    zh,
-    d,
-    due:0,
-    days:0,
-    n:0,
-    miss:0,
-    wrong:false
-  };
+function defaultState() {
+    return {
+        version: 1,
+        words: starterWords.map(w => makeWord(...w)),
+        xp: 0,
+        goal: 20,
+        history: {},
+        settings: {
+            autoSpeak: false,
+            sound: true,
+            voice: "en-US"
+        }
+    };
 }
 
-function createDatabase(){
-  return {
-    v:1,
-    names:[...defaultNames],
-
-    cards:seed.flatMap((group,d)=>
-      group.trim().split("\n").map(line=>{
-        const [en,zh]=line.split(",");
-        return fresh(en.trim(),zh.trim(),d);
-      })
-    ),
-
-    log:{},
-    goal:20,
-    size:1,
-    mode:0
-  };
-}
-
-let db=createDatabase();
-
-try{
-  const saved=localStorage.getItem(STORAGE_KEY);
-
-  if(saved){
-    db=JSON.parse(saved);
-  }
-}catch(e){
-  warning();
-}
-
-function warning(){
-  $("warning").textContent=
-    "当前浏览器无法自动保存，请及时导出备份。";
-}
-
-function save(){
-  try{
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(db)
-    );
-  }catch(e){
-    warning();
-  }
-}
-
-function esc(value){
-  return String(value)
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;")
-    .replaceAll('"',"&quot;")
-    .replaceAll("'","&#39;");
-}
-
-function date(offset=0){
-  let t=new Date();
-
-  t.setDate(t.getDate()+offset);
-
-  return [
-    t.getFullYear(),
-    t.getMonth()+1,
-    t.getDate()
-  ].join("-");
-}
-
-function today(){
-  return db.log[date()]||[0,0,0];
-}
-
-function due(c){
-  return c.n>0 && c.due<=Date.now();
-}
-
-function group(d){
-  return db.cards.filter(
-    c=>d<0||c.d===d
-  );
-}
-
-function count(a,f){
-  return a.filter(f).length;
-}
-
-function bar(n,m){
-  const percent=Math.min(
-    100,
-    100*n/(m||1)
-  );
-
-  return `
-    <div class="bar">
-      <div style="width:${percent}%"></div>
-    </div>
-  `;
-}
-
-function grid(items){
-  return `
-    <section class="card grid">
-      ${items.map(([number,title])=>`
-        <div>
-          <b>${number}</b>
-          <small>${title}</small>
-        </div>
-      `).join("")}
-    </section>
-  `;
-}
-
-const iconPaths=[
-  "M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
-  "M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16",
-  "M4 20v-7m8 7V4m8 16V9",
-  "M3 7h4m5 0h9M3 17h10m5 0h3M7 4h5v6H7ZM13 14h5v6h-5Z"
-];
-
-function icon(i){
-  return `
-    <svg viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.9"
-      stroke-linecap="round"
-      stroke-linejoin="round">
-      <path d="${iconPaths[i]}"/>
-    </svg>
-  `;
-}
-
-const landscape=`
-<svg viewBox="0 0 420 220"
-  preserveAspectRatio="xMaxYMid slice">
-
-  <defs>
-    <linearGradient id="sky">
-      <stop stop-color="#075745"/>
-      <stop offset="1" stop-color="#70ba96"/>
-    </linearGradient>
-
-    <linearGradient id="fog">
-      <stop stop-color="#075745"/>
-      <stop offset=".65"
-        stop-color="#075745"
-        stop-opacity="0"/>
-    </linearGradient>
-
-    <path id="pine"
-      d="M0 0l-6 17h3l-6 12h5l-8 14h24L4 29h5L3 17h3Z"/>
-  </defs>
-
-  <path fill="url(#sky)"
-    d="M0 0h420v220H0z"/>
-
-  <circle cx="334" cy="66"
-    r="34" fill="#fff2b9"/>
-
-  <path fill="#b5d6a3"
-    d="M80 180 220 70 259 100 302 64 340 94 394 41 420 67V220H80"/>
-
-  <path fill="#ecf4d1"
-    d="M374 61 394 41 414 61 394 53 387 60 387 55Z"/>
-
-  <path fill="#48967a"
-    d="M80 180 243 82 328 142 420 74V220H80"/>
-
-  <path fill="#236f58"
-    d="M0 125Q143 64 308 147L420 109V220H0"/>
-
-  <path fill="#90c56d"
-    d="M190 220Q241 140 420 127V220Z"/>
-
-  <path fill="#f3edb4"
-    d="M325 138Q248 154 328 163T310 220H245Q398 178 310 170T325 138"/>
-
-  <g fill="#074d40">
-    <use href="#pine"
-      transform="translate(170 94) scale(2)"/>
-    <use href="#pine"
-      transform="translate(188 113) scale(1.6)"/>
-    <use href="#pine"
-      transform="translate(204 90) scale(2.3)"/>
-    <use href="#pine"
-      transform="translate(220 132) scale(1.4)"/>
-    <use href="#pine"
-      transform="translate(232 147) scale(1)"/>
-    <use href="#pine"
-      transform="translate(377 115) scale(1.5)"/>
-    <use href="#pine"
-      transform="translate(395 82) scale(2.2)"/>
-    <use href="#pine"
-      transform="translate(413 58) scale(2.9)"/>
-
-    <path d="M0 151Q193 132 273 220H0M320 220Q370 170 420 166V220"/>
-  </g>
-
-  <path fill="url(#fog)"
-    d="M0 0h420v220H0z"/>
-</svg>
-`;
-
-let tab=0;
-let deck=-1;
-let card=null;
-let shown=false;
-let cram=0;
-let done=new Set();
-let round=0;
-let filter=0;
-let correct=null;
-let edit=-1;
-
-function render(html,focus=false){
-
-  document.body.classList.toggle(
-    "focus",
-    focus
-  );
-
-  document.documentElement.style.setProperty(
-    "--zoom",
-    db.size
-  );
-
-  $("app").innerHTML=html;
-
-  const labels=[
-    "学习",
-    "词库",
-    "统计",
-    "设置"
-  ];
-
-  $("nav").innerHTML=labels.map((label,i)=>`
-    <button
-      class="${i===tab?"active":""}"
-      onclick="go(${i})">
-      ${icon(i)}
-      ${label}
-    </button>
-  `).join("");
-
-  window.scrollTo(0,0);
-}
-
-function go(i){
-  tab=i;
-
-  const pages=[
-    home,
-    library,
-    stats,
-    settings
-  ];
-
-  pages[i]();
-}
-
-function home(){
-
-  const a=db.cards;
-  const t=today();
-
-  const reviewCount=count(a,due);
-
-  const learned=count(a,c=>c.n>0);
-
-  const wrongCount=count(a,c=>c.wrong);
-
-  const colors=[
-    "#def2e7",
-    "#e0edfa",
-    "#fcebcf",
-    "#efe5ff"
-  ];
-
-  const emojis=[
-    "☕",
-    "🏔️",
-    "📚",
-    "📖"
-  ];
-
-  render(`
-
-    <section class="hero">
-
-      ${landscape}
-
-      <div class="hero-content">
-
-        <div>今日新词目标</div>
-
-        <div>
-          <span class="hero-number">
-            ${t[0]}
-          </span>
-          / ${db.goal} 词
-        </div>
-
-        <button
-          class="hero-btn"
-          onclick="start(-1)">
-          ${t[1]?"继续学习":"开始学习"}
-          →
-        </button>
-
-      </div>
-
-    </section>
-
-    ${grid([
-      [reviewCount,"待复习"],
-      [t[1],"今日答题"],
-      [learned,"已学单词"]
-    ])}
-
-    <div class="row">
-
-      <h3>我的词组</h3>
-
-      <button
-        class="link"
-        onclick="library(-1,1)">
-        错词本 · ${wrongCount} ›
-      </button>
-
-    </div>
-
-    ${db.names.map((name,i)=>{
-
-      const words=group(i);
-
-      const n=count(words,c=>c.n>0);
-
-      return `
-        <button
-          class="deck"
-          onclick="start(${i})">
-
-          <div
-            class="deck-icon"
-            style="background:${colors[i%4]}">
-            ${emojis[i%4]}
-          </div>
-
-          <div class="deck-info">
-
-            <b>${esc(name)}</b>
-
-            ${bar(n,words.length)}
-
-            <small>
-              已学 ${n}/${words.length}
-              · 待复习 ${count(words,due)}
-            </small>
-
-          </div>
-
-          <div style="font-size:1.5em;color:#94a99c">
-            ›
-          </div>
-
-        </button>
-      `;
-
-    }).join("")}
-
-    <button
-      class="soft"
-      onclick="start(-1,2)">
-      自由练习
-    </button>
-
-    <button
-      class="link"
-      style="width:100%"
-      onclick="addWord()">
-      ＋ 添加新单词
-    </button>
-  `);
-}
-
-const modes=[
-  "中文拼写",
-  "英译中",
-  "中译英"
-];
-
-function start(d,kind=0){
-
-  deck=d;
-  cram=kind;
-  done=new Set();
-  round=0;
-
-  next();
-}
-
-function next(){
-
-  const a=group(deck);
-
-  const reviews=a
-    .filter(due)
-    .sort((x,y)=>x.due-y.due);
-
-  if(cram){
-
-    card=a.find(c=>
-      !done.has(c)
-      &&(cram===2||c.wrong)
-    );
-
-  }else{
-
-    card=reviews[0];
-
-    if(!card&&today()[0]<db.goal){
-      card=a.find(c=>c.n===0);
+function validateState(data) {
+    if (!data || data.version !== 1 ||
+        !Array.isArray(data.words) ||
+        !Number.isSafeInteger(data.xp) || data.xp < 0 ||
+        !Number.isInteger(data.goal) ||
+        data.goal < 1 || data.goal > 1000 ||
+        !data.history || typeof data.history !== "object" ||
+        Array.isArray(data.history) ||
+        !data.settings ||
+        typeof data.settings.sound !== "boolean" ||
+        typeof data.settings.autoSpeak !== "boolean" ||
+        !["en-US", "en-GB"].includes(data.settings.voice)) {
+        return false;
     }
 
-  }
+    const ids = new Set();
 
-  if(!card){
+    for (const w of data.words) {
+        if (!w || typeof w.id !== "string" ||
+            !w.id || ids.has(w.id)) return false;
 
-    const first=a
-      .filter(c=>c.n>0)
-      .sort((x,y)=>x.due-y.due)[0];
+        ids.add(w.id);
 
-    render(`
-      <section class="card study">
+        if (["word", "meaning", "phonetic", "example", "exampleCn"]
+            .some(k => typeof w[k] !== "string")) return false;
 
-        <div style="font-size:3em">
-          ${a.length?"🎉":"📖"}
-        </div>
+        if (!w.word.trim() || !w.meaning.trim() ||
+            typeof w.favorite !== "boolean") return false;
 
-        <h2>
-          ${!a.length
-            ?"词组暂无单词"
-            :cram
-            ?"练习完成"
-            :"当前任务已完成"}
-        </h2>
+        if (["due", "interval", "ease", "repetitions",
+             "reviews", "lapses"].some(k =>
+                !Number.isFinite(w[k]) || w[k] < 0
+            )) return false;
 
-        <p>
-          本轮已完成 ${round} 次答题
-        </p>
-
-        <p class="sub">
-          ${!cram&&first
-            ?"下次复习时间<br>"+
-              new Date(first.due).toLocaleString("zh-CN")
-            :""}
-        </p>
-
-        <button
-          class="green"
-          onclick="go(0)">
-          返回首页
-        </button>
-
-        ${a.length?`
-          <button
-            class="soft"
-            onclick="start(deck,2)">
-            自由练习
-          </button>
-        `:""}
-
-      </section>
-    `,true);
-
-    return;
-  }
-
-  shown=false;
-
-  const m=db.mode;
-
-  render(`
-
-    <div class="row">
-
-      <button onclick="go(0)">
-        ✕
-      </button>
-
-      <span>
-        ${esc(db.names[card.d])}
-      </span>
-
-      <small>
-        已答 ${round} 次
-      </small>
-
-    </div>
-
-    <div class="mode">
-
-      ${modes.map((name,i)=>`
-        <button
-          class="${m===i?"active":""}"
-          onclick="changeMode(${i})">
-          ${name}
-        </button>
-      `).join("")}
-
-    </div>
-
-    <section class="card study">
-
-      <small>
-        ${cram
-          ?"自由练习"
-          :card.n
-          ?"到期复习"
-          :"新单词"}
-      </small>
-
-      <div class="word">
-        ${esc(m===1?card.en:card.zh)}
-      </div>
-
-      ${m===1?`
-        <button
-          class="link"
-          onclick="speak()">
-          🔊 英语发音
-        </button>
-      `:""}
-
-      <div id="answer">
-
-        ${m===0?`
-          <input
-            id="guess"
-            lang="en"
-            placeholder="输入英文单词"
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="done"
-            onkeydown="
-              if(event.key==='Enter'
-              &&!event.isComposing){
-                reveal()
-              }
-            ">
-        `:""}
-
-        <button
-          class="green"
-          onclick="reveal()">
-          ${m===0?"检查拼写":"显示答案"}
-        </button>
-
-        ${m===0?`
-          <button
-            class="link"
-            onclick="reveal(true)">
-            想不起来了
-          </button>
-        `:""}
-
-      </div>
-
-    </section>
-
-    <div id="rating"></div>
-
-  `,true);
-}
-
-function changeMode(i){
-  db.mode=i;
-  save();
-  next();
-}
-
-function intervals(){
-
-  const n=card.days;
-
-  return [
-    1,
-
-    n
-      ?1440*Math.ceil(n*1.2)
-      :10,
-
-    1440*(
-      n?Math.round(n*2.5):1
-    ),
-
-    1440*(
-      n?Math.max(4,Math.round(n*3.5)):4
-    )
-  ];
-}
-
-function reveal(skip=false){
-
-  if(shown)return;
-
-  const s=$("guess")?.value.trim()||"";
-
-  correct=db.mode===0
-    ?!skip&&s.toLowerCase()===card.en.toLowerCase()
-    :null;
-
-  shown=true;
-
-  let result="";
-
-  if(correct===true){
-
-    result=`
-      <div class="good">
-        <b>✓ 拼写正确</b>
-      </div>
-    `;
-
-  }else if(correct===false){
-
-    result=`
-      <div class="bad">
-        <b>再记一次</b>
-        ${s?`<p>你的答案：${esc(s)}</p>`:""}
-      </div>
-    `;
-
-  }
-
-  $("answer").innerHTML=`
-
-    ${result}
-
-    <div class="answer-word">
-      ${esc(db.mode===1?card.zh:card.en)}
-    </div>
-
-    <button
-      class="soft"
-      onclick="speak()">
-      🔊 英语发音
-    </button>
-
-  `;
-
-  const labels=[
-    "忘记",
-    "困难",
-    "记得",
-    "简单"
-  ];
-
-  const backgrounds=[
-    "#ffe2dc",
-    "#ffedc8",
-    "#d6f4e3",
-    "#dceaff"
-  ];
-
-  const colors=[
-    "#c73e35",
-    "#a97117",
-    "#087f50",
-    "#356bc3"
-  ];
-
-  const times=intervals();
-
-  $("rating").innerHTML=`
-
-    <div class="grades">
-
-      ${labels.map((label,i)=>{
-
-        const t=times[i];
-
-        const timeText=t<1440
-          ?t+"分钟"
-          :t/1440+"天";
-
-        return `
-          <button
-            style="
-              background:${backgrounds[i]};
-              color:${colors[i]}"
-            onclick="rate(${i})">
-
-            ${label}
-
-            <small>
-              ${cram?"":timeText}
-            </small>
-
-          </button>
-        `;
-
-      }).join("")}
-
-    </div>
-
-    <p class="sub" style="text-align:center">
-
-      ${cram
-        ?"选择掌握程度，更新错词本"
-        :correct===false
-        ?"拼错会加入错词本，建议选择忘记"
-        :"根据记忆程度选择下次复习时间"}
-
-    </p>
-
-  `;
-}
-
-function speak(){
-
-  if(!window.speechSynthesis){
-    alert("当前浏览器不支持语音朗读");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const speech=
-    new SpeechSynthesisUtterance(card.en);
-
-  speech.lang="en-US";
-  speech.rate=0.85;
-  speech.pitch=1;
-
-  speechSynthesis.speak(speech);
-}
-
-function rate(i){
-
-  if(!shown)return;
-
-  shown=false;
-
-  const t=db.log[date()]??=[0,0,0];
-
-  const bad=correct===false||i===0;
-
-  if(bad){
-
-    card.miss++;
-    card.wrong=true;
-
-  }else if(i>=2){
-
-    card.wrong=false;
-
-  }
-
-  if(!cram){
-
-    const minutes=intervals()[i];
-
-    if(card.n===0){
-      t[0]++;
+        if (w.ease < 1.3 || w.ease > 3.5 ||
+            w.interval > 36500 ||
+            w.due > 8640000000000000) return false;
     }
 
-    card.n++;
+    for (const [key, record] of Object.entries(data.history)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key) ||
+            !record || !Array.isArray(record.ids) ||
+            !record.ids.every(id => typeof id === "string") ||
+            !Number.isSafeInteger(record.reviews) ||
+            !Number.isSafeInteger(record.correct) ||
+            record.reviews < 0 || record.correct < 0 ||
+            record.correct > record.reviews) return false;
+    }
 
-    card.days=Math.floor(
-      minutes/1440
+    return true;
+}
+
+let storageError = false;
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORE_KEY);
+
+        if (raw) {
+            const data = JSON.parse(raw);
+
+            if (validateState(data)) return data;
+
+            throw new Error("数据格式异常");
+        }
+    } catch (error) {
+        storageError = true;
+        $("storageWarning").hidden = false;
+    }
+
+    return defaultState();
+}
+
+let state = loadState();
+
+function save() {
+    if (storageError) return;
+
+    try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (error) {
+        $("storageWarning").hidden = false;
+    }
+}
+
+function todayRecord() {
+    return state.history[dayKey()] || {
+        ids: [],
+        reviews: 0,
+        correct: 0
+    };
+}
+
+function todayCount() {
+    return todayRecord().ids.length;
+}
+
+function streakCount() {
+    let offset = todayCount() > 0 ? 0 : 1;
+    let count = 0;
+
+    while (state.history[dayKey(previousDate(offset))]?.ids.length) {
+        count++;
+        offset++;
+    }
+
+    return count;
+}
+
+/* =========================================
+   4. 间隔复习算法
+   简化 SM-2 风格，四档评分
+========================================= */
+
+function schedule(word, grade) {
+    let ease = word.ease;
+    let repetitions = word.repetitions;
+    let interval = word.interval;
+    let lapses = word.lapses;
+
+    if (grade === 0) {
+        // 忘记，1 分钟后重新学习
+        interval = 1 / 1440;
+        ease = Math.max(1.3, ease - .2);
+        repetitions = 0;
+        lapses++;
+    }
+
+    if (grade === 1) {
+        // 困难
+        interval = repetitions === 0
+            ? 10 / 1440
+            : Math.max(1, Math.round(interval * 1.2));
+
+        ease = Math.max(1.3, ease - .15);
+    }
+
+    if (grade === 2) {
+        // 正常记住
+        if (repetitions === 0) {
+            interval = 1;
+        } else if (repetitions === 1) {
+            interval = Math.max(3, Math.round(interval * ease));
+        } else {
+            interval = Math.max(1, Math.round(interval * ease));
+        }
+
+        repetitions++;
+    }
+
+    if (grade === 3) {
+        // 非常简单
+        interval = repetitions === 0
+            ? 4
+            : Math.max(4, Math.round(interval * ease * 1.35));
+
+        ease = Math.min(3.5, ease + .15);
+        repetitions++;
+    }
+
+    interval = Math.min(interval, 36500);
+
+    return {
+        ease,
+        repetitions,
+        interval,
+        lapses,
+        due: Date.now() + Math.round(interval * DAY),
+        reviews: word.reviews + 1
+    };
+}
+
+function formatInterval(days) {
+    const minutes = Math.round(days * 1440);
+
+    if (minutes < 60) return `${minutes} 分钟`;
+    if (days < 1) return `${Math.round(days * 24)} 小时`;
+    if (days < 30) return `${Math.round(days)} 天`;
+    if (days < 365) return `${+(days / 30).toFixed(1)} 个月`;
+
+    return `${+(days / 365).toFixed(1)} 年`;
+}
+
+function dueWords() {
+    return state.words
+        .filter(w => w.reviews > 0 && w.due <= Date.now())
+        .sort((a, b) => a.due - b.due);
+}
+
+function newWords() {
+    return state.words.filter(w => w.reviews === 0);
+}
+
+function matureWords() {
+    return state.words.filter(w => w.interval >= 21);
+}
+
+/* =========================================
+   5. 动画和音效
+========================================= */
+
+let toastTimer;
+
+function toast(message) {
+    $("toast").textContent = message;
+    $("toast").classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        $("toast").classList.remove("show");
+    }, 2200);
+}
+
+function cheerFox() {
+    const fox = $("fox");
+
+    fox.classList.remove("cheer");
+    void fox.offsetWidth;
+    fox.classList.add("cheer");
+}
+
+function confetti(count = 45) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const colors = [
+        "#ffbd43", "#52d68a", "#559bff",
+        "#ff7282", "#b28bff", "#ff944e"
+    ];
+
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+
+        el.className = "particle";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.top = "-15px";
+        el.style.width = 6 + Math.random() * 7 + "px";
+        el.style.height = 9 + Math.random() * 10 + "px";
+        el.style.background = colors[
+            Math.floor(Math.random() * colors.length)
+        ];
+
+        el.style.setProperty("--dx", Math.random() * 300 - 150 + "px");
+        el.style.setProperty("--dy", 70 + Math.random() * 45 + "vh");
+        el.style.setProperty("--r", Math.random() * 900 + "deg");
+        el.style.setProperty("--duration", 1.3 + Math.random() + "s");
+
+        document.body.appendChild(el);
+
+        setTimeout(() => el.remove(), 2500);
+    }
+}
+
+function showXP(amount) {
+    const rect = $("card").getBoundingClientRect();
+    const el = document.createElement("div");
+
+    el.className = "xp-pop";
+    el.textContent = `+${amount} XP`;
+    el.style.left = rect.left + rect.width / 2 - 35 + "px";
+    el.style.top = Math.min(
+        window.innerHeight - 100,
+        rect.top + rect.height * .55
+    ) + "px";
+
+    document.body.appendChild(el);
+
+    setTimeout(() => el.remove(), 1100);
+}
+
+let audioContext;
+
+function playSound(type = "success") {
+    if (!state.settings.sound) return;
+
+    try {
+        const Context = window.AudioContext || window.webkitAudioContext;
+
+        if (!Context) return;
+
+        audioContext ||= new Context();
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const notes = type === "success"
+            ? [523.25, 659.25, 783.99]
+            : type === "complete"
+                ? [523.25, 659.25, 783.99, 1046.5]
+                : [392, 330];
+
+        notes.forEach((frequency, i) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            const start = audioContext.currentTime + i * .09;
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+
+            gain.gain.setValueAtTime(.001, start);
+            gain.gain.exponentialRampToValueAtTime(.12, start + .015);
+            gain.gain.exponentialRampToValueAtTime(.001, start + .25);
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start(start);
+            oscillator.stop(start + .27);
+        });
+    } catch (error) {
+        console.warn("音效不可用", error);
+    }
+}
+
+let speechToken = 0;
+
+function speak(text) {
+    if (!text) return;
+
+    if (!("speechSynthesis" in window)) {
+        toast("当前浏览器不支持语音朗读");
+        return;
+    }
+
+    const token = ++speechToken;
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = state.settings.voice;
+    utterance.rate = .87;
+    utterance.pitch = 1;
+
+    const voices = speechSynthesis.getVoices();
+
+    const voice = voices.find(v => v.lang === state.settings.voice)
+        || voices.find(v => v.lang.startsWith("en"));
+
+    if (voice) utterance.voice = voice;
+
+    utterance.onstart = () => {
+        if (token === speechToken) {
+            $("speakBtn").classList.add("playing");
+        }
+    };
+
+    utterance.onend = utterance.onerror = () => {
+        if (token === speechToken) {
+            $("speakBtn").classList.remove("playing");
+        }
+    };
+
+    speechSynthesis.speak(utterance);
+}
+
+/* =========================================
+   6. 学习逻辑
+========================================= */
+
+let currentWord = null;
+let revealed = false;
+let busy = false;
+let undoData = null;
+let activePage = "study";
+let extraStudy = false;
+let lastDay = dayKey();
+
+function renderDashboard() {
+    const count = todayCount();
+    const percent = Math.min(100, count / state.goal * 100);
+
+    $("xp").textContent = state.xp;
+    $("streak").textContent = streakCount();
+
+    $("progressText").textContent = `${count} / ${state.goal}`;
+    $("studyProgress").style.width = percent + "%";
+
+    $("goalNum").textContent = `${count} / ${state.goal}`;
+
+    $("goalRing").style.background =
+        `conic-gradient(#32bd79 ${percent}%, #eaf0eb ${percent}%)`;
+
+    $("goalEmoji").textContent =
+        percent >= 100 ? "🏆" : percent >= 50 ? "🌿" : "🌱";
+
+    const level = Math.floor(state.xp / 200) + 1;
+    const levelXP = state.xp % 200;
+
+    $("level").textContent = `Lv.${level}`;
+    $("levelXP").textContent = `${levelXP} / 200 XP`;
+
+    $("levelProgress").style.width = levelXP / 2 + "%";
+
+    const levels = [
+        "🌱 初心探险家",
+        "🌿 森林旅行者",
+        "🧭 单词探索者",
+        "🦊 记忆训练师",
+        "🏔️ 知识攀登者",
+        "👑 词屿大师"
+    ];
+
+    $("levelName").textContent =
+        levels[Math.min(Math.floor((level - 1) / 3), levels.length - 1)];
+
+    $("dueCount").textContent = dueWords().length;
+    $("newCount").textContent = newWords().length;
+    $("matureCount").textContent = matureWords().length;
+
+    $("undoBtn").disabled = !undoData || busy;
+
+    renderWeek();
+}
+
+function renderWeek() {
+    const container = $("week");
+    container.replaceChildren();
+
+    const names = ["日", "一", "二", "三", "四", "五", "六"];
+
+    for (let i = 6; i >= 0; i--) {
+        const date = previousDate(i);
+        const record = state.history[dayKey(date)];
+
+        const day = document.createElement("div");
+        day.className = "day";
+        day.textContent = names[date.getDay()];
+
+        const circle = document.createElement("div");
+        circle.className = "day-circle";
+
+        if (record?.ids.length) {
+            circle.classList.add("done");
+            circle.textContent = "✓";
+        } else {
+            circle.textContent = date.getDate();
+        }
+
+        if (i === 0) circle.classList.add("today");
+
+        day.appendChild(circle);
+        container.appendChild(day);
+    }
+}
+
+function displayWord(word) {
+    currentWord = word;
+    revealed = false;
+
+    $("studyArea").hidden = false;
+    $("complete").hidden = true;
+
+    $("word").textContent = word.word;
+    $("meaning").textContent = word.meaning;
+    $("phonetic").textContent = word.phonetic;
+    $("example").textContent = word.example;
+    $("exampleCn").textContent = word.exampleCn;
+
+    $("exampleBox").hidden = !word.example && !word.exampleCn;
+
+    $("cardTag").textContent =
+        word.reviews === 0 ? "✨ 新单词" : "🔄 复习";
+
+    $("favoriteBtn").textContent = word.favorite ? "★" : "☆";
+
+    $("answer").hidden = true;
+    $("questionHint").hidden = false;
+    $("ratings").hidden = true;
+    $("revealBtn").hidden = false;
+
+    const card = $("card");
+
+    card.className = "card";
+    void card.offsetWidth;
+    card.classList.add("enter");
+
+    if (state.settings.autoSpeak && activePage === "study") {
+        speak(word.word);
+    }
+}
+
+function nextCard() {
+    if (busy) return;
+
+    renderDashboard();
+
+    const due = dueWords();
+
+    // 到期复习优先
+    if (due.length) {
+        displayWord(due[0]);
+        return;
+    }
+
+    const fresh = newWords();
+
+    if (fresh.length && (todayCount() < state.goal || extraStudy)) {
+        displayWord(fresh[0]);
+        return;
+    }
+
+    showComplete();
+}
+
+function showComplete() {
+    currentWord = null;
+    revealed = false;
+
+    $("studyArea").hidden = true;
+    $("complete").hidden = false;
+
+    const fresh = newWords();
+    const goalDone = todayCount() >= state.goal;
+
+    if (state.words.length === 0) {
+        $("completeTitle").textContent = "词库还是空的";
+        $("completeText").textContent = "添加一些单词，开始你的学习之旅。";
+        $("continueBtn").textContent = "添加单词";
+        return;
+    }
+
+    $("completeTitle").textContent =
+        goalDone ? "今天的目标完成啦！" : "本轮学习完成！";
+
+    if (fresh.length) {
+        $("completeText").textContent =
+            `今天已学习 ${todayCount()} 个单词，还可以继续挑战。`;
+
+        $("continueBtn").textContent = "继续学习新单词";
+    } else {
+        const nextDue = Math.min(...state.words.map(w => w.due));
+        const remaining = Math.max(0, nextDue - Date.now());
+
+        const nextTime = remaining < DAY
+            ? `${Math.max(1, Math.ceil(remaining / MINUTE))} 分钟后`
+            : `${Math.ceil(remaining / DAY)} 天后`;
+
+        $("completeText").textContent =
+            `没有待学的新词了。下一次复习约在 ${nextTime}。`;
+
+        $("continueBtn").textContent = "前往词库";
+    }
+}
+
+function revealAnswer() {
+    if (!currentWord || revealed || busy) return;
+
+    revealed = true;
+
+    $("answer").hidden = false;
+    $("questionHint").hidden = true;
+
+    $("revealBtn").hidden = true;
+    $("ratings").hidden = false;
+
+    for (let grade = 0; grade < 4; grade++) {
+        const result = schedule(currentWord, grade);
+
+        $("interval" + grade).textContent =
+            formatInterval(result.interval);
+    }
+
+    cheerFox();
+}
+
+function rateWord(grade) {
+    if (!currentWord || !revealed || busy) return;
+
+    busy = true;
+
+    const word = currentWord;
+    const today = dayKey();
+
+    undoData = {
+        word: { ...word },
+        xp: state.xp,
+        date: today,
+        history: state.history[today]
+            ? structuredClone(state.history[today])
+            : null
+    };
+
+    const beforeCount = todayCount();
+    const oldLevel = Math.floor(state.xp / 200);
+
+    const result = schedule(word, grade);
+
+    Object.assign(word, result);
+
+    if (!state.history[today]) {
+        state.history[today] = {
+            ids: [],
+            reviews: 0,
+            correct: 0
+        };
+    }
+
+    const record = state.history[today];
+
+    if (!record.ids.includes(word.id)) {
+        record.ids.push(word.id);
+    }
+
+    record.reviews++;
+
+    if (grade >= 2) record.correct++;
+
+    const rewards = [2, 5, 10, 12];
+    const earned = rewards[grade];
+
+    state.xp += earned;
+
+    save();
+    renderDashboard();
+
+    showXP(earned);
+
+    $("card").className = grade === 0 ? "card again" : "card good";
+
+    if (grade >= 2) {
+        cheerFox();
+        playSound("success");
+    } else {
+        playSound("retry");
+    }
+
+    if (beforeCount < state.goal && todayCount() >= state.goal) {
+        confetti(85);
+        playSound("complete");
+        toast("🎉 每日目标达成！");
+    } else if (Math.floor(state.xp / 200) > oldLevel) {
+        confetti(55);
+        toast(`🎉 升级啦！Lv.${Math.floor(state.xp / 200) + 1}`);
+    } else {
+        const messages = [
+            "没关系，稍后再见一次 🌱",
+            "再练几次就会更熟悉！",
+            "记得很棒！✨",
+            "太厉害啦！🚀"
+        ];
+
+        toast(messages[grade]);
+    }
+
+    setTimeout(() => {
+        busy = false;
+        currentWord = null;
+
+        nextCard();
+
+        if (activePage === "library") renderLibrary();
+        if (activePage === "stats") renderStats();
+    }, 480);
+}
+
+function undoRating() {
+    if (!undoData || busy) return;
+
+    const old = undoData;
+    const index = state.words.findIndex(w => w.id === old.word.id);
+
+    if (index === -1) return;
+
+    const favorite = state.words[index].favorite;
+
+    state.words[index] = {
+        ...old.word,
+        favorite
+    };
+
+    state.xp = old.xp;
+
+    if (old.history) {
+        state.history[old.date] = old.history;
+    } else {
+        delete state.history[old.date];
+    }
+
+    undoData = null;
+
+    save();
+    renderDashboard();
+    displayWord(state.words[index]);
+
+    toast("已撤销上一次评分");
+}
+
+/* =========================================
+   7. 词库管理
+========================================= */
+
+let editingId = null;
+
+function renderLibrary() {
+    const query = $("search").value.trim().toLowerCase();
+    const filter = $("filter").value;
+
+    let words = state.words.filter(w =>
+        w.word.toLowerCase().includes(query) ||
+        w.meaning.toLowerCase().includes(query)
     );
 
-    card.due=Date.now()+
-      minutes*60000;
-
-  }
-
-  t[1]++;
-
-  if(!bad)t[2]++;
-
-  round++;
-
-  done.add(card);
-
-  save();
-
-  next();
-}
-
-function options(d){
-
-  return db.names.map((name,i)=>`
-
-    <option
-      value="${i}"
-      ${i===d?"selected":""}>
-
-      ${esc(name)}
-
-    </option>
-
-  `).join("");
-}
-
-function library(d=-1,f=0){
-
-  tab=1;
-  deck=d;
-  filter=f;
-
-  render(`
-
-    <div class="row">
-
-      <h2>我的词库</h2>
-
-      <button
-        class="link"
-        onclick="addWord()">
-        批量导入
-      </button>
-
-    </div>
-
-    <select onchange="
-      deck=Number(this.value);
-      list()
-    ">
-
-      <option value="-1">
-        全部词组
-      </option>
-
-      ${options(d)}
-
-    </select>
-
-    <input
-      id="q"
-      placeholder="搜索中文或英文"
-      oninput="list()">
-
-    <div class="filter">
-
-      ${[
-        "全部",
-        "错词",
-        "待复习",
-        "未学"
-      ].map((name,i)=>`
-
-        <button
-          class="${f===i?"active":""}"
-          onclick="library(deck,${i})">
-
-          ${name}
-
-        </button>
-
-      `).join("")}
-
-    </div>
-
-    ${f===1?`
-      <button
-        class="green"
-        onclick="start(deck,1)">
-        开始错词练习
-      </button>
-    `:""}
-
-    <div class="card" id="list"></div>
-
-  `);
-
-  list();
-}
-
-function list(){
-
-  const q=$("q").value
-    .trim()
-    .toLowerCase();
-
-  let total=0;
-
-  const html=db.cards.map((c,i)=>{
-
-    const matchDeck=
-      deck<0||deck===c.d;
-
-    const matchFilter=[
-      true,
-      c.wrong,
-      due(c),
-      c.n===0
-    ][filter];
-
-    const matchText=
-      (c.en+c.zh)
-      .toLowerCase()
-      .includes(q);
-
-    if(!matchDeck||
-       !matchFilter||
-       !matchText){
-
-      return "";
+    if (filter === "new") {
+        words = words.filter(w => w.reviews === 0);
     }
 
-    total++;
-
-    let status="未学习";
-
-    if(c.n>0){
-
-      status=due(c)
-        ?"待复习"
-        :new Date(c.due)
-          .toLocaleDateString("zh-CN")+
-          " 复习";
-
+    if (filter === "due") {
+        words = words.filter(w => w.reviews > 0 && w.due <= Date.now());
     }
 
-    return `
+    if (filter === "fav") {
+        words = words.filter(w => w.favorite);
+    }
 
-      <div class="word-item">
+    if (filter === "mature") {
+        words = words.filter(w => w.interval >= 21);
+    }
 
-        <div>
+    $("libraryCount").textContent =
+        `共 ${state.words.length} 个单词，当前显示 ${words.length} 个`;
 
-          <b>${esc(c.en)}</b>
+    const list = $("wordList");
+    list.replaceChildren();
 
-          <div>${esc(c.zh)}</div>
+    if (!words.length) {
+        const empty = document.createElement("div");
 
-          <small>
-            ${status}
-            · 错 ${c.miss} 次
-          </small>
+        empty.className = "empty";
+        empty.textContent = "这里还没有符合条件的单词 🦊";
 
-        </div>
+        list.appendChild(empty);
+        return;
+    }
 
-        <button
-          class="link"
-          onclick="addWord(${i})">
+    const fragment = document.createDocumentFragment();
 
-          编辑
+    words.forEach(word => {
+        const item = document.createElement("div");
+        item.className = "word-item";
 
-        </button>
+        const info = document.createElement("div");
+        info.className = "word-info";
 
-      </div>
+        const name = document.createElement("strong");
+        name.textContent = word.word;
 
-    `;
+        const meaning = document.createElement("p");
+        meaning.textContent = word.meaning;
 
-  }).join("");
+        const status = document.createElement("p");
 
-  $("list").innerHTML=total
-    ?`<small>共 ${total} 个单词</small>${html}`
-    :`<div class="empty">暂无匹配的单词</div>`;
+        if (word.reviews === 0) {
+            status.textContent = "新单词";
+        } else if (word.due <= Date.now()) {
+            status.textContent = "待复习";
+            status.style.color = "#e48b23";
+        } else {
+            status.textContent =
+                "下次复习 " + new Date(word.due).toLocaleString("zh-CN");
+        }
+
+        info.append(name, meaning, status);
+
+        const actions = document.createElement("div");
+        actions.className = "word-actions";
+
+        function action(icon, title, fn) {
+            const button = document.createElement("button");
+
+            button.className = "icon-btn";
+            button.textContent = icon;
+            button.title = title;
+            button.setAttribute("aria-label", title);
+
+            button.addEventListener("click", fn);
+
+            actions.appendChild(button);
+
+            return button;
+        }
+
+        action("🔊", "朗读", () => speak(word.word));
+
+        action(word.favorite ? "⭐" : "☆", "收藏", () => {
+            word.favorite = !word.favorite;
+
+            if (currentWord?.id === word.id) {
+                $("favoriteBtn").textContent = word.favorite ? "★" : "☆";
+            }
+
+            save();
+            renderLibrary();
+        });
+
+        action("✎", "编辑", () => openWordDialog(word));
+
+        const remove = action("×", "删除", () => {
+            if (!confirm(`确定删除单词「${word.word}」吗？`)) return;
+
+            state.words = state.words.filter(w => w.id !== word.id);
+
+            if (currentWord?.id === word.id) currentWord = null;
+
+            undoData = null;
+
+            save();
+            renderLibrary();
+            renderDashboard();
+
+            toast("单词已删除");
+        });
+
+        remove.classList.add("danger");
+
+        item.append(info, actions);
+        fragment.appendChild(item);
+    });
+
+    list.appendChild(fragment);
 }
 
-function addWord(i=-1){
+function openWordDialog(word = null) {
+    editingId = word?.id || null;
 
-  edit=i;
+    $("wordDialogTitle").textContent = word ? "编辑单词" : "添加单词";
 
-  const c=db.cards[i];
+    $("inputWord").value = word?.word || "";
+    $("inputMeaning").value = word?.meaning || "";
+    $("inputPhonetic").value = word?.phonetic || "";
+    $("inputExample").value = word?.example || "";
+    $("inputExampleCn").value = word?.exampleCn || "";
 
-  render(`
-
-    <h2>
-      ${c?"编辑单词":"添加单词"}
-    </h2>
-
-    <section class="card">
-
-      <b>选择词组</b>
-
-      <select
-        id="sel"
-        onchange="
-          $('newname').hidden=
-          this.value!=-1
-        ">
-
-        ${options(c?.d??deck)}
-
-        <option value="-1">
-          ＋ 新建词组
-        </option>
-
-      </select>
-
-      <input
-        hidden
-        id="newname"
-        placeholder="输入新词组名称">
-
-      ${c?`
-
-        <p>英文</p>
-
-        <input
-          id="en"
-          value="${esc(c.en)}">
-
-        <p>中文</p>
-
-        <input
-          id="zh"
-          value="${esc(c.zh)}">
-
-      `:`
-
-        <p class="sub">
-
-          每行一个单词，支持英文逗号、
-          中文逗号、空格和制表符分隔。
-
-        </p>
-
-        <textarea
-          id="bulk"
-          rows="10"
-          placeholder="apple,苹果&#10;banana,香蕉&#10;water,水&#10;thank you,谢谢"></textarea>
-
-        <p class="sub">
-          也可以导入 CSV、TXT、TSV 文件
-        </p>
-
-        <input
-          type="file"
-          accept=".txt,.csv,.tsv"
-          onchange="readWords(this.files[0])">
-
-      `}
-
-      <button
-        class="green"
-        onclick="commit()">
-
-        保存到词库
-
-      </button>
-
-      <button
-        class="soft"
-        onclick="go(tab)">
-
-        取消
-
-      </button>
-
-      ${c?`
-
-        <button
-          class="danger"
-          onclick="removeCard()">
-
-          删除单词
-
-        </button>
-
-      `:""}
-
-    </section>
-
-  `);
+    $("wordDialog").showModal();
+    $("inputWord").focus();
 }
 
-async function readWords(file){
+$("wordForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-  if(!file)return;
+    const word = $("inputWord").value.trim();
+    const meaning = $("inputMeaning").value.trim();
+    const phonetic = $("inputPhonetic").value.trim();
+    const example = $("inputExample").value.trim();
+    const exampleCn = $("inputExampleCn").value.trim();
 
-  try{
+    if (!word || !meaning) {
+        alert("请输入单词和释义");
+        return;
+    }
 
-    $("bulk").value=await file.text();
+    const duplicate = state.words.some(w =>
+        w.id !== editingId &&
+        w.word.toLowerCase() === word.toLowerCase()
+    );
 
-  }catch(e){
+    if (duplicate) {
+        alert("这个单词已经存在了");
+        return;
+    }
 
-    alert("文件读取失败");
-  }
-}
+    if (editingId) {
+        const existing = state.words.find(w => w.id === editingId);
 
-function removeCard(){
+        if (existing) {
+            Object.assign(existing, {
+                word, meaning, phonetic, example, exampleCn
+            });
+        }
 
-  if(confirm("确定删除这个单词和它的复习记录吗？")){
+        if (currentWord?.id === editingId) currentWord = null;
 
-    db.cards.splice(edit,1);
+        toast("修改已保存");
+    } else {
+        state.words.push(
+            makeWord(word, meaning, phonetic, example, exampleCn)
+        );
+
+        toast("新单词已加入词库");
+    }
+
+    undoData = null;
 
     save();
 
-    library(deck,filter);
-  }
-}
+    $("wordDialog").close();
 
-function commit(){
+    renderLibrary();
+    renderDashboard();
 
-  let d=Number($("sel").value);
-
-  const name=$("newname").value.trim();
-
-  const create=d<0;
-
-  if(create){
-
-    if(!name){
-      alert("请输入词组名称");
-      return;
-    }
-
-    if(db.names.includes(name)){
-      alert("该词组已经存在");
-      return;
-    }
-
-    d=db.names.length;
-  }
-
-  let lines=[];
-
-  if(edit>=0){
-
-    lines=[[
-      $("en").value.trim(),
-      $("zh").value.trim()
-    ]];
-
-  }else{
-
-    const text=$("bulk").value.trim();
-
-    if(!text){
-      alert("请先输入单词");
-      return;
-    }
-
-    lines=text.split(/\r?\n/)
-      .filter(line=>line.trim())
-      .map(line=>{
-
-        const s=line.trim();
-
-        const a=s.match(
-          /^(.+?)[,，\t](.+)$/
-        );
-
-        if(a){
-          return [a[1],a[2]];
-        }
-
-        const b=s.match(
-          /^(\S+)\s+(.+)$/
-        );
-
-        if(b){
-          return [b[1],b[2]];
-        }
-
-        return [];
-      });
-  }
-
-  const added=[];
-
-  const seen=new Set(
-
-    db.cards
-      .filter((c,i)=>
-        c.d===d&&i!==edit
-      )
-      .map(c=>c.en.toLowerCase())
-
-  );
-
-  for(let [en,zh] of lines){
-
-    if(!en?.trim()||!zh?.trim()){
-
-      alert("请检查每行英文和中文是否完整");
-
-      return;
-    }
-
-    en=en.trim()
-      .replace(/^"|"$/g,"");
-
-    zh=zh.trim()
-      .replace(/^"|"$/g,"");
-
-    if(!en||!zh){
-      alert("单词和释义不能为空");
-      return;
-    }
-
-    if(
-      /^(english|英文)$/i.test(en)
-      &&/^(chinese|中文)$/i.test(zh)
-    ){
-      continue;
-    }
-
-    if(seen.has(en.toLowerCase())){
-      continue;
-    }
-
-    seen.add(en.toLowerCase());
-
-    added.push(fresh(en,zh,d));
-  }
-
-  if(!added.length){
-
-    alert("没有新增单词，可能已经存在");
-
-    return;
-  }
-
-  if(create){
-    db.names.push(name);
-  }
-
-  if(edit>=0){
-
-    Object.assign(db.cards[edit],{
-      en:added[0].en,
-      zh:added[0].zh,
-      d
-    });
-
-  }else{
-
-    db.cards=db.cards.concat(added);
-
-    alert(
-      "成功添加 "+added.length+" 个单词"
-    );
-  }
-
-  save();
-
-  library(d);
-}
-
-function stats(){
-
-  const a=db.cards;
-
-  const t=today();
-
-  const days=Array.from(
-    {length:7},
-    (_,i)=>date(i-6)
-  );
-
-  const max=Math.max(
-    1,
-    ...days.map(x=>db.log[x]?.[1]||0)
-  );
-
-  const totalAnswers=Object
-    .values(db.log)
-    .reduce((sum,v)=>sum+v[1],0);
-
-  const totalCorrect=Object
-    .values(db.log)
-    .reduce((sum,v)=>sum+v[2],0);
-
-  const learned=count(a,c=>c.n>0);
-
-  const accuracy=totalAnswers
-    ?Math.round(
-      totalCorrect/totalAnswers*100
-    )+"%"
-    :"—";
-
-  render(`
-
-    <h2>学习统计</h2>
-
-    ${grid([
-      [learned,"已学词数"],
-      [count(a,c=>c.wrong),"当前错词"],
-      [
-        t[1]
-          ?Math.round(t[2]/t[1]*100)+"%"
-          :"—",
-        "今日正确率"
-      ]
-    ])}
-
-    <section class="card">
-
-      <h3>累计学习进度</h3>
-
-      <div class="row">
-
-        <b>
-          ${learned} / ${a.length}
-        </b>
-
-        <span style="
-          text-align:right;
-          color:var(--green)">
-
-          ${Math.round(
-            learned/(a.length||1)*100
-          )}%
-
-        </span>
-
-      </div>
-
-      ${bar(learned,a.length)}
-
-      <div class="row">
-        <p>累计答题</p>
-        <b>${totalAnswers} 次</b>
-      </div>
-
-      <div class="row">
-        <p>累计正确率</p>
-        <b>${accuracy}</b>
-      </div>
-
-      <div class="row">
-        <p>累计学习天数</p>
-        <b>${Object.keys(db.log).length} 天</b>
-      </div>
-
-    </section>
-
-    <section class="card">
-
-      <h3>近七天答题次数</h3>
-
-      ${days.map(x=>{
-
-        const n=db.log[x]?.[1]||0;
-
-        return `
-
-          <div class="row"
-            style="margin:15px 0">
-
-            <small>${x.slice(5)}</small>
-
-            <span>
-              ${bar(n,max)}
-            </span>
-
-            <b>${n}</b>
-
-          </div>
-
-        `;
-
-      }).join("")}
-
-    </section>
-
-    <section class="card">
-
-      <h3>未来七天待复习</h3>
-
-      ${Array.from({length:7},(_,i)=>{
-
-        const dt=new Date();
-
-        dt.setDate(
-          dt.getDate()+i+1
-        );
-
-        const n=count(a,c=>
-
-          c.n>0&&
-          new Date(c.due).toDateString()
-          ===dt.toDateString()
-
-        );
-
-        return `
-
-          <div class="row">
-
-            <p>${date(i+1)}</p>
-
-            <b style="color:var(--green)">
-              ${n} 词
-            </b>
-
-          </div>
-
-        `;
-
-      }).join("")}
-
-    </section>
-
-  `);
-}
-
-function settings(){
-
-  render(`
-
-    <h2>设置</h2>
-
-    <section class="card">
-
-      <h3>学习计划</h3>
-
-      <p>每日新词上限</p>
-
-      <input
-        type="number"
-        min="1"
-        max="500"
-        value="${db.goal}"
-        onchange="changeGoal(this)">
-
-      <p class="sub">
-        每天优先复习到期单词，再学习新的单词。
-      </p>
-
-    </section>
-
-    <section class="card">
-
-      <h3>界面设置</h3>
-
-      <p>字体和图标大小</p>
-
-      <select
-        onchange="
-          db.size=Number(this.value);
-          save();
-          settings()
-        ">
-
-        ${[1,1.15,1.3].map(n=>`
-
-          <option
-            value="${n}"
-            ${db.size===n?"selected":""}>
-
-            ${Math.round(n*100)}%
-
-          </option>
-
-        `).join("")}
-
-      </select>
-
-      <p>默认学习模式</p>
-
-      <select
-        onchange="
-          db.mode=Number(this.value);
-          save()
-        ">
-
-        ${modes.map((name,i)=>`
-
-          <option
-            value="${i}"
-            ${db.mode===i?"selected":""}>
-
-            ${name}
-
-          </option>
-
-        `).join("")}
-
-      </select>
-
-    </section>
-
-    <section class="card">
-
-      <h3>记忆机制</h3>
-
-      <div class="row">
-        <p style="color:#dc4545">忘记</p>
-        <b>1分钟后</b>
-      </div>
-
-      <div class="row">
-        <p style="color:#bd831e">困难</p>
-        <b>首次10分钟后</b>
-      </div>
-
-      <div class="row">
-        <p style="color:#087f50">记得</p>
-        <b>首次1天后</b>
-      </div>
-
-      <div class="row">
-        <p style="color:#356bc3">简单</p>
-        <b>首次4天后</b>
-      </div>
-
-      <p class="sub">
-
-        后续复习根据已有记忆间隔动态延长。
-        自由练习只更新答题统计和错词本，
-        不改变正常复习时间。
-
-      </p>
-
-    </section>
-
-    <section class="card">
-
-      <h3>数据管理</h3>
-
-      <p class="sub">
-
-        所有学习记录保存在当前浏览器中。
-        更换设备或清理浏览器数据前，
-        请先导出备份。
-
-      </p>
-
-      <button
-        class="green"
-        onclick="backup()">
-
-        导出全部数据
-
-      </button>
-
-      <button
-        class="soft"
-        onclick="$('restore').click()">
-
-        导入备份数据
-
-      </button>
-
-      <input
-        hidden
-        type="file"
-        id="restore"
-        accept=".json"
-        onchange="restoreData(this.files[0])">
-
-    </section>
-
-    <div style="
-      text-align:center;
-      color:var(--muted);
-      margin:30px 0">
-
-      <b>WordLoop</b>
-
-      <p class="sub">
-        每天进步一点点
-      </p>
-
-    </div>
-
-  `);
-}
-
-function changeGoal(input){
-
-  const n=Number(input.value);
-
-  db.goal=Number.isFinite(n)
-    ?Math.min(500,Math.max(1,Math.floor(n)))
-    :20;
-
-  input.value=db.goal;
-
-  save();
-}
-
-function backup(){
-
-  const data=JSON.stringify(
-    db,
-    null,
-    2
-  );
-
-  const blob=new Blob(
-    [data],
-    {type:"application/json"}
-  );
-
-  const url=URL.createObjectURL(blob);
-
-  const a=document.createElement("a");
-
-  a.href=url;
-
-  a.download=
-    "WordLoop-"+date()+".json";
-
-  document.body.appendChild(a);
-
-  a.click();
-
-  a.remove();
-
-  setTimeout(()=>{
-    URL.revokeObjectURL(url);
-  },30000);
-}
-
-async function restoreData(file){
-
-  if(!file)return;
-
-  try{
-
-    const text=await file.text();
-
-    const b=JSON.parse(text);
-
-    const num=x=>
-      Number.isSafeInteger(x)&&x>=0;
-
-    const str=x=>
-      typeof x==="string"&&x.trim();
-
-    const valid=
-
-      b.v===1&&
-
-      Array.isArray(b.names)&&
-
-      b.names.length>0&&
-
-      b.names.every(str)&&
-
-      Array.isArray(b.cards)&&
-
-      b.cards.every(c=>
-
-        str(c.en)&&
-
-        str(c.zh)&&
-
-        num(c.d)&&
-
-        c.d<b.names.length&&
-
-        [
-          c.n,
-          c.days,
-          c.due,
-          c.miss
-        ].every(num)&&
-
-        typeof c.wrong==="boolean"
-
-      )&&
-
-      num(b.goal)&&
-
-      b.goal>0&&
-
-      [1,1.15,1.3].includes(b.size)&&
-
-      [0,1,2].includes(b.mode)&&
-
-      b.log&&
-
-      typeof b.log==="object"&&
-
-      !Array.isArray(b.log)&&
-
-      Object.values(b.log).every(t=>
-
-        Array.isArray(t)&&
-
-        t.length===3&&
-
-        t.every(num)
-
-      );
-
-    if(!valid){
-      throw new Error("invalid backup");
-    }
-
-    if(confirm(
-      "恢复备份将覆盖当前词库和学习进度，确定继续吗？"
-    )){
-
-      db=b;
-
-      save();
-
-      go(0);
-
-      alert("数据恢复成功");
-    }
-
-  }catch(e){
-
-    alert("请选择有效的WordLoop备份文件");
-
-  }
-}
-
-document.addEventListener("keydown",e=>{
-
-  if(!document.body.classList.contains("focus")){
-    return;
-  }
-
-  if(!card)return;
-
-  if(e.target.tagName==="INPUT"){
-    return;
-  }
-
-  if(e.key===" "&&!shown){
-
-    e.preventDefault();
-
-    reveal();
-
-    return;
-  }
-
-  if(shown&&["1","2","3","4"].includes(e.key)){
-
-    e.preventDefault();
-
-    rate(Number(e.key)-1);
-
-    return;
-  }
-
-  if(e.key==="Escape"){
-    go(0);
-  }
-
+    if (activePage === "study") nextCard();
 });
 
-setInterval(()=>{
+$("importForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-  if(
-    window.scrollY===0&&
-    !document.body.classList.contains("focus")&&
-    !$("sel")&&
-    !$("q")&&
-    tab===0
-  ){
-    home();
-  }
+    const lines = $("importText").value.split(/\r?\n/);
+    const known = new Set(state.words.map(w => w.word.toLowerCase()));
 
-},30000);
+    let added = 0;
+    let skipped = 0;
 
-go(0);
+    for (const line of lines) {
+        if (!line.trim()) continue;
+
+        const parts = line.split(/\||\t/).map(s => s.trim());
+
+        const [word, meaning, phonetic = "",
+               example = "", exampleCn = ""] = parts;
+
+        if (!word || !meaning || word.length > 100 ||
+            meaning.length > 500 || known.has(word.toLowerCase())) {
+            skipped++;
+            continue;
+        }
+
+        state.words.push(
+            makeWord(word, meaning, phonetic, example, exampleCn)
+        );
+
+        known.add(word.toLowerCase());
+        added++;
+    }
+
+    save();
+
+    $("importText").value = "";
+    $("importDialog").close();
+
+    renderLibrary();
+    renderDashboard();
+
+    toast(`成功导入 ${added} 个，跳过 ${skipped} 个`);
+});
+
+/* =========================================
+   8. 导出与恢复
+========================================= */
+
+function exportBackup() {
+    const blob = new Blob(
+        [JSON.stringify(state, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = `WordIsland-${dayKey()}.json`;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("restoreFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+        const data = JSON.parse(await file.text());
+
+        if (!validateState(data)) {
+            throw new Error("备份文件格式错误");
+        }
+
+        const ok = confirm(
+            `备份中包含 ${data.words.length} 个单词。\n` +
+            "恢复后将覆盖当前词库和学习进度，确定继续吗？"
+        );
+
+        if (!ok) return;
+
+        state = data;
+        storageError = false;
+
+        $("storageWarning").hidden = true;
+
+        currentWord = null;
+        undoData = null;
+        extraStudy = false;
+
+        save();
+
+        renderDashboard();
+        renderLibrary();
+        renderStats();
+
+        toast("备份恢复成功");
+    } catch (error) {
+        alert("无法恢复，请选择有效的词屿 JSON 备份文件。");
+    } finally {
+        event.target.value = "";
+    }
+});
+
+/* =========================================
+   9. 统计页面
+========================================= */
+
+function renderStats() {
+    const records = Object.values(state.history);
+
+    const reviews = records.reduce((sum, r) => sum + r.reviews, 0);
+    const correct = records.reduce((sum, r) => sum + r.correct, 0);
+
+    const learned = state.words.filter(w => w.reviews > 0).length;
+    const mature = matureWords().length;
+
+    $("statStreak").textContent = streakCount();
+    $("statLearned").textContent = learned;
+    $("statXP").textContent = state.xp;
+
+    $("statAccuracy").textContent = reviews
+        ? Math.round(correct / reviews * 100) + "%"
+        : "—";
+
+    $("statNew").textContent = newWords().length;
+    $("statLearning").textContent = learned - mature;
+    $("statMature").textContent = mature;
+    $("statReviews").textContent = reviews;
+
+    const days = [];
+
+    for (let i = 6; i >= 0; i--) {
+        const date = previousDate(i);
+
+        days.push({
+            label: `${date.getMonth() + 1}/${date.getDate()}`,
+            count: state.history[dayKey(date)]?.ids.length || 0
+        });
+    }
+
+    const max = Math.max(1, ...days.map(d => d.count));
+    const chart = $("chart");
+
+    chart.replaceChildren();
+
+    days.forEach(day => {
+        const column = document.createElement("div");
+        column.className = "chart-column";
+
+        const number = document.createElement("strong");
+        number.textContent = day.count;
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = day.count / max * 165 + "px";
+
+        if (!day.count) bar.style.background = "#e3ebe7";
+
+        const label = document.createElement("span");
+        label.textContent = day.label;
+
+        column.append(number, bar, label);
+        chart.appendChild(column);
+    });
+}
+
+/* =========================================
+   10. 设置与页面导航
+========================================= */
+
+function openSettings() {
+    $("goalInput").value = state.goal;
+    $("autoSpeak").checked = state.settings.autoSpeak;
+    $("soundEnabled").checked = state.settings.sound;
+    $("voiceSelect").value = state.settings.voice;
+
+    $("settingsDialog").showModal();
+}
+
+$("settingsForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    state.goal = Number($("goalInput").value);
+    state.settings.autoSpeak = $("autoSpeak").checked;
+    state.settings.sound = $("soundEnabled").checked;
+    state.settings.voice = $("voiceSelect").value;
+
+    extraStudy = false;
+
+    save();
+
+    $("settingsDialog").close();
+
+    renderDashboard();
+
+    if (activePage === "study" && !revealed) nextCard();
+
+    toast("设置已保存");
+});
+
+function switchPage(page) {
+    if (busy) return;
+
+    activePage = page;
+
+    document.querySelectorAll(".page").forEach(el => {
+        el.hidden = el.id !== page + "Page";
+    });
+
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+    });
+
+    if (page === "study") {
+        renderDashboard();
+
+        if (!currentWord ||
+            !state.words.some(w => w.id === currentWord.id)) {
+            nextCard();
+        }
+    }
+
+    if (page === "library") renderLibrary();
+    if (page === "stats") renderStats();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+    button.addEventListener("click", () => {
+        switchPage(button.dataset.page);
+    });
+});
+
+document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => {
+        $(button.dataset.close).close();
+    });
+});
+
+$("settingsBtn").onclick = openSettings;
+$("editGoal").onclick = openSettings;
+
+$("revealBtn").onclick = revealAnswer;
+$("undoBtn").onclick = undoRating;
+
+$("speakBtn").onclick = () => speak(currentWord?.word);
+
+$("favoriteBtn").onclick = () => {
+    if (!currentWord || busy) return;
+
+    currentWord.favorite = !currentWord.favorite;
+
+    $("favoriteBtn").textContent = currentWord.favorite ? "★" : "☆";
+
+    save();
+
+    toast(currentWord.favorite ? "⭐ 已收藏" : "已取消收藏");
+};
+
+document.querySelectorAll(".rating").forEach(button => {
+    button.onclick = () => rateWord(Number(button.dataset.grade));
+});
+
+$("continueBtn").onclick = () => {
+    if (!state.words.length) {
+        openWordDialog();
+        return;
+    }
+
+    if (newWords().length || dueWords().length) {
+        extraStudy = true;
+        nextCard();
+    } else {
+        switchPage("library");
+    }
+};
+
+$("addBtn").onclick = () => openWordDialog();
+
+$("importBtn").onclick = () => $("importDialog").showModal();
+
+$("exportBtn").onclick = exportBackup;
+
+$("restoreBtn").onclick = () => $("restoreFile").click();
+
+$("search").addEventListener("input", renderLibrary);
+$("filter").addEventListener("change", renderLibrary);
+
+/* =========================================
+   11. 键盘快捷键
+========================================= */
+
+document.addEventListener("keydown", event => {
+    if (activePage !== "study" ||
+        busy ||
+        event.repeat ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        document.querySelector("dialog[open]")) return;
+
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(
+        document.activeElement.tagName
+    )) return;
+
+    if (event.code === "Space") {
+        if (document.activeElement.tagName === "BUTTON" &&
+            document.activeElement !== $("revealBtn")) return;
+
+        event.preventDefault();
+        revealAnswer();
+    }
+
+    if (["1", "2", "3", "4"].includes(event.key) && revealed) {
+        event.preventDefault();
+        rateWord(Number(event.key) - 1);
+    }
+
+    if (event.key.toLowerCase() === "r") {
+        speak(currentWord?.word);
+    }
+});
+
+/* =========================================
+   12. 定时刷新与跨天处理
+========================================= */
+
+function refreshTime() {
+    if (busy) return;
+
+    if (lastDay !== dayKey()) {
+        lastDay = dayKey();
+        extraStudy = false;
+        undoData = null;
+
+        if (activePage === "study" && !revealed) nextCard();
+    }
+
+    renderDashboard();
+
+    if (activePage === "study" && !currentWord) {
+        if (dueWords().length) {
+            nextCard();
+        } else {
+            showComplete();
+        }
+    }
+
+    if (activePage === "stats") renderStats();
+}
+
+setInterval(refreshTime, 15000);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshTime();
+});
+
+/* =========================================
+   13. 启动应用
+========================================= */
+
+save();
+nextCard();
 
 </script>
 </body>
