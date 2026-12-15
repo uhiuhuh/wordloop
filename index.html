@@ -2,1306 +2,1038 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#58c98d">
-<title>词屿 · WordIsland</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>词屿 · Anki 记忆卡片</title>
+
+<script src="https://cdn.jsdelivr.net/npm/ts-fsrs@5.2.3/dist/index.umd.js"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
 }
 
-:root {
-    --green: #32bd79;
-    --green-dark: #21965c;
-    --green-light: #e1f8eb;
-    --blue: #4285f4;
-    --orange: #ff9d32;
-    --red: #ff626b;
-    --ink: #25394a;
-    --muted: #8394a3;
-    --bg: #f5f8f7;
-    --surface: #ffffff;
-    --border: #e3ebe7;
-    --shadow: 0 8px 30px rgba(43, 77, 63, .06);
+:root{
+    --blue:#3478f6;
+    --green:#23b879;
+    --red:#ef6262;
+    --orange:#ef9c35;
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --text:#243650;
+    --sub:#8090a6;
+    --border:#e4eaf2;
 }
 
-body {
-    font-family: "Nunito", "PingFang SC", "Microsoft YaHei",
-                 system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    overflow-x: hidden;
+body{
+    font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s,color .3s;
 }
 
-button, input, textarea, select {
-    font: inherit;
+body.dark{
+    --bg:#151a24;
+    --card:#202838;
+    --text:#edf2fc;
+    --sub:#a1afc5;
+    --border:#344056;
 }
 
-button {
-    cursor: pointer;
-    border: none;
-    background: none;
-    color: inherit;
-    font-weight: 800;
-    transition: transform .18s, background .18s,
-                box-shadow .18s, opacity .18s;
-    touch-action: manipulation;
+button,input,select,textarea{
+    font:inherit;
 }
 
-button:hover {
-    transform: translateY(-2px);
+button{
+    cursor:pointer;
+    border:none;
+    padding:12px 18px;
+    border-radius:13px;
+    background:var(--card);
+    color:var(--text);
+    font-weight:700;
+    transition:transform .2s,background .2s,box-shadow .2s;
 }
 
-button:active {
-    transform: translateY(3px) scale(.97);
+button:hover{
+    transform:translateY(-2px);
 }
 
-button:disabled {
-    opacity: .45;
-    pointer-events: none;
+button:active{
+    transform:scale(.95);
 }
 
-button:focus-visible, input:focus-visible,
-textarea:focus-visible, select:focus-visible {
-    outline: 3px solid #70b5ff;
-    outline-offset: 3px;
+button:disabled{
+    opacity:.45;
+    pointer-events:none;
 }
 
-[hidden] {
-    display: none !important;
+[hidden]{
+    display:none!important;
 }
 
-header {
-    background: var(--surface);
-    border-bottom: 2px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 20;
+header{
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:50;
 }
 
-.header-inner {
-    max-width: 1120px;
-    padding: 0 26px;
-    margin: auto;
-    height: 76px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+.header-inner{
+    max-width:1100px;
+    margin:auto;
+    min-height:75px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 24px;
 }
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 25px;
-    font-weight: 1000;
-    color: var(--green-dark);
-    white-space: nowrap;
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:24px;
+    font-weight:900;
 }
 
-.logo-icon {
-    width: 43px;
-    height: 43px;
-    background: #fff0d9;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    font-size: 28px;
-    transform: rotate(-6deg);
+.logo-icon{
+    background:linear-gradient(135deg,#64a2ff,#2961e9);
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    color:white;
+    font-size:26px;
+    box-shadow:0 5px 12px #3478f633;
+    transform:rotate(-6deg);
 }
 
-.logo small {
-    font-size: 12px;
-    display: block;
-    letter-spacing: .5px;
-    color: var(--muted);
-    font-weight: 700;
+nav{
+    display:flex;
+    gap:6px;
 }
 
-nav {
-    display: flex;
-    gap: 8px;
+nav button{
+    color:var(--sub);
+    white-space:nowrap;
 }
 
-nav button {
-    border-radius: 14px;
-    padding: 12px 20px;
-    color: var(--muted);
-    font-size: 15px;
-    white-space: nowrap;
+nav button.active{
+    background:#3478f617;
+    color:var(--blue);
 }
 
-nav button.active {
-    color: var(--green-dark);
-    background: var(--green-light);
+.primary{
+    background:var(--blue);
+    color:white;
+    box-shadow:0 4px 0 #2259cc;
 }
 
-.header-stats {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    font-size: 17px;
-    font-weight: 900;
-    white-space: nowrap;
+.primary:hover{
+    background:#286bed;
 }
 
-.streak {
-    color: #f28b23;
+.primary:active{
+    box-shadow:0 1px 0 #2259cc;
 }
 
-.xp {
-    color: #e6a400;
+.outline{
+    background:var(--card);
+    border:1px solid var(--border);
 }
 
-main {
-    max-width: 1100px;
-    margin: 34px auto;
-    padding: 0 24px 60px;
+.danger{
+    color:var(--red);
 }
 
-.page {
-    animation: pageIn .4s cubic-bezier(.2,.8,.3,1);
+main{
+    max-width:1000px;
+    margin:35px auto;
+    padding:0 22px 80px;
 }
 
-@keyframes pageIn {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
+.page{
+    animation:enter .35s ease;
+}
+
+@keyframes enter{
+    from{
+        opacity:0;
+        transform:translateY(15px);
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    to{
+        opacity:1;
+        transform:translateY(0);
     }
 }
 
-.study-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 26px;
-    align-items: start;
+.hero{
+    padding:30px 35px;
+    border-radius:26px;
+    background:linear-gradient(120deg,#dcecff,#e9f6ff);
+    position:relative;
+    overflow:hidden;
+    color:#203b61;
+    min-height:220px;
 }
 
-.panel {
-    background: var(--surface);
-    border: 2px solid var(--border);
-    border-radius: 25px;
-    box-shadow: var(--shadow);
-    padding: 23px;
+.hero-content{
+    position:relative;
+    z-index:3;
 }
 
-.study-main {
-    min-width: 0;
+.hero h2{
+    font-size:18px;
 }
 
-.study-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 0 3px 18px;
+.hero-number{
+    font-size:54px;
+    font-weight:900;
+    line-height:1.4;
 }
 
-.study-heading h2 {
-    font-size: 23px;
-    font-weight: 900;
+.hero p{
+    font-size:14px;
+    color:#54719a;
+    margin-bottom:18px;
 }
 
-.badge {
-    padding: 8px 13px;
-    background: var(--green-light);
-    border-radius: 30px;
-    color: var(--green-dark);
-    font-size: 13px;
-    font-weight: 800;
-    white-space: nowrap;
+.hero .primary{
+    padding:14px 30px;
 }
 
-.progress {
-    width: 100%;
-    height: 15px;
-    border-radius: 50px;
-    background: #e7efeb;
-    overflow: hidden;
+.scenery{
+    position:absolute;
+    right:0;
+    bottom:0;
+    width:50%;
+    height:100%;
+    overflow:hidden;
 }
 
-.progress-fill {
-    height: 100%;
-    width: 0;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #45c77d, #78dc83);
-    transition: width .7s cubic-bezier(.2,.8,.2,1);
-    position: relative;
+.sun{
+    position:absolute;
+    right:22%;
+    top:18%;
+    background:#ffda74;
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    box-shadow:0 0 0 13px #ffdd7740;
+    animation:sun 4s ease-in-out infinite;
 }
 
-.progress-fill::before {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 7px;
-    right: 7px;
-    height: 4px;
-    border-radius: 10px;
-    background: rgba(255,255,255,.35);
+@keyframes sun{
+    50%{transform:scale(1.12)}
 }
 
-.card {
-    margin-top: 23px;
-    background: white;
-    border: 2px solid var(--border);
-    border-bottom: 6px solid #dce7e1;
-    border-radius: 30px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    position: relative;
+.hill{
+    position:absolute;
+    border-radius:50%;
+    width:130%;
+    height:70%;
+    bottom:-36%;
+    background:#9ec8f6;
+    right:-25%;
 }
 
-.card.enter {
-    animation: cardEnter .48s cubic-bezier(.2,.8,.2,1);
+.hill.second{
+    background:#76adea;
+    bottom:-42%;
+    right:-50%;
 }
 
-@keyframes cardEnter {
-    0% {
-        opacity: 0;
-        transform: translateX(35px) scale(.96);
+.hill.third{
+    background:#5689d3;
+    bottom:-52%;
+    right:-15%;
+}
+
+.cloud{
+    position:absolute;
+    top:24%;
+    left:15%;
+    width:90px;
+    height:25px;
+    border-radius:30px;
+    background:white;
+    animation:cloud 7s ease-in-out infinite alternate;
+}
+
+.cloud:before,.cloud:after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    background:white;
+}
+
+.cloud:before{
+    width:36px;
+    height:36px;
+    left:13px;
+    top:-19px;
+}
+
+.cloud:after{
+    width:30px;
+    height:30px;
+    right:13px;
+    top:-12px;
+}
+
+@keyframes cloud{
+    to{transform:translateX(30px)}
+}
+
+.mascot{
+    position:absolute;
+    bottom:10px;
+    right:23%;
+    width:165px;
+    height:165px;
+    z-index:2;
+    animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+    50%{transform:translateY(-8px) rotate(2deg)}
+}
+
+.eyes{
+    transform-origin:center;
+    transform-box:fill-box;
+    animation:blink 4s infinite;
+}
+
+@keyframes blink{
+    0%,45%,49%,100%{transform:scaleY(1)}
+    47%{transform:scaleY(.08)}
+}
+
+.panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:21px;
+    box-shadow:0 5px 20px #24365005;
+    overflow:hidden;
+}
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:30px 0 16px;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.section-title h2{
+    font-size:22px;
+}
+
+.deck-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 12% 12% 12% 55px;
+    align-items:center;
+    gap:8px;
+    padding:17px 22px;
+    border-bottom:1px solid var(--border);
+    transition:background .2s;
+}
+
+.deck-row:last-child{
+    border-bottom:none;
+}
+
+.deck-row:hover{
+    background:#3478f606;
+}
+
+.deck-row>span{
+    text-align:center;
+    font-weight:800;
+    font-size:17px;
+}
+
+.deck-head{
+    color:var(--sub);
+    font-weight:700;
+    font-size:14px;
+}
+
+.deck-head>span{
+    font-size:14px;
+}
+
+.deck-name{
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    min-width:0;
+    padding:4px;
+    background:transparent;
+}
+
+.deck-name div{
+    overflow-wrap:anywhere;
+    min-width:0;
+}
+
+.deck-icon{
+    width:47px;
+    height:47px;
+    border-radius:15px;
+    display:grid;
+    place-items:center;
+    background:#3478f616;
+    font-size:24px;
+    flex-shrink:0;
+}
+
+.deck-name strong{
+    font-size:17px;
+}
+
+.deck-name small{
+    display:block;
+    font-size:13px;
+    margin-top:4px;
+    color:var(--sub);
+    font-weight:500;
+}
+
+.blue{color:var(--blue)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.orange{color:var(--orange)}
+
+.tools{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.tools button{
+    background:transparent;
+    color:var(--sub);
+    font-size:14px;
+}
+
+.study{
+    max-width:760px;
+    margin:auto;
+}
+
+.study-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.study-title{
+    font-size:19px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+}
+
+.counts{
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    margin:25px 0 18px;
+    font-weight:800;
+}
+
+.flashcard{
+    min-height:360px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-bottom:5px solid var(--border);
+    border-radius:26px;
+    padding:35px;
+    text-align:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:23px;
+    overflow-wrap:anywhere;
+    box-shadow:0 10px 35px #24365008;
+}
+
+.flashcard.new{
+    animation:cardIn .42s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes cardIn{
+    from{
+        opacity:0;
+        transform:translateX(35px) scale(.96);
     }
-    100% {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-    }
-}
-
-.card.good {
-    animation: happyCard .4s ease;
-}
-
-@keyframes happyCard {
-    50% {
-        transform: translateY(-9px) rotate(-1deg);
-        border-color: #62d795;
-    }
-}
-
-.card.again {
-    animation: shake .36s ease;
-}
-
-@keyframes shake {
-    20%, 60% { transform: translateX(-7px); }
-    40%, 80% { transform: translateX(7px); }
-}
-
-.scene {
-    height: 205px;
-    background: linear-gradient(180deg, #c6efff, #ecfbff);
-    position: relative;
-    overflow: hidden;
-}
-
-.landscape {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    inset: 0;
-}
-
-.sun {
-    position: absolute;
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    background: #ffda66;
-    top: 26px;
-    right: 13%;
-    box-shadow: 0 0 0 12px #ffe99488,
-                0 0 0 25px #ffea9e44;
-    animation: sunlight 4s ease-in-out infinite;
-}
-
-@keyframes sunlight {
-    50% {
-        transform: scale(1.08);
-    }
-}
-
-.cloud {
-    width: 80px;
-    height: 25px;
-    background: white;
-    border-radius: 50px;
-    position: absolute;
-    opacity: .85;
-    animation: drift 9s ease-in-out infinite alternate;
-}
-
-.cloud::before, .cloud::after {
-    content: "";
-    position: absolute;
-    background: white;
-    border-radius: 50%;
-}
-
-.cloud::before {
-    width: 36px;
-    height: 36px;
-    left: 12px;
-    top: -18px;
-}
-
-.cloud::after {
-    width: 28px;
-    height: 28px;
-    right: 10px;
-    top: -11px;
-}
-
-.cloud.one {
-    top: 47px;
-    left: 10%;
-}
-
-.cloud.two {
-    top: 90px;
-    right: 24%;
-    scale: .65;
-    animation-delay: -4s;
-}
-
-@keyframes drift {
-    from { transform: translateX(-12px); }
-    to { transform: translateX(20px); }
-}
-
-.fox-container {
-    position: absolute;
-    bottom: 3px;
-    left: 50%;
-    width: 176px;
-    height: 176px;
-    transform: translateX(-50%);
-    z-index: 3;
-}
-
-.fox {
-    width: 100%;
-    height: 100%;
-    transform-origin: center bottom;
-    animation: breathe 3s ease-in-out infinite;
-    overflow: visible;
-}
-
-@keyframes breathe {
-    0%, 100% {
-        transform: translateY(0) scale(1);
-    }
-    50% {
-        transform: translateY(-5px) scale(1.02, .99);
-    }
-}
-
-.fox-container.cheer {
-    animation: cheer .65s cubic-bezier(.2,.7,.2,1);
-}
-
-@keyframes cheer {
-    0%, 100% {
-        transform: translateX(-50%) translateY(0);
-    }
-    20% {
-        transform: translateX(-50%) translateY(4px) scale(1.1,.9);
-    }
-    55% {
-        transform: translateX(-50%) translateY(-23px) rotate(-8deg);
-    }
-    80% {
-        transform: translateX(-50%) translateY(0) scale(1.08,.94);
-    }
-}
-
-.eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: blink 4s infinite;
-}
-
-@keyframes blink {
-    0%, 44%, 48%, 100% { transform: scaleY(1); }
-    46% { transform: scaleY(.08); }
-}
-
-.tail {
-    transform-origin: 140px 140px;
-    animation: tailWag 2s ease-in-out infinite;
-}
-
-@keyframes tailWag {
-    0%, 100% { transform: rotate(-8deg); }
-    50% { transform: rotate(10deg); }
-}
-
-.ear {
-    transform-box: fill-box;
-    transform-origin: center bottom;
-    animation: earMove 5s infinite;
-}
-
-@keyframes earMove {
-    0%, 65%, 75%, 100% { transform: rotate(0); }
-    70% { transform: rotate(-9deg); }
-}
-
-.card-tag {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    background: rgba(255,255,255,.85);
-    padding: 7px 13px;
-    border-radius: 13px;
-    font-size: 13px;
-    font-weight: 900;
-    color: #3686a7;
-    z-index: 4;
-}
-
-.favorite {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 38px;
-    height: 38px;
-    border-radius: 13px;
-    background: rgba(255,255,255,.9);
-    font-size: 25px;
-    color: #eca900;
-    z-index: 4;
-}
-
-.word-content {
-    padding: 27px 28px 30px;
-    text-align: center;
-}
-
-.word-line {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 13px;
-}
-
-.word {
-    font-size: clamp(32px, 5vw, 52px);
-    line-height: 1.2;
-    font-weight: 900;
-    letter-spacing: -.8px;
-    color: #243a4c;
-    overflow-wrap: anywhere;
-    min-width: 0;
-}
-
-.speak {
-    background: #e7f4ff;
-    color: #3289d7;
-    border-radius: 50%;
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-}
-
-.speak.playing {
-    animation: soundWave .6s infinite alternate;
-}
-
-@keyframes soundWave {
-    to {
-        transform: scale(1.12);
-        box-shadow: 0 0 0 8px #d7edff;
+    to{
+        opacity:1;
+        transform:translateX(0) scale(1);
     }
 }
 
-.phonetic {
-    color: var(--muted);
-    margin-top: 9px;
-    font-size: 18px;
-    min-height: 24px;
+.front{
+    font-size:clamp(27px,5vw,43px);
+    font-weight:800;
+    width:100%;
+    white-space:pre-wrap;
+    line-height:1.4;
 }
 
-.question-hint {
-    margin-top: 25px;
-    color: var(--muted);
-    font-size: 15px;
+.back{
+    width:100%;
+    padding-top:25px;
+    border-top:2px dashed var(--border);
+    font-size:25px;
+    font-weight:700;
+    line-height:1.6;
+    white-space:pre-wrap;
+    animation:answerIn .35s ease;
 }
 
-.answer {
-    margin-top: 22px;
-    padding-top: 20px;
-    border-top: 2px dashed var(--border);
-    animation: reveal .42s cubic-bezier(.2,.8,.2,1);
-    transform-origin: center top;
-}
-
-@keyframes reveal {
-    from {
-        transform: perspective(600px) rotateX(-35deg);
-        opacity: 0;
+@keyframes answerIn{
+    from{
+        opacity:0;
+        transform:perspective(500px) rotateX(-30deg);
     }
-    to {
-        opacity: 1;
-        transform: perspective(600px) rotateX(0);
+    to{
+        opacity:1;
+        transform:perspective(500px) rotateX(0);
     }
 }
 
-.meaning {
-    font-size: 27px;
-    font-weight: 900;
-    color: var(--green-dark);
-    overflow-wrap: anywhere;
+.extra{
+    width:100%;
+    background:#3478f60d;
+    padding:16px;
+    border-radius:14px;
+    font-size:16px;
+    color:var(--sub);
+    white-space:pre-wrap;
+    line-height:1.7;
 }
 
-.example {
-    margin-top: 16px;
-    background: #f4f8fa;
-    border-radius: 17px;
-    padding: 16px;
-    line-height: 1.7;
-    font-size: 16px;
-    overflow-wrap: anywhere;
+.speaker{
+    border-radius:50%;
+    background:#3478f617;
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    padding:0;
+    font-size:22px;
 }
 
-.example-cn {
-    font-size: 14px;
-    color: var(--muted);
-    margin-top: 5px;
+.show-answer{
+    width:100%;
+    margin-top:24px;
+    font-size:19px;
+    padding:17px;
 }
 
-.primary {
-    background: var(--green);
-    color: white;
-    border-radius: 17px;
-    box-shadow: 0 5px 0 var(--green-dark);
-    padding: 16px 23px;
-    font-size: 17px;
-    font-weight: 900;
+.ratings{
+    margin-top:25px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    animation:enter .3s;
 }
 
-.primary:hover {
-    background: #28c47a;
+.rating{
+    border:2px solid currentColor;
+    border-bottom-width:5px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    font-size:17px;
+    padding:14px 4px;
+    background:var(--card);
 }
 
-.primary:active {
-    box-shadow: 0 1px 0 var(--green-dark);
+.rating small{
+    font-weight:500;
+    font-size:13px;
 }
 
-.reveal-btn {
-    width: 100%;
-    margin-top: 24px;
-    min-height: 61px;
-    font-size: 19px;
+.rating:hover{
+    transform:translateY(-4px);
 }
 
-kbd {
-    display: inline-block;
-    padding: 3px 8px;
-    border: 1px solid currentColor;
-    border-radius: 6px;
-    font-size: 12px;
-    opacity: .7;
-    margin-left: 8px;
-}
-
-.ratings {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-top: 24px;
-    animation: pageIn .35s ease;
-}
-
-.rating {
-    border: 2px solid var(--c);
-    color: var(--c);
-    background: var(--b);
-    box-shadow: 0 4px 0 var(--c);
-    border-radius: 17px;
-    padding: 14px 4px;
-    font-size: 17px;
-}
-
-.rating small {
-    display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.rating:active {
-    box-shadow: none;
-}
-
-.rating:nth-child(1) {
-    --c: #e6525f;
-    --b: #fff0f1;
-}
-
-.rating:nth-child(2) {
-    --c: #e48b23;
-    --b: #fff6e7;
-}
-
-.rating:nth-child(3) {
-    --c: #25a968;
-    --b: #e8f9ef;
-}
-
-.rating:nth-child(4) {
-    --c: #4287dc;
-    --b: #eaf4ff;
-}
-
-.keyboard-tip {
-    text-align: center;
-    margin-top: 24px;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-aside {
-    display: grid;
-    gap: 20px;
-}
-
-.panel h3 {
-    font-size: 18px;
-    font-weight: 900;
-    margin-bottom: 18px;
-}
-
-.goal-row {
-    display: flex;
-    align-items: center;
-    gap: 17px;
-}
-
-.ring {
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    background: conic-gradient(var(--green) 0%, #eaf0eb 0%);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-
-.ring-inner {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: white;
-    display: grid;
-    place-items: center;
-    font-size: 31px;
-}
-
-.goal-num {
-    font-size: 23px;
-    font-weight: 900;
-}
-
-.sub {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-.link {
-    color: var(--green-dark);
-    font-weight: 800;
-    font-size: 14px;
-}
-
-.week {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
-    margin-top: 20px;
-}
-
-.day {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.day-circle {
-    width: 28px;
-    height: 28px;
-    margin: 7px auto 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: #eef2f0;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.day-circle.done {
-    background: var(--green);
-    color: white;
-}
-
-.day-circle.today {
-    outline: 2px solid #76dba4;
-    outline-offset: 2px;
-}
-
-.level-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-}
-
-.level-title strong {
-    font-size: 19px;
-}
-
-.level-title span {
-    color: #e49b00;
-    font-size: 14px;
-    font-weight: 900;
-}
-
-.level-progress {
-    background: #fff2cc;
-}
-
-.level-progress .progress-fill {
-    background: linear-gradient(90deg, #ffbc32, #ffdc67);
-}
+.rating.red{background:#ef62620c}
+.rating.orange{background:#ef9c350c}
+.rating.green{background:#23b8790c}
+.rating.blue{background:#3478f60c}
 
-.stat-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
+.hint{
+    text-align:center;
+    font-size:13px;
+    color:var(--sub);
+    margin-top:17px;
 }
 
-.stat-line:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+.complete{
+    text-align:center;
+    padding:60px 25px;
+    margin-top:25px;
 }
 
-.stat-line b {
-    font-size: 19px;
+.complete-icon{
+    font-size:80px;
+    display:inline-block;
+    animation:float 2s ease-in-out infinite;
 }
 
-.secondary {
-    padding: 12px 17px;
-    border: 2px solid var(--border);
-    border-radius: 14px;
-    color: #557083;
-    background: white;
-    font-size: 14px;
+.complete h2{
+    margin:20px 0 12px;
 }
 
-.secondary:hover {
-    background: #f2f7f4;
+.complete p{
+    color:var(--sub);
+    margin-bottom:25px;
 }
 
-.full {
-    width: 100%;
+input,textarea,select{
+    width:100%;
+    min-width:0;
+    padding:13px;
+    border-radius:12px;
+    border:2px solid var(--border);
+    outline:none;
+    background:var(--bg);
+    color:var(--text);
+    transition:border-color .2s;
 }
 
-.page-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
+input:focus,textarea:focus,select:focus{
+    border-color:var(--blue);
 }
 
-.page-title h1 {
-    font-size: 28px;
+textarea{
+    min-height:110px;
+    resize:vertical;
+    line-height:1.6;
 }
 
-.toolbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
+label{
+    display:block;
+    font-weight:700;
+    margin:15px 0 7px;
+    font-size:14px;
 }
 
-input, textarea, select {
-    border: 2px solid var(--border);
-    background: #f9fbfa;
-    padding: 13px 15px;
-    border-radius: 13px;
-    color: var(--ink);
-    width: 100%;
-    transition: border .2s;
+dialog{
+    margin:auto;
+    width:min(520px,94vw);
+    padding:26px;
+    border-radius:24px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    max-height:90dvh;
+    box-shadow:0 20px 90px #142a4540;
 }
 
-input:focus, textarea:focus, select:focus {
-    border-color: var(--green);
+dialog[open]{
+    animation:pop .3s cubic-bezier(.2,.8,.3,1.15);
 }
 
-.toolbar input {
-    flex: 1;
-    min-width: 150px;
-}
-
-.toolbar select {
-    width: auto;
-}
-
-.word-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 17px 4px;
-    border-bottom: 1px solid var(--border);
-}
-
-.word-item:last-child {
-    border-bottom: none;
-}
-
-.word-info {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.word-info strong {
-    font-size: 19px;
-    font-weight: 900;
-}
-
-.word-info p {
-    margin-top: 5px;
-    color: #607788;
-    font-size: 14px;
-}
-
-.word-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.icon-btn {
-    width: 35px;
-    height: 35px;
-    border-radius: 11px;
-    background: #f1f5f3;
-    display: grid;
-    place-items: center;
-    font-size: 17px;
-}
-
-.icon-btn:hover {
-    background: #e3ede7;
-}
-
-.danger {
-    color: #e6525f;
-}
-
-.empty {
-    text-align: center;
-    padding: 50px 10px;
-    color: var(--muted);
-}
-
-.complete {
-    text-align: center;
-    padding: 54px 25px;
-    margin-top: 24px;
-}
-
-.complete-icon {
-    font-size: 82px;
-    display: inline-block;
-    animation: float 2.3s ease-in-out infinite;
-}
-
-@keyframes float {
-    50% { transform: translateY(-12px) rotate(5deg); }
-}
-
-.complete h2 {
-    font-size: 26px;
-    margin: 18px 0 10px;
-}
-
-.complete p {
-    margin-bottom: 22px;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
-    margin-bottom: 24px;
-}
-
-.stat-box {
-    text-align: center;
-}
-
-.stat-box .big {
-    font-size: 33px;
-    margin: 10px 0;
-    font-weight: 900;
-}
-
-.stat-box .emoji {
-    font-size: 31px;
-}
-
-.chart {
-    display: flex;
-    align-items: end;
-    gap: 12px;
-    height: 225px;
-    margin-top: 25px;
-}
-
-.chart-column {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: end;
-    height: 100%;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.bar {
-    width: min(62px, 90%);
-    border-radius: 12px 12px 5px 5px;
-    background: linear-gradient(#70dca0, #32bd79);
-    min-height: 5px;
-    transform-origin: bottom;
-    animation: grow .8s cubic-bezier(.2,.7,.2,1);
-}
-
-@keyframes grow {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-}
-
-dialog {
-    margin: auto;
-    width: min(480px, calc(100% - 30px));
-    max-height: 90dvh;
-    padding: 28px;
-    border: 0;
-    border-radius: 25px;
-    background: white;
-    color: var(--ink);
-    box-shadow: 0 25px 90px #18372e35;
-}
-
-dialog[open] {
-    animation: pop .3s cubic-bezier(.2,.8,.3,1.2);
-}
-
-dialog::backdrop {
-    background: rgba(25,49,59,.38);
-    backdrop-filter: blur(5px);
-}
+dialog
 
-@keyframes pop {
-    from {
-        opacity: 0;
-        transform: scale(.86) translateY(20px);
+@keyframes pop{
+    from{
+        opacity:0;
+        transform:scale(.9) translateY(20px);
     }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
+    to{
+        opacity:1;
+        transform:scale(1) translateY(0);
     }
 }
 
-.dialog-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
+.dialog-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
 }
 
-dialog label {
-    display: block;
-    font-size: 14px;
-    font-weight: 800;
-    margin: 15px 0 7px;
+.dialog-head h2{
+    font-size:22px;
 }
 
-dialog .primary {
-    margin-top: 23px;
+.dialog-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:23px;
+    flex-wrap:wrap;
 }
 
-textarea {
-    min-height: 150px;
-    resize: vertical;
+.two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
 }
 
-.toast {
-    position: fixed;
-    bottom: 32px;
-    left: 50%;
-    transform: translate(-50%, 30px);
-    opacity: 0;
-    pointer-events: none;
-    background: #243f4d;
-    color: white;
-    font-weight: 800;
-    font-size: 15px;
-    padding: 15px 24px;
-    border-radius: 16px;
-    z-index: 100;
-    box-shadow: 0 10px 35px #152b3930;
-    transition: .3s cubic-bezier(.2,.8,.2,1);
-    max-width: 90vw;
-    text-align: center;
+.two-col>div{
+    min-width:0;
 }
 
-.toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
+.sub{
+    font-size:14px;
+    color:var(--sub);
+    line-height:1.7;
 }
 
-.particle {
-    position: fixed;
-    z-index: 90;
-    pointer-events: none;
-    border-radius: 3px;
-    animation: confetti var(--duration) ease-out forwards;
+.search-bar{
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
 }
 
-@keyframes confetti {
-    from {
-        transform: translate(0, 0) rotate(0);
-        opacity: 1;
-    }
-    to {
-        transform: translate(var(--dx), var(--dy)) rotate(var(--r));
-        opacity: 0;
-    }
+.card-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:17px;
+    border-bottom:1px solid var(--border);
 }
 
-.xp-pop {
-    position: fixed;
-    z-index: 100;
-    pointer-events: none;
-    font-size: 24px;
-    color: #e8a300;
-    font-weight: 1000;
-    text-shadow: 0 2px 0 white;
-    animation: xpFly 1s ease-out forwards;
+.card-row:last-child{
+    border-bottom:none;
 }
 
-@keyframes xpFly {
-    0% { opacity: 0; transform: translateY(10px) scale(.7); }
-    25% { opacity: 1; transform: translateY(-10px) scale(1.2); }
-    100% { opacity: 0; transform: translateY(-85px) scale(.95); }
+.card-info{
+    flex:1;
+    min-width:0;
+    overflow-wrap:anywhere;
 }
 
-.settings-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-top: 20px;
+.card-info strong{
+    font-size:17px;
 }
 
-.settings-row input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    accent-color: var(--green);
+.card-info p{
+    color:var(--sub);
+    font-size:13px;
+    margin-top:5px;
 }
 
-.storage-warning {
-    background: #fff1d8;
-    color: #925618;
-    padding: 12px;
-    font-size: 14px;
-    text-align: center;
+.card-actions{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
 }
 
-@media (max-width: 850px) {
-    .study-layout {
-        grid-template-columns: 1fr;
-    }
-
-    aside {
-        grid-template-columns: repeat(2, minmax(0,1fr));
-    }
-
-    .header-inner {
-        padding: 0 17px;
-        gap: 10px;
-    }
-
-    nav button {
-        padding: 10px 13px;
-    }
-
-    .header-stats {
-        gap: 12px;
-        font-size: 15px;
-    }
+.card-actions button{
+    font-size:14px;
+    padding:9px 11px;
+    border:1px solid var(--border);
 }
 
-@media (max-width: 620px) {
-    main {
-        margin: 22px auto;
-        padding: 0 15px 100px;
-    }
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:22px;
+}
 
-    .header-inner {
-        height: 65px;
-    }
+.stat-box{
+    padding:25px 12px;
+    text-align:center;
+}
 
-    .logo {
-        font-size: 21px;
-    }
+.stat-box strong{
+    display:block;
+    font-size:33px;
+    margin:10px 0;
+}
 
-    .logo-icon {
-        width: 39px;
-        height: 39px;
-        font-size: 24px;
-    }
+.stat-box span{
+    color:var(--sub);
+    font-size:14px;
+}
 
-    .logo small {
-        font-size: 10px;
-    }
+.chart-panel{
+    padding:25px;
+}
 
-    nav {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 30;
-        padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
-        background: white;
-        border-top: 2px solid var(--border);
-        justify-content: space-around;
-        box-shadow: 0 -5px 25px #29463709;
-    }
+.chart{
+    height:240px;
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    margin-top:25px;
+}
 
-    nav button {
-        flex: 1;
-        padding: 13px 5px;
-        font-size: 15px;
-    }
+.chart-column{
+    flex:1;
+    min-width:0;
+    text-align:center;
+    color:var(--sub);
+    font-size:13px;
+}
 
-    .study-heading h2 {
-        font-size: 21px;
-    }
+.bar{
+    background:linear-gradient(#80baff,#3478f6);
+    width:70%;
+    margin:8px auto;
+    min-height:5px;
+    border-radius:9px 9px 3px 3px;
+    transform-origin:bottom;
+    animation:grow .7s ease;
+}
 
-    .scene {
-        height: 172px;
-    }
+@keyframes grow{
+    from{transform:scaleY(0)}
+    to{transform:scaleY(1)}
+}
 
-    .fox-container {
-        width: 150px;
-        height: 150px;
-    }
+.toast{
+    position:fixed;
+    left:50%;
+    bottom:35px;
+    transform:translate(-50%,30px);
+    opacity:0;
+    background:#203650;
+    color:white;
+    border-radius:15px;
+    padding:15px 25px;
+    font-weight:700;
+    pointer-events:none;
+    z-index:100;
+    transition:.3s;
+    max-width:90vw;
+    text-align:center;
+}
 
-    .word-content {
-        padding: 23px 15px 25px;
-    }
+.toast.show{
+    opacity:1;
+    transform:translate(-50%,0);
+}
 
-    .word {
-        font-size: 35px;
-    }
+.confetti{
+    position:fixed;
+    top:-15px;
+    width:9px;
+    height:14px;
+    border-radius:3px;
+    z-index:90;
+    pointer-events:none;
+    animation:fall 2s ease-out forwards;
+}
 
-    .meaning {
-        font-size: 23px;
-    }
-
-    .ratings {
-        gap: 7px;
-    }
-
-    .rating {
-        font-size: 15px;
-        padding: 13px 2px;
-        border-radius: 14px;
-    }
-
-    .rating small {
-        font-size: 11px;
-    }
-
-    .keyboard-tip, kbd {
-        display: none;
-    }
-
-    aside {
-        grid-template-columns: 1fr;
-    }
-
-    .panel {
-        padding: 19px;
-    }
-
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .toast {
-        bottom: 100px;
-    }
-
-    .word-item {
-        gap: 7px;
-    }
-
-    .word-actions {
-        gap: 4px;
-    }
-
-    .icon-btn {
-        width: 31px;
-        height: 33px;
-        font-size: 15px;
-    }
-
-    .word-info strong {
-        font-size: 17px;
-    }
-
-    .toolbar select {
-        flex: 1;
-    }
-
-    .page-title h1 {
-        font-size: 24px;
+@keyframes fall{
+    to{
+        transform:translate(var(--x),105vh) rotate(800deg);
+        opacity:0;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
+.empty{
+    text-align:center;
+    padding:45px 15px;
+    color:var(--sub);
+}
+
+mark{
+    background:#3478f622;
+    color:var(--blue);
+    border-radius:7px;
+    padding:2px 7px;
+}
+
+.warning{
+    padding:12px;
+    text-align:center;
+    background:#fff1da;
+    color:#9a5914;
+    font-size:14px;
+}
+
+@media(max-width:700px){
+    .header-inner{
+        flex-wrap:wrap;
+        padding:12px 15px;
+    }
+
+    nav{
+        order:3;
+        width:100%;
+        justify-content:space-between;
+    }
+
+    nav button{
+        flex:1;
+        padding:10px 5px;
+    }
+
+    main{
+        margin:20px auto;
+        padding:0 14px 70px;
+    }
+
+    .logo{
+        font-size:21px;
+    }
+
+    .logo-icon{
+        width:38px;
+        height:38px;
+    }
+
+    .hero{
+        padding:23px 20px;
+        min-height:205px;
+    }
+
+    .hero-number{
+        font-size:44px;
+    }
+
+    .hero p{
+        font-size:12px;
+    }
+
+    .mascot{
+        width:125px;
+        height:125px;
+        right:5%;
+    }
+
+    .sun{
+        width:58px;
+        height:58px;
+    }
+
+    .cloud{
+        width:60px;
+        transform:scale(.75);
+    }
+
+    .deck-row{
+        grid-template-columns:minmax(0,1fr) 11% 14% 11% 32px;
+        padding:14px 8px;
+        gap:3px;
+    }
+
+    .deck-name{
+        gap:7px;
+    }
+
+    .deck-name strong{
+        font-size:14px;
+    }
+
+    .deck-name small{
+        font-size:11px;
+    }
+
+    .deck-icon{
+        width:33px;
+        height:35px;
+        font-size:18px;
+        border-radius:10px;
+    }
+
+    .deck-row>span{
+        font-size:14px;
+    }
+
+    .deck-head>span{
+        font-size:12px;
+    }
+
+    .deck-row>button:last-child{
+        padding:6px;
+    }
+
+    .flashcard{
+        min-height:280px;
+        padding:25px 17px;
+    }
+
+    .back{
+        font-size:22px;
+    }
+
+    .ratings{
+        gap:6px;
+    }
+
+    .rating{
+        font-size:15px;
+        padding:13px 2px;
+    }
+
+    .rating small{
+        font-size:11px;
+    }
+
+    .stats-grid{
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+    }
+
+    .search-bar{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .search-bar input{
+        grid-column:1/-1;
+    }
+
+    .card-row{
+        padding:13px 10px;
+    }
+
+    .card-actions button{
+        font-size:12px;
+        padding:8px;
+    }
+
+    .tools{
+        gap:4px;
+    }
+
+    .tools button{
+        padding:10px;
+        font-size:13px;
+    }
+
+    .hint{
+        display:none;
+    }
+
+    dialog{
+        padding:20px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*:before,*:after{
+        animation:none!important;
+        transition:none!important;
     }
 }
 </style>
@@ -1309,559 +1041,414 @@ textarea {
 
 <body>
 
-<div id="storageWarning" class="storage-warning" hidden>
-    浏览器无法保存数据，请及时导出备份。
-</div>
+<div id="warning" class="warning" hidden></div>
 
 <header>
     <div class="header-inner">
         <div class="logo">
-            <div class="logo-icon">🦊</div>
-            <div>
-                词屿
-                <small>WordIsland</small>
-            </div>
+            <div class="logo-icon">✦</div>
+            词屿
         </div>
 
         <nav>
-            <button class="active" data-page="study">🏝️ 学习</button>
-            <button data-page="library">📚 词库</button>
-            <button data-page="stats">📊 统计</button>
+            <button class="active" data-page="home">▦ 牌组</button>
+            <button data-page="browse">▤ 浏览</button>
+            <button data-page="stats">▥ 统计</button>
         </nav>
 
-        <div class="header-stats">
-            <span class="streak">🔥 <span id="streak">0</span></span>
-            <span class="xp">⚡ <span id="xp">0</span></span>
-            <button id="settingsBtn" aria-label="设置">⚙️</button>
+        <div style="display:flex;gap:6px">
+            <button id="themeBtn" aria-label="切换主题">🌙</button>
+            <button class="primary" id="addBtn">＋ 添加</button>
         </div>
     </div>
 </header>
 
 <main>
+    <section id="home" class="page">
+        <div class="hero">
+            <div class="hero-content">
+                <h2>今日待学</h2>
 
-    <section class="page" id="studyPage">
-        <div class="study-layout">
-
-            <div class="study-main">
-                <div class="study-heading">
-                    <h2>今日学习</h2>
-                    <span class="badge" id="progressText">0 / 20</span>
+                <div>
+                    <span class="hero-number" id="todayTotal">0</span>
+                    张
                 </div>
 
-                <div class="progress">
-                    <div class="progress-fill" id="studyProgress"></div>
-                </div>
+                <p id="todayInfo">准备开始今天的学习</p>
 
-                <div id="studyArea">
-                    <article class="card" id="card">
-
-                        <div class="scene">
-
-                            <div class="sun"></div>
-                            <div class="cloud one"></div>
-                            <div class="cloud two"></div>
-
-                            <svg class="landscape"
-                                 viewBox="0 0 740 220"
-                                 preserveAspectRatio="none"
-                                 aria-hidden="true">
-
-                                <path d="M0 155 Q100 60 240 150
-                                         Q340 210 510 125
-                                         Q630 65 740 145 V220 H0Z"
-                                      fill="#a8dfb7"/>
-
-                                <path d="M0 165 Q145 116 290 173
-                                         Q470 222 740 125 V220 H0Z"
-                                      fill="#80d29c"/>
-
-                                <path d="M0 193 Q160 162 330 184
-                                         Q535 207 740 170 V220 H0Z"
-                                      fill="#5cc58c"/>
-
-                                <g fill="#46ad77">
-                                    <path d="M90 165 l25 -65 25 65Z"/>
-                                    <path d="M125 173 l19 -48 19 48Z"/>
-                                    <path d="M603 170 l24 -63 24 63Z"/>
-                                    <path d="M642 175 l16 -43 16 43Z"/>
-                                </g>
-
-                                <g stroke="#389b63" stroke-width="4"
-                                   stroke-linecap="round" fill="none">
-                                    <path d="M50 205 l-6 -10 M50 205 l6 -12"/>
-                                    <path d="M210 198 l-5 -8 M210 198 l6 -10"/>
-                                    <path d="M560 205 l-6 -9 M560 205 l7 -12"/>
-                                    <path d="M690 199 l-6 -8 M690 199 l6 -10"/>
-                                </g>
-
-                                <g fill="#fff4af">
-                                    <circle cx="174" cy="187" r="4"/>
-                                    <circle cx="552" cy="181" r="4"/>
-                                    <circle cx="675" cy="192" r="5"/>
-                                    <circle cx="83" cy="195" r="4"/>
-                                </g>
-                            </svg>
-
-                            <span class="card-tag" id="cardTag">新单词</span>
-
-                            <button class="favorite" id="favoriteBtn"
-                                    aria-label="收藏单词">☆</button>
-
-                            <div class="fox-container" id="fox">
-                                <svg class="fox" viewBox="0 0 200 200"
-                                     aria-label="小狐狸">
-
-                                    <ellipse cx="100" cy="184"
-                                             rx="66" ry="10"
-                                             fill="#247c5535"/>
-
-                                    <g class="tail">
-                                        <path d="M127 171
-                                            Q190 180 183 113
-                                            Q150 113 139 144Z"
-                                            fill="#f58c36"/>
-                                        <path d="M183 113
-                                            Q164 112 153 126
-                                            L166 131 L165 143
-                                            Q183 138 183 113Z"
-                                            fill="#fff4df"/>
-                                    </g>
-
-                                    <ellipse cx="100" cy="144"
-                                             rx="43" ry="39"
-                                             fill="#ee8c37"/>
-
-                                    <ellipse cx="100" cy="149"
-                                             rx="28" ry="30"
-                                             fill="#fff1d6"/>
-
-                                    <ellipse cx="73" cy="177"
-                                             rx="20" ry="10"
-                                             fill="#87482e"/>
-
-                                    <ellipse cx="127" cy="177"
-                                             rx="20" ry="10"
-                                             fill="#87482e"/>
-
-                                    <g class="ear">
-                                        <path d="M40 78 Q24 42 33 12
-                                            Q66 17 83 51Z"
-                                            fill="#f59642"/>
-                                        <path d="M43 58 L42 28
-                                            Q59 34 68 51Z"
-                                            fill="#f9c5a0"/>
-                                    </g>
-
-                                    <path d="M160 78 Q176 42 167 12
-                                        Q134 17 117 51Z"
-                                        fill="#f59642"/>
-
-                                    <path d="M157 58 L158 28
-                                        Q141 34 132 51Z"
-                                        fill="#f9c5a0"/>
-
-                                    <path d="M100 38
-                                        C52 38 30 60 29 91
-                                        Q26 130 100 140
-                                        Q174 130 171 91
-                                        C170 60 148 38 100 38Z"
-                                        fill="#ff9e48"/>
-
-                                    <path d="M30 85
-                                        Q68 72 100 106
-                                        Q132 72 170 85
-                                        Q176 127 100 140
-                                        Q24 127 30 85Z"
-                                        fill="#fff3db"/>
-
-                                    <g class="eyes">
-                                        <ellipse cx="70" cy="84"
-                                                 rx="7" ry="10"
-                                                 fill="#343142"/>
-                                        <ellipse cx="130" cy="84"
-                                                 rx="7" ry="10"
-                                                 fill="#343142"/>
-                                        <circle cx="72" cy="80" r="2.6"
-                                                fill="white"/>
-                                        <circle cx="132" cy="80" r="2.6"
-                                                fill="white"/>
-                                    </g>
-
-                                    <ellipse cx="50" cy="102"
-                                             rx="10" ry="5"
-                                             fill="#ffb09b"/>
-
-                                    <ellipse cx="150" cy="102"
-                                             rx="10" ry="5"
-                                             fill="#ffb09b"/>
-
-                                    <path d="M91 104
-                                        Q100 99 109 104
-                                        Q109 111 100 114
-                                        Q91 111 91 104Z"
-                                        fill="#3c3340"/>
-
-                                    <path d="M100 113
-                                        Q94 124 87 116
-                                        M100 113 Q106 124 113 116"
-                                        stroke="#3c3340"
-                                        stroke-width="3"
-                                        stroke-linecap="round"
-                                        fill="none"/>
-
-                                    <path d="M63 130 Q100 148 137 130
-                                        L137 143 Q100 160 63 143Z"
-                                        fill="#4285da"/>
-
-                                    <path d="M119 141 L140 165
-                                        L127 169 L110 145Z"
-                                        fill="#3471c3"/>
-
-                                    <path d="M56 146 Q43 169 67 167"
-                                        fill="#f59b46"/>
-
-                                    <path d="M144 146 Q157 169 133 167"
-                                        fill="#f59b46"/>
-
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div class="word-content">
-                            <div class="word-line">
-                                <h1 class="word" id="word"></h1>
-
-                                <button class="speak" id="speakBtn"
-                                        aria-label="朗读单词">
-                                    <svg width="25" height="25"
-                                         viewBox="0 0 24 24"
-                                         fill="none"
-                                         stroke="currentColor"
-                                         stroke-width="2.2"
-                                         stroke-linecap="round"
-                                         stroke-linejoin="round">
-                                        <path d="M11 5 L6 9 H3 V15
-                                                 H6 L11 19Z"
-                                              fill="currentColor"/>
-                                        <path d="M15 8 Q19 12 15 16"/>
-                                        <path d="M18 5 Q25 12 18 19"/>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <div class="phonetic" id="phonetic"></div>
-
-                            <p class="question-hint" id="questionHint">
-                                先想一想，它是什么意思？
-                            </p>
-
-                            <div class="answer" id="answer" hidden>
-                                <div class="meaning" id="meaning"></div>
-
-                                <div class="example" id="exampleBox">
-                                    <div id="example"></div>
-                                    <div class="example-cn"
-                                         id="exampleCn"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <button class="primary reveal-btn" id="revealBtn">
-                        显示答案 <kbd>Space</kbd>
-                    </button>
-
-                    <div class="ratings" id="ratings" hidden>
-                        <button class="rating" data-grade="0">
-                            忘记了
-                            <small id="interval0"></small>
-                        </button>
-                        <button class="rating" data-grade="1">
-                            有点难
-                            <small id="interval1"></small>
-                        </button>
-                        <button class="rating" data-grade="2">
-                            记得
-                            <small id="interval2"></small>
-                        </button>
-                        <button class="rating" data-grade="3">
-                            太简单
-                            <small id="interval3"></small>
-                        </button>
-                    </div>
-
-                    <div class="keyboard-tip">
-                        空格显示答案 · 数字 1–4 评分 · R 朗读
-                    </div>
-                </div>
-
-                <div class="panel complete" id="complete" hidden>
-                    <div class="complete-icon">🏆</div>
-                    <h2 id="completeTitle">本轮学习完成！</h2>
-                    <p class="sub" id="completeText"></p>
-                    <button class="primary" id="continueBtn">
-                        继续学习
-                    </button>
-                </div>
-
+                <button class="primary" id="startAll">
+                    开始学习 →
+                </button>
             </div>
 
-            <aside>
-                <div class="panel">
-                    <h3>🎯 每日目标</h3>
+            <div class="scenery">
+                <div class="sun"></div>
+                <div class="cloud"></div>
+                <div class="hill"></div>
+                <div class="hill second"></div>
+                <div class="hill third"></div>
 
-                    <div class="goal-row">
-                        <div class="ring" id="goalRing">
-                            <div class="ring-inner" id="goalEmoji">🌱</div>
-                        </div>
-                        <div>
-                            <div class="goal-num" id="goalNum">0 / 20</div>
-                            <div class="sub">今日已学词数</div>
-                            <button class="link" id="editGoal">
-                                修改目标
-                            </button>
-                        </div>
-                    </div>
+                <svg class="mascot" viewBox="0 0 200 200">
+                    <ellipse cx="100" cy="184" rx="66"
+                    ry="10" fill="#254c9a55"/>
 
-                    <div class="week" id="week"></div>
-                </div>
+                    <path d="M125 170 Q188 180 183 110
+                    Q150 115 139 144Z" fill="#ef8738"/>
 
-                <div class="panel">
-                    <div class="level-title">
-                        <strong id="level">Lv.1</strong>
-                        <span id="levelXP">0 / 200 XP</span>
-                    </div>
+                    <path d="M183 110 Q165 113 153 126
+                    L167 132 L165 144 Q185 135 183 110Z"
+                    fill="#fff4df"/>
 
-                    <div class="progress level-progress">
-                        <div class="progress-fill"
-                             id="levelProgress"></div>
-                    </div>
+                    <ellipse cx="100" cy="145"
+                    rx="44" ry="40" fill="#ed8c39"/>
 
-                    <p class="sub" style="margin-top:12px"
-                       id="levelName">🌱 初心探险家</p>
-                </div>
+                    <path d="M40 78 Q24 42 33 12
+                    Q66 17 83 51Z" fill="#f59642"/>
 
-                <div class="panel">
-                    <h3>📖 学习概览</h3>
+                    <path d="M43 58 L42 28
+                    Q59 34 68 51Z" fill="#ffc5a0"/>
 
-                    <div class="stat-line">
-                        <span>待复习</span>
-                        <b id="dueCount" style="color:#ec9328">0</b>
-                    </div>
+                    <path d="M160 78 Q176 42 167 12
+                    Q134 17 117 51Z" fill="#f59642"/>
 
-                    <div class="stat-line">
-                        <span>新单词</span>
-                        <b id="newCount" style="color:#4285f4">0</b>
-                    </div>
+                    <path d="M157 58 L158 28
+                    Q141 34 132 51Z" fill="#ffc5a0"/>
 
-                    <div class="stat-line">
-                        <span>已熟悉</span>
-                        <b id="matureCount" style="color:#32bd79">0</b>
-                    </div>
+                    <path d="M100 38 C52 38 30 60 29 91
+                    Q26 130 100 140 Q174 130 171 91
+                    C170 60 148 38 100 38Z" fill="#ff9e48"/>
 
-                    <button class="secondary full"
-                            style="margin-top:20px"
-                            id="undoBtn">
-                        ↶ 撤销上一次评分
-                    </button>
-                </div>
-            </aside>
+                    <path d="M30 85 Q68 72 100 106
+                    Q132 72 170 85 Q176 127 100 140
+                    Q24 127 30 85Z" fill="#fff3db"/>
+
+                    <g class="eyes">
+                        <ellipse cx="70" cy="84"
+                        rx="7" ry="10" fill="#343142"/>
+                        <ellipse cx="130" cy="84"
+                        rx="7" ry="10" fill="#343142"/>
+                        <circle cx="72" cy="80"
+                        r="2.5" fill="white"/>
+                        <circle cx="132" cy="80"
+                        r="2.5" fill="white"/>
+                    </g>
+
+                    <ellipse cx="50" cy="102"
+                    rx="10" ry="5" fill="#ffb09b"/>
+                    <ellipse cx="150" cy="102"
+                    rx="10" ry="5" fill="#ffb09b"/>
+
+                    <path d="M91 104 Q100 99 109 104
+                    Q109 111 100 114 Q91 111 91 104Z"
+                    fill="#3c3340"/>
+
+                    <path d="M100 113 Q94 124 87 116
+                    M100 113 Q106 124 113 116"
+                    stroke="#3c3340" stroke-width="3"
+                    stroke-linecap="round" fill="none"/>
+
+                    <path d="M40 130 Q70 125 100 142
+                    Q130 125 160 130 L155 175
+                    L100 190 L45 175Z" fill="#fffcec"/>
+
+                    <path d="M39 135 L100 148 L161 135
+                    L155 180 L100 193 L45 180Z"
+                    fill="#2561ce"/>
+
+                    <path d="M100 148 V193"
+                    stroke="#194590" stroke-width="5"/>
+
+                    <ellipse cx="45" cy="157"
+                    rx="12" ry="14" fill="#ff9e48"/>
+
+                    <ellipse cx="155" cy="157"
+                    rx="12" ry="14" fill="#ff9e48"/>
+                </svg>
+            </div>
         </div>
-    </section>
 
-    <section class="page" id="libraryPage" hidden>
-        <div class="page-title">
-            <div>
-                <h1>我的词库</h1>
-                <p class="sub" id="libraryCount"></p>
-            </div>
-
-            <button class="primary" id="addBtn">＋ 添加单词</button>
+        <div class="section-title">
+            <h2>我的牌组</h2>
+            <button class="outline" id="createDeck">
+                ＋ 新建牌组
+            </button>
         </div>
 
         <div class="panel">
-            <div class="toolbar">
-                <input id="search" placeholder="🔍 搜索单词或中文释义">
-
-                <select id="filter" aria-label="筛选单词">
-                    <option value="all">全部单词</option>
-                    <option value="new">未学习</option>
-                    <option value="due">待复习</option>
-                    <option value="fav">我的收藏</option>
-                    <option value="mature">已熟悉</option>
-                </select>
-
-                <button class="secondary" id="importBtn">
-                    批量导入
-                </button>
-
-                <button class="secondary" id="exportBtn">
-                    导出备份
-                </button>
-
-                <button class="secondary" id="restoreBtn">
-                    恢复备份
-                </button>
-
-                <input type="file" id="restoreFile"
-                       accept=".json,application/json" hidden>
+            <div class="deck-row deck-head">
+                <div>牌组名称</div>
+                <span class="blue">新卡</span>
+                <span class="red">学习中</span>
+                <span class="green">复习</span>
+                <span></span>
             </div>
 
-            <div id="wordList"></div>
+            <div id="deckList"></div>
+        </div>
+
+        <div class="tools">
+            <button id="importBtn">📥 导入</button>
+            <button id="exportBtn">📤 导出备份</button>
+            <button id="restoreBtn">♻️ 恢复备份</button>
+        </div>
+
+        <input type="file" id="restoreFile" accept=".json" hidden>
+    </section>
+
+    <section id="study" class="page study" hidden>
+        <div class="study-top">
+            <button class="outline" id="backHome">← 返回</button>
+            <div class="study-title" id="studyTitle"></div>
+            <button class="outline" id="undoBtn">↶ 撤销</button>
+        </div>
+
+        <div class="counts">
+            <span class="blue">新卡 <b id="newCount">0</b></span>
+            <span class="red">学习中 <b id="learnCount">0</b></span>
+            <span class="green">复习 <b id="reviewCount">0</b></span>
+        </div>
+
+        <div id="studyArea">
+            <div class="flashcard" id="flashcard">
+                <div id="cardStatus" class="sub"></div>
+
+                <div id="front" class="front"></div>
+
+                <div id="back" class="back" hidden></div>
+
+                <div id="extra" class="extra" hidden></div>
+
+                <button class="speaker" id="speakBtn"
+                aria-label="朗读">🔊</button>
+            </div>
+
+            <button class="primary show-answer" id="showAnswer">
+                显示答案
+            </button>
+
+            <div class="ratings" id="ratings" hidden>
+                <button class="rating red" data-grade="1">
+                    <small id="time1">1 分钟</small>
+                    重来
+                </button>
+
+                <button class="rating orange" data-grade="2">
+                    <small id="time2">6 分钟</small>
+                    困难
+                </button>
+
+                <button class="rating green" data-grade="3">
+                    <small id="time3">10 分钟</small>
+                    良好
+                </button>
+
+                <button class="rating blue" data-grade="4">
+                    <small id="time4">4 天</small>
+                    简单
+                </button>
+            </div>
+
+            <div class="tools">
+                <button id="editCurrent">✎ 编辑</button>
+                <button id="buryCurrent">搁置到明天</button>
+                <button id="pauseCurrent">暂停</button>
+            </div>
+
+            <div class="hint">
+                空格显示答案 · 1–4 评分 · R 朗读 · Z 撤销
+            </div>
+        </div>
+
+        <div class="panel complete" id="complete" hidden>
+            <div class="complete-icon">🏆</div>
+            <h2>当前学习完成！</h2>
+            <p id="completeInfo"></p>
+            <button class="primary" id="finishBtn">
+                返回牌组
+            </button>
         </div>
     </section>
 
-    <section class="page" id="statsPage" hidden>
-        <div class="page-title">
-            <h1>学习统计</h1>
+    <section id="browse" class="page" hidden>
+        <div class="section-title">
+            <h2>浏览卡片</h2>
+            <span id="browseCount" class="sub"></span>
+        </div>
+
+        <div class="search-bar">
+            <input id="search" placeholder="搜索正面、背面、标签">
+
+            <select id="filterDeck"></select>
+
+            <select id="filterState">
+                <option value="all">全部状态</option>
+                <option value="new">新卡</option>
+                <option value="learning">学习中</option>
+                <option value="review">复习</option>
+                <option value="due">已到期</option>
+                <option value="paused">已暂停</option>
+            </select>
+        </div>
+
+        <div class="panel" id="cardList"></div>
+    </section>
+
+    <section id="stats" class="page" hidden>
+        <div class="section-title">
+            <h2>学习统计</h2>
         </div>
 
         <div class="stats-grid">
             <div class="panel stat-box">
-                <div class="emoji">🔥</div>
-                <div class="big" id="statStreak">0</div>
-                <div class="sub">连续学习天数</div>
+                <div>📚</div>
+                <strong id="totalCards">0</strong>
+                <span>卡片总数</span>
             </div>
 
             <div class="panel stat-box">
-                <div class="emoji">📚</div>
-                <div class="big" id="statLearned">0</div>
-                <div class="sub">已学习单词</div>
+                <div>🔥</div>
+                <strong id="streak">0</strong>
+                <span>连续学习天数</span>
             </div>
 
             <div class="panel stat-box">
-                <div class="emoji">⚡</div>
-                <div class="big" id="statXP">0</div>
-                <div class="sub">累计经验值</div>
+                <div>✅</div>
+                <strong id="todayReviews">0</strong>
+                <span>今日作答</span>
             </div>
 
             <div class="panel stat-box">
-                <div class="emoji">🎯</div>
-                <div class="big" id="statAccuracy">—</div>
-                <div class="sub">自评记住率</div>
+                <div>🎯</div>
+                <strong id="accuracy">—</strong>
+                <span>复习记住率</span>
             </div>
         </div>
 
-        <div class="panel">
-            <h3>最近七天的学习记录</h3>
-            <p class="sub">每天学习过的不同单词数量</p>
+        <div class="panel chart-panel">
+            <h3>最近七天学习记录</h3>
             <div class="chart" id="chart"></div>
-        </div>
-
-        <div class="panel" style="margin-top:22px">
-            <h3>🧠 记忆进度</h3>
-
-            <div class="stat-line">
-                <span>尚未学习</span>
-                <b id="statNew">0</b>
-            </div>
-
-            <div class="stat-line">
-                <span>学习中</span>
-                <b id="statLearning">0</b>
-            </div>
-
-            <div class="stat-line">
-                <span>已熟悉（复习间隔 ≥ 21 天）</span>
-                <b id="statMature">0</b>
-            </div>
-
-            <div class="stat-line">
-                <span>累计评分次数</span>
-                <b id="statReviews">0</b>
-            </div>
         </div>
     </section>
 </main>
 
-<dialog id="wordDialog">
-    <form id="wordForm">
-        <div class="dialog-header">
-            <h2 id="wordDialogTitle">添加单词</h2>
-            <button type="button" class="icon-btn"
-                    data-close="wordDialog">✕</button>
+<dialog id="deckDialog">
+    <form id="deckForm">
+        <div class="dialog-head">
+            <h2 id="deckDialogTitle">新建牌组</h2>
+            <button type="button" data-close="deckDialog">✕</button>
         </div>
 
-        <label for="inputWord">英文单词 *</label>
-        <input id="inputWord" required maxlength="100"
-               placeholder="例如 adventure">
+        <label>牌组名称</label>
+        <input id="deckName" required maxlength="100"
+        placeholder="例如：考研英语">
 
-        <label for="inputMeaning">中文释义 *</label>
-        <input id="inputMeaning" required maxlength="500"
-               placeholder="例如 n. 冒险；奇遇">
+        <div class="two-col">
+            <div>
+                <label>每日新卡上限</label>
+                <input type="number" id="newLimit"
+                min="0" max="9999" required value="20">
+            </div>
 
-        <label for="inputPhonetic">音标</label>
-        <input id="inputPhonetic" maxlength="150"
-               placeholder="/ədˈventʃər/">
+            <div>
+                <label>每日复习上限</label>
+                <input type="number" id="reviewLimit"
+                min="0" max="9999" required value="200">
+            </div>
+        </div>
 
-        <label for="inputExample">英文例句</label>
-        <input id="inputExample" maxlength="1000"
-               placeholder="Life is an adventure.">
+        <label>FSRS 目标记忆保持率（%）</label>
+        <input type="number" id="retention"
+        min="70" max="99" required value="90">
 
-        <label for="inputExampleCn">例句翻译</label>
-        <input id="inputExampleCn" maxlength="1000"
-               placeholder="生活是一场冒险。">
+        <p class="sub" style="margin-top:10px">
+            保持率越高，复习通常越频繁。建议从 90% 开始。
+        </p>
 
-        <button type="submit" class="primary full">保存单词</button>
+        <div class="dialog-footer">
+            <button type="button" id="deleteDeck"
+            class="danger">删除牌组</button>
+            <button class="primary" type="submit">保存</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="cardDialog">
+    <form id="cardForm">
+        <div class="dialog-head">
+            <h2 id="cardDialogTitle">添加卡片</h2>
+            <button type="button" data-close="cardDialog">✕</button>
+        </div>
+
+        <label>选择牌组</label>
+        <select id="cardDeck"></select>
+
+        <label>卡片类型</label>
+        <select id="cardType">
+            <option value="basic">基础正反面卡</option>
+            <option value="reverse">正反双向卡</option>
+            <option value="cloze">填空卡</option>
+        </select>
+
+        <label>正面</label>
+        <textarea id="cardFront" required
+        placeholder="输入单词、问题或需要记忆的内容"></textarea>
+
+        <div id="clozeHelp" hidden>
+            <button type="button" class="outline"
+            id="makeCloze">将选中文字挖空</button>
+
+            <p class="sub" style="margin-top:8px">
+                示例：I {{c1::love}} English.
+            </p>
+        </div>
+
+        <label id="backLabel">背面</label>
+        <textarea id="cardBack" required
+        placeholder="输入释义或答案"></textarea>
+
+        <label>补充说明</label>
+        <input id="cardExtra"
+        placeholder="例句、音标、记忆技巧">
+
+        <label>标签</label>
+        <input id="cardTags"
+        placeholder="例如 高频词 四级">
+
+        <div class="dialog-footer">
+            <button type="button" class="danger"
+            id="deleteCard">删除卡片</button>
+            <button class="primary" type="submit">保存卡片</button>
+        </div>
     </form>
 </dialog>
 
 <dialog id="importDialog">
     <form id="importForm">
-        <div class="dialog-header">
+        <div class="dialog-head">
             <h2>批量导入</h2>
-            <button type="button" class="icon-btn"
-                    data-close="importDialog">✕</button>
+            <button type="button" data-close="importDialog">✕</button>
         </div>
+
+        <label>导入到牌组</label>
+        <select id="importDeck"></select>
+
+        <label>粘贴单词</label>
+        <textarea id="importText" style="min-height:210px"
+        placeholder="apple|苹果
+beautiful|美丽的
+knowledge|知识
+adventure|冒险|Life is an adventure."></textarea>
 
         <p class="sub">
-            每行一个单词，用竖线 | 或制表符分隔。
-            前两项必填，重复单词会自动跳过。
+            每行一张卡，用竖线或制表符分隔正面、背面、补充说明。
         </p>
 
-        <textarea id="importText" required
-            style="margin-top:16px"
-            placeholder="apple|苹果
-beautiful|美丽的
-dream|梦想|/driːm/|Follow your dream.|追随你的梦想。"></textarea>
+        <label>或者选择 TXT / TSV 文件</label>
+        <input type="file" id="textFile" accept=".txt,.tsv">
 
-        <button class="primary full" type="submit">开始导入</button>
-    </form>
-</dialog>
-
-<dialog id="settingsDialog">
-    <form id="settingsForm">
-        <div class="dialog-header">
-            <h2>学习设置</h2>
-            <button type="button" class="icon-btn"
-                    data-close="settingsDialog">✕</button>
+        <div class="dialog-footer">
+            <button type="submit" class="primary">开始导入</button>
         </div>
-
-        <label for="goalInput">每日目标词数</label>
-        <input type="number" id="goalInput"
-               min="1" max="1000" required>
-
-        <label for="voiceSelect">发音偏好</label>
-        <select id="voiceSelect">
-            <option value="en-US">美式英语</option>
-            <option value="en-GB">英式英语</option>
-        </select>
-
-        <div class="settings-row">
-            <strong>自动朗读单词</strong>
-            <input type="checkbox" id="autoSpeak">
-        </div>
-
-        <div class="settings-row">
-            <strong>答题音效</strong>
-            <input type="checkbox" id="soundEnabled">
-        </div>
-
-        <p class="sub" style="margin-top:20px">
-            数据保存在当前浏览器中，建议定期去词库导出备份。
-        </p>
-
-        <button type="submit" class="primary full">保存设置</button>
     </form>
 </dialog>
 
@@ -1870,1435 +1457,1681 @@ dream|梦想|/driːm/|Follow your dream.|追随你的梦想。"></textarea>
 <script>
 "use strict";
 
-/* =========================================
-   1. 基础工具
-========================================= */
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+const STORAGE_KEY="ciyu_anki_web_v1";
 
-const DAY = 86400000;
-const MINUTE = 60000;
-const STORE_KEY = "wordIsland_v1";
+const DAY=86400000;
 
-function uid() {
-    return globalThis.crypto?.randomUUID?.()
-        || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const fsrsAvailable=
+    typeof window.FSRS!=="undefined" &&
+    typeof window.FSRS.fsrs==="function";
+
+let currentPage="home";
+let currentDeck=null;
+let currentCard=null;
+let answered=false;
+let editingDeck=null;
+let editingCard=null;
+let undoData=null;
+let toastTimer=null;
+let busy=false;
+let storageLocked=false;
+
+function uid(){
+    return globalThis.crypto?.randomUUID?.()||
+        Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
 
-function dayKey(date = new Date()) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-
-    return `${y}-${m}-${d}`;
+function dateKey(date=new Date()){
+    return [
+        date.getFullYear(),
+        String(date.getMonth()+1).padStart(2,"0"),
+        String(date.getDate()).padStart(2,"0")
+    ].join("-");
 }
 
-function previousDate(offset) {
-    const d = new Date();
-    d.setDate(d.getDate() - offset);
+function getDate(offset){
+    const d=new Date();
+    d.setDate(d.getDate()+offset);
     return d;
 }
 
-function makeWord(word, meaning, phonetic = "",
-                  example = "", exampleCn = "") {
-    return {
-        id: uid(),
-        word,
-        meaning,
-        phonetic,
-        example,
-        exampleCn,
-        favorite: false,
-
-        // 间隔记忆相关数据
-        due: 0,
-        interval: 0,
-        ease: 2.5,
-        repetitions: 0,
-        reviews: 0,
-        lapses: 0
-    };
+function escapeHTML(value){
+    return String(value??"").replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
 }
 
-/* =========================================
-   2. 内置词库
-   可直接在这里继续添加单词
-========================================= */
-
-const starterWords = [
-    ["adventure", "n. 冒险；奇遇", "/ədˈventʃər/",
-     "Life is a wonderful adventure.", "生活是一场精彩的冒险。"],
-
-    ["curious", "adj. 好奇的", "/ˈkjʊriəs/",
-     "Stay curious about the world.", "保持对世界的好奇心。"],
-
-    ["brave", "adj. 勇敢的", "/breɪv/",
-     "Be brave and try again.", "勇敢一点，再试一次。"],
-
-    ["discover", "v. 发现；探索", "/dɪˈskʌvər/",
-     "We discovered a new path.", "我们发现了一条新路。"],
-
-    ["journey", "n. 旅程", "/ˈdʒɜːrni/",
-     "Every journey starts with a step.", "每段旅程都始于第一步。"],
-
-    ["improve", "v. 改善；提高", "/ɪmˈpruːv/",
-     "Practice helps you improve.", "练习能帮助你进步。"],
-
-    ["achieve", "v. 实现；达到", "/əˈtʃiːv/",
-     "You can achieve your goals.", "你能实现自己的目标。"],
-
-    ["patient", "adj. 有耐心的；n. 病人", "/ˈpeɪʃənt/",
-     "Be patient with yourself.", "对自己耐心一点。"],
-
-    ["wonder", "n. 奇迹；v. 想知道", "/ˈwʌndər/",
-     "I wonder what happens next.", "我想知道接下来会发生什么。"],
-
-    ["peaceful", "adj. 宁静的", "/ˈpiːsfəl/",
-     "The lake is peaceful in the morning.", "清晨的湖面很宁静。"],
-
-    ["explore", "v. 探索", "/ɪkˈsplɔːr/",
-     "Let's explore the forest.", "让我们探索这片森林。"],
-
-    ["inspire", "v. 鼓舞；启发", "/ɪnˈspaɪər/",
-     "Good stories inspire us.", "好故事能启发我们。"],
-
-    ["valuable", "adj. 宝贵的", "/ˈvæljuəbəl/",
-     "Time is valuable.", "时间很宝贵。"],
-
-    ["focus", "v. 集中注意力；n. 焦点", "/ˈfoʊkəs/",
-     "Focus on one thing at a time.", "一次专注于一件事。"],
-
-    ["progress", "n. 进步；进展", "/ˈprɑːɡres/",
-     "You are making progress.", "你正在进步。"],
-
-    ["challenge", "n. 挑战", "/ˈtʃælɪndʒ/",
-     "I enjoy a good challenge.", "我喜欢有意思的挑战。"],
-
-    ["opportunity", "n. 机会", "/ˌɑːpərˈtuːnəti/",
-     "This is a great opportunity.", "这是一个很好的机会。"],
-
-    ["confident", "adj. 自信的", "/ˈkɑːnfɪdənt/",
-     "She feels confident today.", "她今天很自信。"],
-
-    ["habit", "n. 习惯", "/ˈhæbɪt/",
-     "Reading is a good habit.", "阅读是一个好习惯。"],
-
-    ["effort", "n. 努力", "/ˈefərt/",
-     "Your effort matters.", "你的努力很重要。"],
-
-    ["imagine", "v. 想象", "/ɪˈmædʒɪn/",
-     "Imagine a world full of colors.", "想象一个充满色彩的世界。"],
-
-    ["knowledge", "n. 知识", "/ˈnɑːlɪdʒ/",
-     "Knowledge opens doors.", "知识为我们打开大门。"],
-
-    ["independent", "adj. 独立的", "/ˌɪndɪˈpendənt/",
-     "He is becoming more independent.", "他正变得更加独立。"],
-
-    ["creative", "adj. 有创造力的", "/kriˈeɪtɪv/",
-     "She has many creative ideas.", "她有很多有创意的想法。"],
-
-    ["remarkable", "adj. 非凡的；显著的", "/rɪˈmɑːrkəbəl/",
-     "You made remarkable progress.", "你取得了显著的进步。"],
-
-    ["potential", "n. 潜力；adj. 潜在的", "/pəˈtenʃəl/",
-     "Everyone has potential.", "每个人都有潜力。"],
-
-    ["precious", "adj. 珍贵的", "/ˈpreʃəs/",
-     "These memories are precious.", "这些回忆很珍贵。"],
-
-    ["sincere", "adj. 真诚的", "/sɪnˈsɪr/",
-     "Thank you for your sincere advice.", "感谢你真诚的建议。"],
-
-    ["grateful", "adj. 感激的", "/ˈɡreɪtfəl/",
-     "I am grateful for your help.", "我很感激你的帮助。"],
-
-    ["persist", "v. 坚持；持续", "/pərˈsɪst/",
-     "If you persist, you will improve.", "坚持下去，你就会进步。"]
-];
-
-/* =========================================
-   3. 本地数据存储
-========================================= */
-
-function defaultState() {
-    return {
-        version: 1,
-        words: starterWords.map(w => makeWord(...w)),
-        xp: 0,
-        goal: 20,
-        history: {},
-        settings: {
-            autoSpeak: false,
-            sound: true,
-            voice: "en-US"
-        }
-    };
-}
-
-function validateState(data) {
-    if (!data || data.version !== 1 ||
-        !Array.isArray(data.words) ||
-        !Number.isSafeInteger(data.xp) || data.xp < 0 ||
-        !Number.isInteger(data.goal) ||
-        data.goal < 1 || data.goal > 1000 ||
-        !data.history || typeof data.history !== "object" ||
-        Array.isArray(data.history) ||
-        !data.settings ||
-        typeof data.settings.sound !== "boolean" ||
-        typeof data.settings.autoSpeak !== "boolean" ||
-        !["en-US", "en-GB"].includes(data.settings.voice)) {
-        return false;
-    }
-
-    const ids = new Set();
-
-    for (const w of data.words) {
-        if (!w || typeof w.id !== "string" ||
-            !w.id || ids.has(w.id)) return false;
-
-        ids.add(w.id);
-
-        if (["word", "meaning", "phonetic", "example", "exampleCn"]
-            .some(k => typeof w[k] !== "string")) return false;
-
-        if (!w.word.trim() || !w.meaning.trim() ||
-            typeof w.favorite !== "boolean") return false;
-
-        if (["due", "interval", "ease", "repetitions",
-             "reviews", "lapses"].some(k =>
-                !Number.isFinite(w[k]) || w[k] < 0
-            )) return false;
-
-        if (w.ease < 1.3 || w.ease > 3.5 ||
-            w.interval > 36500 ||
-            w.due > 8640000000000000) return false;
-    }
-
-    for (const [key, record] of Object.entries(data.history)) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(key) ||
-            !record || !Array.isArray(record.ids) ||
-            !record.ids.every(id => typeof id === "string") ||
-            !Number.isSafeInteger(record.reviews) ||
-            !Number.isSafeInteger(record.correct) ||
-            record.reviews < 0 || record.correct < 0 ||
-            record.correct > record.reviews) return false;
-    }
-
-    return true;
-}
-
-let storageError = false;
-
-function loadState() {
-    try {
-        const raw = localStorage.getItem(STORE_KEY);
-
-        if (raw) {
-            const data = JSON.parse(raw);
-
-            if (validateState(data)) return data;
-
-            throw new Error("数据格式异常");
-        }
-    } catch (error) {
-        storageError = true;
-        $("storageWarning").hidden = false;
-    }
-
-    return defaultState();
-}
-
-let state = loadState();
-
-function save() {
-    if (storageError) return;
-
-    try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch (error) {
-        $("storageWarning").hidden = false;
-    }
-}
-
-function todayRecord() {
-    return state.history[dayKey()] || {
-        ids: [],
-        reviews: 0,
-        correct: 0
-    };
-}
-
-function todayCount() {
-    return todayRecord().ids.length;
-}
-
-function streakCount() {
-    let offset = todayCount() > 0 ? 0 : 1;
-    let count = 0;
-
-    while (state.history[dayKey(previousDate(offset))]?.ids.length) {
-        count++;
-        offset++;
-    }
-
-    return count;
-}
-
-/* =========================================
-   4. 间隔复习算法
-   简化 SM-2 风格，四档评分
-========================================= */
-
-function schedule(word, grade) {
-    let ease = word.ease;
-    let repetitions = word.repetitions;
-    let interval = word.interval;
-    let lapses = word.lapses;
-
-    if (grade === 0) {
-        // 忘记，1 分钟后重新学习
-        interval = 1 / 1440;
-        ease = Math.max(1.3, ease - .2);
-        repetitions = 0;
-        lapses++;
-    }
-
-    if (grade === 1) {
-        // 困难
-        interval = repetitions === 0
-            ? 10 / 1440
-            : Math.max(1, Math.round(interval * 1.2));
-
-        ease = Math.max(1.3, ease - .15);
-    }
-
-    if (grade === 2) {
-        // 正常记住
-        if (repetitions === 0) {
-            interval = 1;
-        } else if (repetitions === 1) {
-            interval = Math.max(3, Math.round(interval * ease));
-        } else {
-            interval = Math.max(1, Math.round(interval * ease));
-        }
-
-        repetitions++;
-    }
-
-    if (grade === 3) {
-        // 非常简单
-        interval = repetitions === 0
-            ? 4
-            : Math.max(4, Math.round(interval * ease * 1.35));
-
-        ease = Math.min(3.5, ease + .15);
-        repetitions++;
-    }
-
-    interval = Math.min(interval, 36500);
-
-    return {
-        ease,
-        repetitions,
-        interval,
-        lapses,
-        due: Date.now() + Math.round(interval * DAY),
-        reviews: word.reviews + 1
-    };
-}
-
-function formatInterval(days) {
-    const minutes = Math.round(days * 1440);
-
-    if (minutes < 60) return `${minutes} 分钟`;
-    if (days < 1) return `${Math.round(days * 24)} 小时`;
-    if (days < 30) return `${Math.round(days)} 天`;
-    if (days < 365) return `${+(days / 30).toFixed(1)} 个月`;
-
-    return `${+(days / 365).toFixed(1)} 年`;
-}
-
-function dueWords() {
-    return state.words
-        .filter(w => w.reviews > 0 && w.due <= Date.now())
-        .sort((a, b) => a.due - b.due);
-}
-
-function newWords() {
-    return state.words.filter(w => w.reviews === 0);
-}
-
-function matureWords() {
-    return state.words.filter(w => w.interval >= 21);
-}
-
-/* =========================================
-   5. 动画和音效
-========================================= */
-
-let toastTimer;
-
-function toast(message) {
-    $("toast").textContent = message;
+function toast(text){
+    $("toast").textContent=text;
     $("toast").classList.add("show");
-
     clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
+    toastTimer=setTimeout(()=>{
         $("toast").classList.remove("show");
-    }, 2200);
+    },2300);
 }
 
-function cheerFox() {
-    const fox = $("fox");
-
-    fox.classList.remove("cheer");
-    void fox.offsetWidth;
-    fox.classList.add("cheer");
+function warn(text){
+    $("warning").hidden=false;
+    $("warning").textContent=text;
 }
 
-function confetti(count = 45) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function createDeckObject(name){
+    return {
+        id:uid(),
+        name,
+        newLimit:20,
+        reviewLimit:200,
+        retention:90
+    };
+}
 
-    const colors = [
-        "#ffbd43", "#52d68a", "#559bff",
-        "#ff7282", "#b28bff", "#ff944e"
+function emptySchedule(){
+    return {
+        state:0,
+        due:0,
+        stability:0,
+        difficulty:0,
+        elapsed_days:0,
+        scheduled_days:0,
+        reps:0,
+        lapses:0,
+        learning_steps:0,
+        last_review:null
+    };
+}
+
+function createCardObject(deckId,front,back,extra="",tags="",type="basic"){
+    return {
+        id:uid(),
+        deckId,
+        front,
+        back,
+        extra,
+        tags,
+        type,
+        paused:false,
+        buriedUntil:"",
+        schedule:emptySchedule()
+    };
+}
+
+function createDefaultData(){
+    const decks=[
+        createDeckObject("核心英语词汇"),
+        createDeckObject("日常英语表达"),
+        createDeckObject("语境填空")
     ];
 
-    for (let i = 0; i < count; i++) {
-        const el = document.createElement("div");
-
-        el.className = "particle";
-        el.style.left = Math.random() * 100 + "vw";
-        el.style.top = "-15px";
-        el.style.width = 6 + Math.random() * 7 + "px";
-        el.style.height = 9 + Math.random() * 10 + "px";
-        el.style.background = colors[
-            Math.floor(Math.random() * colors.length)
-        ];
-
-        el.style.setProperty("--dx", Math.random() * 300 - 150 + "px");
-        el.style.setProperty("--dy", 70 + Math.random() * 45 + "vh");
-        el.style.setProperty("--r", Math.random() * 900 + "deg");
-        el.style.setProperty("--duration", 1.3 + Math.random() + "s");
-
-        document.body.appendChild(el);
-
-        setTimeout(() => el.remove(), 2500);
-    }
-}
-
-function showXP(amount) {
-    const rect = $("card").getBoundingClientRect();
-    const el = document.createElement("div");
-
-    el.className = "xp-pop";
-    el.textContent = `+${amount} XP`;
-    el.style.left = rect.left + rect.width / 2 - 35 + "px";
-    el.style.top = Math.min(
-        window.innerHeight - 100,
-        rect.top + rect.height * .55
-    ) + "px";
-
-    document.body.appendChild(el);
-
-    setTimeout(() => el.remove(), 1100);
-}
-
-let audioContext;
-
-function playSound(type = "success") {
-    if (!state.settings.sound) return;
-
-    try {
-        const Context = window.AudioContext || window.webkitAudioContext;
-
-        if (!Context) return;
-
-        audioContext ||= new Context();
-
-        if (audioContext.state === "suspended") {
-            audioContext.resume();
-        }
-
-        const notes = type === "success"
-            ? [523.25, 659.25, 783.99]
-            : type === "complete"
-                ? [523.25, 659.25, 783.99, 1046.5]
-                : [392, 330];
-
-        notes.forEach((frequency, i) => {
-            const oscillator = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-
-            const start = audioContext.currentTime + i * .09;
-
-            oscillator.type = "sine";
-            oscillator.frequency.value = frequency;
-
-            gain.gain.setValueAtTime(.001, start);
-            gain.gain.exponentialRampToValueAtTime(.12, start + .015);
-            gain.gain.exponentialRampToValueAtTime(.001, start + .25);
-
-            oscillator.connect(gain);
-            gain.connect(audioContext.destination);
-
-            oscillator.start(start);
-            oscillator.stop(start + .27);
-        });
-    } catch (error) {
-        console.warn("音效不可用", error);
-    }
-}
-
-let speechToken = 0;
-
-function speak(text) {
-    if (!text) return;
-
-    if (!("speechSynthesis" in window)) {
-        toast("当前浏览器不支持语音朗读");
-        return;
-    }
-
-    const token = ++speechToken;
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.lang = state.settings.voice;
-    utterance.rate = .87;
-    utterance.pitch = 1;
-
-    const voices = speechSynthesis.getVoices();
-
-    const voice = voices.find(v => v.lang === state.settings.voice)
-        || voices.find(v => v.lang.startsWith("en"));
-
-    if (voice) utterance.voice = voice;
-
-    utterance.onstart = () => {
-        if (token === speechToken) {
-            $("speakBtn").classList.add("playing");
-        }
-    };
-
-    utterance.onend = utterance.onerror = () => {
-        if (token === speechToken) {
-            $("speakBtn").classList.remove("playing");
-        }
-    };
-
-    speechSynthesis.speak(utterance);
-}
-
-/* =========================================
-   6. 学习逻辑
-========================================= */
-
-let currentWord = null;
-let revealed = false;
-let busy = false;
-let undoData = null;
-let activePage = "study";
-let extraStudy = false;
-let lastDay = dayKey();
-
-function renderDashboard() {
-    const count = todayCount();
-    const percent = Math.min(100, count / state.goal * 100);
-
-    $("xp").textContent = state.xp;
-    $("streak").textContent = streakCount();
-
-    $("progressText").textContent = `${count} / ${state.goal}`;
-    $("studyProgress").style.width = percent + "%";
-
-    $("goalNum").textContent = `${count} / ${state.goal}`;
-
-    $("goalRing").style.background =
-        `conic-gradient(#32bd79 ${percent}%, #eaf0eb ${percent}%)`;
-
-    $("goalEmoji").textContent =
-        percent >= 100 ? "🏆" : percent >= 50 ? "🌿" : "🌱";
-
-    const level = Math.floor(state.xp / 200) + 1;
-    const levelXP = state.xp % 200;
-
-    $("level").textContent = `Lv.${level}`;
-    $("levelXP").textContent = `${levelXP} / 200 XP`;
-
-    $("levelProgress").style.width = levelXP / 2 + "%";
-
-    const levels = [
-        "🌱 初心探险家",
-        "🌿 森林旅行者",
-        "🧭 单词探索者",
-        "🦊 记忆训练师",
-        "🏔️ 知识攀登者",
-        "👑 词屿大师"
+    const words=[
+        ["adventure","n. 冒险；奇遇","Life is a wonderful adventure."],
+        ["ability","n. 能力","She has the ability to learn quickly."],
+        ["abandon","v. 放弃","Never abandon your dreams."],
+        ["accept","v. 接受","Please accept my apology."],
+        ["achieve","v. 实现；达到","You can achieve your goals."],
+        ["accurate","adj. 准确的","The answer is accurate."],
+        ["adapt","v. 适应","We need to adapt to change."],
+        ["admire","v. 欣赏；钦佩","I admire your courage."],
+        ["advantage","n. 优势","Experience is an advantage."],
+        ["attention","n. 注意力","Pay attention to the details."],
+        ["balance","n. 平衡","Keep your balance."],
+        ["benefit","n. 好处；v. 受益","Reading has many benefits."],
+        ["brave","adj. 勇敢的","Be brave and try again."],
+        ["challenge","n. 挑战","I enjoy a good challenge."],
+        ["confident","adj. 自信的","She feels confident today."],
+        ["creative","adj. 有创造力的","She has many creative ideas."],
+        ["curious","adj. 好奇的","Stay curious about the world."],
+        ["discover","v. 发现","We discovered a new path."],
+        ["effort","n. 努力","Your effort matters."],
+        ["explore","v. 探索","Let's explore the forest."],
+        ["focus","v. 集中注意力","Focus on your work."],
+        ["grateful","adj. 感激的","I am grateful for your help."],
+        ["habit","n. 习惯","Reading is a good habit."],
+        ["imagine","v. 想象","Imagine a better future."],
+        ["improve","v. 提高；改善","Practice helps you improve."],
+        ["inspire","v. 鼓舞；启发","Good stories inspire us."],
+        ["journey","n. 旅程","Enjoy your journey."],
+        ["knowledge","n. 知识","Knowledge opens doors."],
+        ["opportunity","n. 机会","This is a great opportunity."],
+        ["patient","adj. 有耐心的","Be patient with yourself."],
+        ["persist","v. 坚持","If you persist, you will improve."],
+        ["potential","n. 潜力","Everyone has potential."],
+        ["precious","adj. 珍贵的","These memories are precious."],
+        ["progress","n. 进步","You are making progress."],
+        ["remarkable","adj. 非凡的","You made remarkable progress."],
+        ["sincere","adj. 真诚的","Thank you for your sincere advice."],
+        ["valuable","adj. 宝贵的","Time is valuable."],
+        ["wonder","v. 想知道","I wonder what happens next."]
     ];
 
-    $("levelName").textContent =
-        levels[Math.min(Math.floor((level - 1) / 3), levels.length - 1)];
+    const phrases=[
+        ["Take your time.","慢慢来。"],
+        ["Keep in touch.","保持联系。"],
+        ["Give it a try.","试一试。"],
+        ["On the way.","在路上。"],
+        ["Never mind.","没关系。"],
+        ["It depends.","看情况。"],
+        ["Sounds good.","听起来不错。"],
+        ["I'm looking forward to it.","我很期待。"]
+    ];
 
-    $("dueCount").textContent = dueWords().length;
-    $("newCount").textContent = newWords().length;
-    $("matureCount").textContent = matureWords().length;
+    const clozes=[
+        ["She is {{c1::interested}} in music.","她对音乐感兴趣。"],
+        ["Practice {{c1::makes}} perfect.","熟能生巧。"],
+        ["I look forward to {{c1::seeing}} you.","期待见到你。"],
+        ["He has lived here {{c1::since}} 2020.","他从2020年起就住在这里。"]
+    ];
 
-    $("undoBtn").disabled = !undoData || busy;
+    const cards=[];
 
-    renderWeek();
+    words.forEach(w=>{
+        cards.push(createCardObject(
+            decks[0].id,w[0],w[1],w[2],"英语"
+        ));
+    });
+
+    phrases.forEach(w=>{
+        cards.push(createCardObject(
+            decks[1].id,w[0],w[1],"","短语"
+        ));
+    });
+
+    clozes.forEach(w=>{
+        cards.push(createCardObject(
+            decks[2].id,w[0],w[1],"","填空","cloze"
+        ));
+    });
+
+    return {
+        version:1,
+        decks,
+        cards,
+        logs:[],
+        dark:false
+    };
 }
 
-function renderWeek() {
-    const container = $("week");
-    container.replaceChildren();
+function validData(data){
+    if(!data||data.version!==1||
+       !Array.isArray(data.decks)||
+       !data.decks.length||
+       !Array.isArray(data.cards)||
+       !Array.isArray(data.logs))return false;
 
-    const names = ["日", "一", "二", "三", "四", "五", "六"];
+    const ids=new Set();
 
-    for (let i = 6; i >= 0; i--) {
-        const date = previousDate(i);
-        const record = state.history[dayKey(date)];
+    for(const deck of data.decks){
+        if(!deck||typeof deck.id!=="string"||
+           typeof deck.name!=="string"||
+           ids.has(deck.id)||
+           !Number.isInteger(deck.newLimit)||
+           deck.newLimit<0||
+           !Number.isInteger(deck.reviewLimit)||
+           deck.reviewLimit<0||
+           !Number.isFinite(deck.retention)||
+           deck.retention<70||deck.retention>99)return false;
 
-        const day = document.createElement("div");
-        day.className = "day";
-        day.textContent = names[date.getDay()];
+        ids.add(deck.id);
+    }
 
-        const circle = document.createElement("div");
-        circle.className = "day-circle";
+    const cardIds=new Set();
 
-        if (record?.ids.length) {
-            circle.classList.add("done");
-            circle.textContent = "✓";
-        } else {
-            circle.textContent = date.getDate();
+    for(const c of data.cards){
+        if(!c||!ids.has(c.deckId)||
+           typeof c.id!=="string"||
+           cardIds.has(c.id)||
+           typeof c.front!=="string"||
+           typeof c.back!=="string"||
+           typeof c.extra!=="string"||
+           typeof c.tags!=="string"||
+           typeof c.paused!=="boolean"||
+           typeof c.buriedUntil!=="string"||
+           !c.schedule||
+           ![0,1,2,3].includes(c.schedule.state))return false;
+
+        cardIds.add(c.id);
+
+        for(const field of [
+            "due","stability","difficulty","elapsed_days",
+            "scheduled_days","reps","lapses","learning_steps"
+        ]){
+            if(!Number.isFinite(c.schedule[field])||
+               c.schedule[field]<0)return false;
         }
 
-        if (i === 0) circle.classList.add("today");
+        if(c.schedule.last_review!==null&&
+           !Number.isFinite(c.schedule.last_review))return false;
+    }
 
-        day.appendChild(circle);
-        container.appendChild(day);
+    return data.logs.every(l=>
+        l&&typeof l.date==="string"&&
+        typeof l.deckId==="string"&&
+        [1,2,3,4].includes(l.grade)
+    );
+}
+
+function load(){
+    try{
+        const saved=localStorage.getItem(STORAGE_KEY);
+
+        if(saved){
+            const parsed=JSON.parse(saved);
+
+            if(validData(parsed))return parsed;
+
+            throw new Error("数据损坏");
+        }
+    }catch(e){
+        storageLocked=true;
+        warn("无法读取本地数据，请先检查浏览器存储或恢复备份。");
+    }
+
+    return createDefaultData();
+}
+
+let data=load();
+
+function save(){
+    if(storageLocked)return;
+
+    try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    }catch(e){
+        warn("保存失败，请及时导出备份。");
     }
 }
 
-function displayWord(word) {
-    currentWord = word;
-    revealed = false;
-
-    $("studyArea").hidden = false;
-    $("complete").hidden = true;
-
-    $("word").textContent = word.word;
-    $("meaning").textContent = word.meaning;
-    $("phonetic").textContent = word.phonetic;
-    $("example").textContent = word.example;
-    $("exampleCn").textContent = word.exampleCn;
-
-    $("exampleBox").hidden = !word.example && !word.exampleCn;
-
-    $("cardTag").textContent =
-        word.reviews === 0 ? "✨ 新单词" : "🔄 复习";
-
-    $("favoriteBtn").textContent = word.favorite ? "★" : "☆";
-
-    $("answer").hidden = true;
-    $("questionHint").hidden = false;
-    $("ratings").hidden = true;
-    $("revealBtn").hidden = false;
-
-    const card = $("card");
-
-    card.className = "card";
-    void card.offsetWidth;
-    card.classList.add("enter");
-
-    if (state.settings.autoSpeak && activePage === "study") {
-        speak(word.word);
-    }
+function deckById(id){
+    return data.decks.find(d=>d.id===id);
 }
 
-function nextCard() {
-    if (busy) return;
-
-    renderDashboard();
-
-    const due = dueWords();
-
-    // 到期复习优先
-    if (due.length) {
-        displayWord(due[0]);
-        return;
-    }
-
-    const fresh = newWords();
-
-    if (fresh.length && (todayCount() < state.goal || extraStudy)) {
-        displayWord(fresh[0]);
-        return;
-    }
-
-    showComplete();
+function cardById(id){
+    return data.cards.find(c=>c.id===id);
 }
 
-function showComplete() {
-    currentWord = null;
-    revealed = false;
-
-    $("studyArea").hidden = true;
-    $("complete").hidden = false;
-
-    const fresh = newWords();
-    const goalDone = todayCount() >= state.goal;
-
-    if (state.words.length === 0) {
-        $("completeTitle").textContent = "词库还是空的";
-        $("completeText").textContent = "添加一些单词，开始你的学习之旅。";
-        $("continueBtn").textContent = "添加单词";
-        return;
-    }
-
-    $("completeTitle").textContent =
-        goalDone ? "今天的目标完成啦！" : "本轮学习完成！";
-
-    if (fresh.length) {
-        $("completeText").textContent =
-            `今天已学习 ${todayCount()} 个单词，还可以继续挑战。`;
-
-        $("continueBtn").textContent = "继续学习新单词";
-    } else {
-        const nextDue = Math.min(...state.words.map(w => w.due));
-        const remaining = Math.max(0, nextDue - Date.now());
-
-        const nextTime = remaining < DAY
-            ? `${Math.max(1, Math.ceil(remaining / MINUTE))} 分钟后`
-            : `${Math.ceil(remaining / DAY)} 天后`;
-
-        $("completeText").textContent =
-            `没有待学的新词了。下一次复习约在 ${nextTime}。`;
-
-        $("continueBtn").textContent = "前往词库";
-    }
-}
-
-function revealAnswer() {
-    if (!currentWord || revealed || busy) return;
-
-    revealed = true;
-
-    $("answer").hidden = false;
-    $("questionHint").hidden = true;
-
-    $("revealBtn").hidden = true;
-    $("ratings").hidden = false;
-
-    for (let grade = 0; grade < 4; grade++) {
-        const result = schedule(currentWord, grade);
-
-        $("interval" + grade).textContent =
-            formatInterval(result.interval);
-    }
-
-    cheerFox();
-}
-
-function rateWord(grade) {
-    if (!currentWord || !revealed || busy) return;
-
-    busy = true;
-
-    const word = currentWord;
-    const today = dayKey();
-
-    undoData = {
-        word: { ...word },
-        xp: state.xp,
-        date: today,
-        history: state.history[today]
-            ? structuredClone(state.history[today])
-            : null
+function getQueue(deckId=null){
+    const queue={
+        fresh:[],
+        learning:[],
+        review:[]
     };
 
-    const beforeCount = todayCount();
-    const oldLevel = Math.floor(state.xp / 200);
+    const now=Date.now();
+    const today=dateKey();
 
-    const result = schedule(word, grade);
+    const decks=deckId?
+        data.decks.filter(d=>d.id===deckId):
+        data.decks;
 
-    Object.assign(word, result);
+    for(const deck of decks){
+        const logs=data.logs.filter(l=>
+            l.deckId===deck.id&&l.date===today
+        );
 
-    if (!state.history[today]) {
-        state.history[today] = {
-            ids: [],
-            reviews: 0,
-            correct: 0
+        const studiedNew=logs.filter(l=>l.oldState===0).length;
+        const studiedReviews=logs.filter(l=>l.oldState===2).length;
+
+        const remainingNew=Math.max(0,deck.newLimit-studiedNew);
+
+        const remainingReviews=Math.max(
+            0,deck.reviewLimit-studiedReviews
+        );
+
+        const cards=data.cards.filter(c=>
+            c.deckId===deck.id&&
+            !c.paused&&
+            c.buriedUntil<=today
+        );
+
+        queue.fresh.push(
+            ...cards.filter(c=>c.schedule.state===0)
+            .slice(0,remainingNew)
+        );
+
+        queue.learning.push(
+            ...cards.filter(c=>
+                [1,3].includes(c.schedule.state)&&
+                c.schedule.due<=now
+            )
+        );
+
+        queue.review.push(
+            ...cards.filter(c=>
+                c.schedule.state===2&&
+                c.schedule.due<=now
+            )
+            .sort((a,b)=>a.schedule.due-b.schedule.due)
+            .slice(0,remainingReviews)
+        );
+    }
+
+    queue.learning.sort(
+        (a,b)=>a.schedule.due-b.schedule.due
+    );
+
+    queue.review.sort(
+        (a,b)=>a.schedule.due-b.schedule.due
+    );
+
+    queue.all=[
+        ...queue.learning,
+        ...queue.review,
+        ...queue.fresh
+    ];
+
+    return queue;
+}
+
+function getSchedulePreview(card){
+    if(!fsrsAvailable){
+        throw new Error("FSRS 记忆算法加载失败，请联网刷新页面。");
+    }
+
+    const deck=deckById(card.deckId);
+
+    const scheduler=FSRS.fsrs({
+        request_retention:deck.retention/100,
+        maximum_interval:36500,
+        enable_fuzz:false,
+        enable_short_term:true,
+        learning_steps:["1m","10m"],
+        relearning_steps:["10m"]
+    });
+
+    const now=new Date();
+
+    let input=FSRS.createEmptyCard(now);
+
+    if(card.schedule.reps>0){
+        input={
+            ...card.schedule,
+            due:new Date(card.schedule.due),
+            last_review:card.schedule.last_review?
+                new Date(card.schedule.last_review):
+                undefined
         };
     }
 
-    const record = state.history[today];
-
-    if (!record.ids.includes(word.id)) {
-        record.ids.push(word.id);
-    }
-
-    record.reviews++;
-
-    if (grade >= 2) record.correct++;
-
-    const rewards = [2, 5, 10, 12];
-    const earned = rewards[grade];
-
-    state.xp += earned;
-
-    save();
-    renderDashboard();
-
-    showXP(earned);
-
-    $("card").className = grade === 0 ? "card again" : "card good";
-
-    if (grade >= 2) {
-        cheerFox();
-        playSound("success");
-    } else {
-        playSound("retry");
-    }
-
-    if (beforeCount < state.goal && todayCount() >= state.goal) {
-        confetti(85);
-        playSound("complete");
-        toast("🎉 每日目标达成！");
-    } else if (Math.floor(state.xp / 200) > oldLevel) {
-        confetti(55);
-        toast(`🎉 升级啦！Lv.${Math.floor(state.xp / 200) + 1}`);
-    } else {
-        const messages = [
-            "没关系，稍后再见一次 🌱",
-            "再练几次就会更熟悉！",
-            "记得很棒！✨",
-            "太厉害啦！🚀"
-        ];
-
-        toast(messages[grade]);
-    }
-
-    setTimeout(() => {
-        busy = false;
-        currentWord = null;
-
-        nextCard();
-
-        if (activePage === "library") renderLibrary();
-        if (activePage === "stats") renderStats();
-    }, 480);
+    return scheduler.repeat(input,now);
 }
 
-function undoRating() {
-    if (!undoData || busy) return;
-
-    const old = undoData;
-    const index = state.words.findIndex(w => w.id === old.word.id);
-
-    if (index === -1) return;
-
-    const favorite = state.words[index].favorite;
-
-    state.words[index] = {
-        ...old.word,
-        favorite
+function serializeSchedule(card){
+    return {
+        state:card.state,
+        due:new Date(card.due).getTime(),
+        stability:card.stability,
+        difficulty:card.difficulty,
+        elapsed_days:card.elapsed_days,
+        scheduled_days:card.scheduled_days,
+        reps:card.reps,
+        lapses:card.lapses,
+        learning_steps:card.learning_steps||0,
+        last_review:card.last_review?
+            new Date(card.last_review).getTime():
+            null
     };
+}
 
-    state.xp = old.xp;
+function timeLabel(due){
+    const ms=new Date(due).getTime()-Date.now();
+    const minutes=Math.max(1,Math.round(ms/60000));
 
-    if (old.history) {
-        state.history[old.date] = old.history;
-    } else {
-        delete state.history[old.date];
+    if(minutes<60)return minutes+" 分钟";
+
+    const hours=minutes/60;
+
+    if(hours<24)return +hours.toFixed(1)+" 小时";
+
+    const days=hours/24;
+
+    if(days<30)return Math.round(days)+" 天";
+    if(days<365)return +(days/30).toFixed(1)+" 个月";
+
+    return +(days/365).toFixed(1)+" 年";
+}
+
+function renderHome(){
+    const queue=getQueue();
+
+    $("todayTotal").textContent=queue.all.length;
+
+    const done=data.logs.filter(
+        l=>l.date===dateKey()
+    ).length;
+
+    $("todayInfo").textContent=
+        `今日已作答 ${done} 次 · ${data.decks.length} 个牌组`;
+
+    $("deckList").replaceChildren();
+
+    const icons=["📘","💬","✏️","📗","🧠","🌍","📙","🎯"];
+
+    data.decks.forEach((deck,index)=>{
+        const q=getQueue(deck.id);
+
+        const count=data.cards.filter(
+            c=>c.deckId===deck.id
+        ).length;
+
+        const row=document.createElement("div");
+        row.className="deck-row";
+
+        const name=document.createElement("button");
+        name.className="deck-name";
+
+        const icon=document.createElement("span");
+        icon.className="deck-icon";
+        icon.textContent=icons[index%icons.length];
+
+        const details=document.createElement("div");
+
+        const title=document.createElement("strong");
+        title.textContent=deck.name;
+
+        const info=document.createElement("small");
+        info.textContent=count+" 张卡片";
+
+        details.append(title,info);
+        name.append(icon,details);
+
+        name.onclick=()=>startStudy(deck.id);
+
+        row.appendChild(name);
+
+        [
+            ["blue",q.fresh.length],
+            ["red",q.learning.length],
+            ["green",q.review.length]
+        ].forEach(([color,value])=>{
+            const span=document.createElement("span");
+            span.className=color;
+            span.textContent=value;
+            row.appendChild(span);
+        });
+
+        const settings=document.createElement("button");
+        settings.textContent="⚙";
+        settings.title="牌组设置";
+        settings.onclick=()=>openDeckDialog(deck.id);
+
+        row.appendChild(settings);
+
+        $("deckList").appendChild(row);
+    });
+}
+
+function switchPage(page){
+    if(busy)return;
+
+    currentPage=page;
+
+    document.querySelectorAll(".page").forEach(p=>{
+        p.hidden=p.id!==page;
+    });
+
+    document.querySelectorAll("nav button").forEach(b=>{
+        b.classList.toggle(
+            "active",
+            b.dataset.page===page||
+            (page==="study"&&b.dataset.page==="home")
+        );
+    });
+
+    if(page==="home")renderHome();
+
+    if(page==="browse"){
+        updateDeckSelects();
+        renderBrowse();
     }
 
-    undoData = null;
+    if(page==="stats")renderStats();
+
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function startStudy(id=null){
+    if(!fsrsAvailable){
+        alert("FSRS 算法库加载失败，请联网后刷新网页。");
+        return;
+    }
+
+    currentDeck=id;
+    currentCard=null;
+
+    switchPage("study");
+
+    $("studyTitle").textContent=
+        id?deckById(id).name:"全部牌组";
+
+    nextCard();
+}
+
+function nextCard(){
+    const queue=getQueue(currentDeck);
+
+    $("newCount").textContent=queue.fresh.length;
+    $("learnCount").textContent=queue.learning.length;
+    $("reviewCount").textContent=queue.review.length;
+
+    $("undoBtn").disabled=!undoData;
+
+    if(!queue.all.length){
+        currentCard=null;
+        answered=false;
+
+        $("studyArea").hidden=true;
+        $("complete").hidden=false;
+
+        const future=data.cards.filter(c=>
+            (!currentDeck||c.deckId===currentDeck)&&
+            !c.paused&&
+            c.schedule.state!==0&&
+            c.schedule.due>Date.now()
+        ).sort((a,b)=>a.schedule.due-b.schedule.due);
+
+        $("completeInfo").textContent=future.length?
+            "下一次复习约在 "+timeLabel(future[0].schedule.due)+"后。":
+            "当前没有待学卡片，可能已达到每日学习上限。";
+
+        return;
+    }
+
+    displayCard(queue.all[0]);
+}
+
+function displayCard(card){
+    currentCard=card;
+    answered=false;
+
+    $("studyArea").hidden=false;
+    $("complete").hidden=true;
+
+    $("showAnswer").hidden=false;
+    $("ratings").hidden=true;
+
+    $("back").hidden=true;
+    $("extra").hidden=true;
+
+    const stateNames=["新卡","学习中","复习","重学"];
+
+    $("cardStatus").textContent=
+        deckById(card.deckId).name+" · "+
+        stateNames[card.schedule.state];
+
+    if(card.type==="cloze"){
+        $("front").innerHTML=escapeHTML(card.front)
+            .replace(/\{\{c\d+::([\s\S]*?)\}\}/g,
+                "<mark>[ … ]</mark>");
+
+        $("speakBtn").hidden=true;
+    }else{
+        $("front").textContent=card.front;
+        $("speakBtn").hidden=false;
+    }
+
+    $("flashcard").classList.remove("new");
+
+    void $("flashcard").offsetWidth;
+
+    $("flashcard").classList.add("new");
+}
+
+function showAnswer(){
+    if(!currentCard||answered||busy)return;
+
+    let preview;
+
+    try{
+        preview=getSchedulePreview(currentCard);
+    }catch(e){
+        toast(e.message);
+        return;
+    }
+
+    answered=true;
+
+    $("back").hidden=false;
+    $("showAnswer").hidden=true;
+    $("ratings").hidden=false;
+
+    if(currentCard.type==="cloze"){
+        $("back").innerHTML=escapeHTML(currentCard.front)
+            .replace(
+                /\{\{c\d+::([\s\S]*?)\}\}/g,
+                "<mark>$1</mark>"
+            );
+
+        $("extra").textContent=[
+            currentCard.back,currentCard.extra
+        ].filter(Boolean).join("\n");
+
+        $("speakBtn").hidden=false;
+    }else{
+        $("back").textContent=currentCard.back;
+        $("extra").textContent=currentCard.extra;
+    }
+
+    $("extra").hidden=!$("extra").textContent;
+
+    for(let grade=1;grade<=4;grade++){
+        $("time"+grade).textContent=
+            timeLabel(preview[grade].card.due);
+    }
+}
+
+function rate(grade){
+    if(!currentCard||!answered||busy)return;
+
+    let preview;
+
+    try{
+        preview=getSchedulePreview(currentCard);
+    }catch(e){
+        toast(e.message);
+        return;
+    }
+
+    busy=true;
+
+    const card=currentCard;
+
+    undoData={
+        card:JSON.parse(JSON.stringify(card)),
+        deck:currentDeck
+    };
+
+    const oldState=card.schedule.state;
+
+    card.schedule=serializeSchedule(preview[grade].card);
+
+    data.logs.push({
+        cardId:card.id,
+        deckId:card.deckId,
+        date:dateKey(),
+        time:Date.now(),
+        grade,
+        oldState
+    });
 
     save();
-    renderDashboard();
-    displayWord(state.words[index]);
+
+    const colors=[
+        "",
+        "#ef6262",
+        "#ef9c35",
+        "#23b879",
+        "#3478f6"
+    ];
+
+    $("flashcard").style.borderColor=colors[grade];
+
+    playSound(grade);
+
+    if(grade===4){
+        celebrate(12);
+    }
+
+    window.speechSynthesis?.cancel();
+
+    setTimeout(()=>{
+        $("flashcard").style.borderColor="";
+        busy=false;
+
+        const remaining=getQueue(currentDeck).all.length;
+
+        if(!remaining)celebrate(60);
+
+        nextCard();
+    },280);
+}
+
+function undo(){
+    if(!undoData||busy)return;
+
+    const index=data.cards.findIndex(
+        c=>c.id===undoData.card.id
+    );
+
+    if(index<0)return;
+
+    data.cards[index]=undoData.card;
+
+    currentDeck=undoData.deck;
+
+    data.logs.pop();
+
+    const restored=data.cards[index];
+
+    undoData=null;
+
+    save();
+
+    $("studyTitle").textContent=currentDeck?
+        deckById(currentDeck).name:"全部牌组";
+
+    nextCard();
+
+    displayCard(restored);
+
+    $("undoBtn").disabled=true;
 
     toast("已撤销上一次评分");
 }
 
-/* =========================================
-   7. 词库管理
-========================================= */
+function speak(){
+    if(!currentCard)return;
 
-let editingId = null;
-
-function renderLibrary() {
-    const query = $("search").value.trim().toLowerCase();
-    const filter = $("filter").value;
-
-    let words = state.words.filter(w =>
-        w.word.toLowerCase().includes(query) ||
-        w.meaning.toLowerCase().includes(query)
-    );
-
-    if (filter === "new") {
-        words = words.filter(w => w.reviews === 0);
-    }
-
-    if (filter === "due") {
-        words = words.filter(w => w.reviews > 0 && w.due <= Date.now());
-    }
-
-    if (filter === "fav") {
-        words = words.filter(w => w.favorite);
-    }
-
-    if (filter === "mature") {
-        words = words.filter(w => w.interval >= 21);
-    }
-
-    $("libraryCount").textContent =
-        `共 ${state.words.length} 个单词，当前显示 ${words.length} 个`;
-
-    const list = $("wordList");
-    list.replaceChildren();
-
-    if (!words.length) {
-        const empty = document.createElement("div");
-
-        empty.className = "empty";
-        empty.textContent = "这里还没有符合条件的单词 🦊";
-
-        list.appendChild(empty);
+    if(!("speechSynthesis" in window)){
+        toast("当前浏览器不支持朗读");
         return;
     }
 
-    const fragment = document.createDocumentFragment();
+    if(currentCard.type==="cloze"&&!answered)return;
 
-    words.forEach(word => {
-        const item = document.createElement("div");
-        item.className = "word-item";
+    const text=currentCard.front.replace(
+        /\{\{c\d+::([\s\S]*?)\}\}/g,
+        "$1"
+    );
 
-        const info = document.createElement("div");
-        info.className = "word-info";
+    speechSynthesis.cancel();
 
-        const name = document.createElement("strong");
-        name.textContent = word.word;
+    const utterance=new SpeechSynthesisUtterance(text);
 
-        const meaning = document.createElement("p");
-        meaning.textContent = word.meaning;
+    utterance.lang=/[\u4e00-\u9fa5]/.test(text)?
+        "zh-CN":"en-US";
 
-        const status = document.createElement("p");
+    utterance.rate=.88;
 
-        if (word.reviews === 0) {
-            status.textContent = "新单词";
-        } else if (word.due <= Date.now()) {
-            status.textContent = "待复习";
-            status.style.color = "#e48b23";
-        } else {
-            status.textContent =
-                "下次复习 " + new Date(word.due).toLocaleString("zh-CN");
+    speechSynthesis.speak(utterance);
+}
+
+function celebrate(count=40){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+
+    const colors=[
+        "#3478f6","#23b879","#ffb443",
+        "#ef6262","#a782ff","#ff82bd"
+    ];
+
+    for(let i=0;i<count;i++){
+        const el=document.createElement("div");
+
+        el.className="confetti";
+        el.style.left=Math.random()*100+"vw";
+        el.style.background=colors[
+            Math.floor(Math.random()*colors.length)
+        ];
+
+        el.style.setProperty(
+            "--x",
+            Math.random()*240-120+"px"
+        );
+
+        el.style.animationDuration=
+            1.2+Math.random()+"s";
+
+        document.body.appendChild(el);
+
+        setTimeout(()=>el.remove(),2500);
+    }
+}
+
+let audioContext;
+
+function playSound(grade){
+    try{
+        const Audio=window.AudioContext||
+            window.webkitAudioContext;
+
+        if(!Audio)return;
+
+        audioContext ||= new Audio();
+
+        if(audioContext.state==="suspended"){
+            audioContext.resume();
         }
 
-        info.append(name, meaning, status);
+        const notes=grade>=3?
+            [523.25,659.25,783.99]:
+            [392,330];
 
-        const actions = document.createElement("div");
-        actions.className = "word-actions";
+        notes.forEach((frequency,i)=>{
+            const osc=audioContext.createOscillator();
+            const gain=audioContext.createGain();
 
-        function action(icon, title, fn) {
-            const button = document.createElement("button");
+            const start=audioContext.currentTime+i*.08;
 
-            button.className = "icon-btn";
-            button.textContent = icon;
-            button.title = title;
-            button.setAttribute("aria-label", title);
+            osc.type="sine";
+            osc.frequency.value=frequency;
 
-            button.addEventListener("click", fn);
+            gain.gain.setValueAtTime(.001,start);
+            gain.gain.exponentialRampToValueAtTime(
+                .075,start+.02
+            );
 
-            actions.appendChild(button);
+            gain.gain.exponentialRampToValueAtTime(
+                .001,start+.23
+            );
 
-            return button;
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            osc.start(start);
+            osc.stop(start+.25);
+        });
+    }catch(e){}
+}
+
+function openDeckDialog(id=null){
+    if(busy)return;
+
+    editingDeck=id;
+
+    const deck=id?deckById(id):createDeckObject("");
+
+    $("deckDialogTitle").textContent=
+        id?"牌组设置":"新建牌组";
+
+    $("deckName").value=deck.name;
+    $("newLimit").value=deck.newLimit;
+    $("reviewLimit").value=deck.reviewLimit;
+    $("retention").value=deck.retention;
+
+    $("deleteDeck").hidden=!id;
+
+    $("deckDialog").showModal();
+    $("deckName").focus();
+}
+
+$("deckForm").onsubmit=e=>{
+    e.preventDefault();
+
+    const name=$("deckName").value.trim();
+
+    if(!name){
+        alert("请输入牌组名称");
+        return;
+    }
+
+    if(data.decks.some(d=>
+        d.name===name&&d.id!==editingDeck
+    )){
+        alert("已经存在同名牌组");
+        return;
+    }
+
+    const deck=editingDeck?
+        deckById(editingDeck):
+        createDeckObject(name);
+
+    deck.name=name;
+    deck.newLimit=Number($("newLimit").value);
+    deck.reviewLimit=Number($("reviewLimit").value);
+    deck.retention=Number($("retention").value);
+
+    if(!editingDeck)data.decks.push(deck);
+
+    save();
+
+    $("deckDialog").close();
+
+    renderHome();
+
+    toast("牌组已保存");
+};
+
+$("deleteDeck").onclick=()=>{
+    if(!editingDeck)return;
+
+    if(data.decks.length<=1){
+        alert("至少需要保留一个牌组");
+        return;
+    }
+
+    const deck=deckById(editingDeck);
+
+    const count=data.cards.filter(
+        c=>c.deckId===editingDeck
+    ).length;
+
+    if(!confirm(
+        `确定删除「${deck.name}」及其中 ${count} 张卡片吗？`
+    ))return;
+
+    data.decks=data.decks.filter(
+        d=>d.id!==editingDeck
+    );
+
+    data.cards=data.cards.filter(
+        c=>c.deckId!==editingDeck
+    );
+
+    undoData=null;
+
+    save();
+
+    $("deckDialog").close();
+
+    renderHome();
+};
+
+function fillDeckSelect(element,all=false){
+    const previous=element.value;
+
+    element.replaceChildren();
+
+    if(all){
+        element.add(new Option("全部牌组","all"));
+    }
+
+    data.decks.forEach(d=>{
+        element.add(new Option(d.name,d.id));
+    });
+
+    if([...element.options].some(o=>o.value===previous)){
+        element.value=previous;
+    }
+}
+
+function updateDeckSelects(){
+    fillDeckSelect($("cardDeck"));
+    fillDeckSelect($("importDeck"));
+    fillDeckSelect($("filterDeck"),true);
+}
+
+function openCardDialog(id=null){
+    if(busy)return;
+
+    editingCard=id;
+
+    updateDeckSelects();
+
+    const card=id?cardById(id):null;
+
+    $("cardDialogTitle").textContent=
+        card?"编辑卡片":"添加卡片";
+
+    $("cardDeck").value=
+        card?.deckId||
+        (currentPage==="study"?currentDeck:null)||
+        data.decks[0].id;
+
+    $("cardFront").value=card?.front||"";
+    $("cardBack").value=card?.back||"";
+    $("cardExtra").value=card?.extra||"";
+    $("cardTags").value=card?.tags||"";
+
+    $("cardType").value=card?.type||"basic";
+
+    $("cardType").querySelector(
+        'option[value="reverse"]'
+    ).disabled=!!card;
+
+    $("deleteCard").hidden=!card;
+
+    updateCardType();
+
+    $("cardDialog").showModal();
+    $("cardFront").focus();
+}
+
+function updateCardType(){
+    const cloze=$("cardType").value==="cloze";
+
+    $("clozeHelp").hidden=!cloze;
+
+    $("cardBack").required=!cloze;
+
+    $("backLabel").textContent=
+        cloze?"答案说明（可选）":"背面";
+}
+
+$("cardType").onchange=updateCardType;
+
+$("makeCloze").onclick=()=>{
+    const input=$("cardFront");
+
+    const start=input.selectionStart;
+    const end=input.selectionEnd;
+
+    if(start===end){
+        alert("请先选中需要挖空的文字");
+        return;
+    }
+
+    const selected=input.value.slice(start,end);
+
+    input.setRangeText(
+        "{{c1::"+selected+"}}",
+        start,end,"end"
+    );
+
+    input.focus();
+};
+
+$("cardForm").onsubmit=e=>{
+    e.preventDefault();
+
+    const deckId=$("cardDeck").value;
+    const front=$("cardFront").value.trim();
+    const back=$("cardBack").value.trim();
+    const extra=$("cardExtra").value.trim();
+    const tags=$("cardTags").value.trim();
+    const type=$("cardType").value;
+
+    if(!front||(!back&&type!=="cloze")){
+        alert("请填写卡片内容");
+        return;
+    }
+
+    if(type==="cloze"&&
+       !/\{\{c\d+::.+?\}\}/s.test(front)){
+        alert("请使用 {{c1::答案}} 标记填空位置");
+        return;
+    }
+
+    if(editingCard){
+        const card=cardById(editingCard);
+
+        Object.assign(card,{
+            deckId,
+            front,
+            back,
+            extra,
+            tags,
+            type
+        });
+    }else{
+        data.cards.push(createCardObject(
+            deckId,front,back,extra,tags,
+            type==="reverse"?"basic":type
+        ));
+
+        if(type==="reverse"){
+            data.cards.push(createCardObject(
+                deckId,back,front,extra,tags,"basic"
+            ));
+        }
+    }
+
+    undoData=null;
+
+    save();
+
+    $("cardDialog").close();
+
+    refreshCurrentPage();
+
+    toast(type==="reverse"?
+        "已添加两张双向卡片":"卡片已保存");
+};
+
+$("deleteCard").onclick=()=>{
+    if(!editingCard)return;
+
+    if(!confirm("确定删除这张卡片吗？"))return;
+
+    data.cards=data.cards.filter(
+        c=>c.id!==editingCard
+    );
+
+    undoData=null;
+
+    save();
+
+    $("cardDialog").close();
+
+    refreshCurrentPage();
+
+    toast("卡片已删除");
+};
+
+function refreshCurrentPage(){
+    if(currentPage==="home")renderHome();
+    if(currentPage==="browse")renderBrowse();
+    if(currentPage==="stats")renderStats();
+    if(currentPage==="study")nextCard();
+}
+
+function togglePause(id){
+    if(busy)return;
+
+    const card=cardById(id);
+
+    if(!card)return;
+
+    card.paused=!card.paused;
+
+    undoData=null;
+
+    save();
+
+    refreshCurrentPage();
+
+    toast(card.paused?"卡片已暂停":"卡片已恢复");
+}
+
+function buryCard(){
+    if(!currentCard||busy)return;
+
+    currentCard.buriedUntil=dateKey(getDate(1));
+
+    undoData=null;
+
+    save();
+
+    nextCard();
+
+    toast("已搁置到明天");
+}
+
+function renderBrowse(){
+    const query=$("search").value.trim().toLowerCase();
+
+    const deck=$("filterDeck").value;
+    const filter=$("filterState").value;
+
+    const cards=data.cards.filter(c=>{
+        if(deck&&deck!=="all"&&c.deckId!==deck)return false;
+
+        if(query&&![c.front,c.back,c.tags,c.extra]
+            .join(" ").toLowerCase().includes(query))return false;
+
+        if(filter==="new")return c.schedule.state===0;
+
+        if(filter==="learning"){
+            return [1,3].includes(c.schedule.state);
         }
 
-        action("🔊", "朗读", () => speak(word.word));
+        if(filter==="review")return c.schedule.state===2;
 
-        action(word.favorite ? "⭐" : "☆", "收藏", () => {
-            word.favorite = !word.favorite;
+        if(filter==="paused")return c.paused;
 
-            if (currentWord?.id === word.id) {
-                $("favoriteBtn").textContent = word.favorite ? "★" : "☆";
-            }
+        if(filter==="due"){
+            return c.schedule.state!==0&&
+                c.schedule.due<=Date.now()&&
+                !c.paused&&
+                c.buriedUntil<=dateKey();
+        }
 
-            save();
-            renderLibrary();
-        });
+        return true;
+    });
 
-        action("✎", "编辑", () => openWordDialog(word));
+    $("browseCount").textContent=
+        cards.length+" 张卡片";
 
-        const remove = action("×", "删除", () => {
-            if (!confirm(`确定删除单词「${word.word}」吗？`)) return;
+    const list=$("cardList");
 
-            state.words = state.words.filter(w => w.id !== word.id);
+    list.replaceChildren();
 
-            if (currentWord?.id === word.id) currentWord = null;
+    if(!cards.length){
+        const empty=document.createElement("div");
 
-            undoData = null;
+        empty.className="empty";
+        empty.textContent="没有找到匹配的卡片";
 
-            save();
-            renderLibrary();
-            renderDashboard();
+        list.appendChild(empty);
 
-            toast("单词已删除");
-        });
+        return;
+    }
 
-        remove.classList.add("danger");
+    const fragment=document.createDocumentFragment();
 
-        item.append(info, actions);
-        fragment.appendChild(item);
+    cards.forEach(card=>{
+        const row=document.createElement("div");
+
+        row.className="card-row";
+
+        const info=document.createElement("div");
+
+        info.className="card-info";
+
+        const front=document.createElement("strong");
+
+        front.textContent=card.front;
+
+        const back=document.createElement("p");
+
+        back.textContent=card.back;
+
+        const state=document.createElement("p");
+
+        const states=["新卡","学习中","复习","重学"];
+
+        let status=states[card.schedule.state];
+
+        if(card.paused){
+            status="已暂停";
+        }else if(card.buriedUntil>dateKey()){
+            status="已搁置";
+        }else if(card.schedule.state!==0){
+            status+=card.schedule.due<=Date.now()?
+                " · 已到期":
+                " · "+new Date(card.schedule.due)
+                    .toLocaleString("zh-CN");
+        }
+
+        state.textContent=
+            deckById(card.deckId).name+" · "+status;
+
+        info.append(front,back,state);
+
+        const actions=document.createElement("div");
+
+        actions.className="card-actions";
+
+        const pause=document.createElement("button");
+
+        pause.textContent=card.paused?"恢复":"暂停";
+
+        pause.onclick=()=>togglePause(card.id);
+
+        const edit=document.createElement("button");
+
+        edit.textContent="编辑";
+
+        edit.onclick=()=>openCardDialog(card.id);
+
+        actions.append(pause,edit);
+
+        if(card.buriedUntil>dateKey()){
+            const unbury=document.createElement("button");
+            unbury.textContent="取消搁置";
+
+            unbury.onclick=()=>{
+                card.buriedUntil="";
+                save();
+                renderBrowse();
+            };
+
+            actions.appendChild(unbury);
+        }
+
+        row.append(info,actions);
+
+        fragment.appendChild(row);
     });
 
     list.appendChild(fragment);
 }
 
-function openWordDialog(word = null) {
-    editingId = word?.id || null;
+function renderStats(){
+    $("totalCards").textContent=data.cards.length;
 
-    $("wordDialogTitle").textContent = word ? "编辑单词" : "添加单词";
-
-    $("inputWord").value = word?.word || "";
-    $("inputMeaning").value = word?.meaning || "";
-    $("inputPhonetic").value = word?.phonetic || "";
-    $("inputExample").value = word?.example || "";
-    $("inputExampleCn").value = word?.exampleCn || "";
-
-    $("wordDialog").showModal();
-    $("inputWord").focus();
-}
-
-$("wordForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const word = $("inputWord").value.trim();
-    const meaning = $("inputMeaning").value.trim();
-    const phonetic = $("inputPhonetic").value.trim();
-    const example = $("inputExample").value.trim();
-    const exampleCn = $("inputExampleCn").value.trim();
-
-    if (!word || !meaning) {
-        alert("请输入单词和释义");
-        return;
-    }
-
-    const duplicate = state.words.some(w =>
-        w.id !== editingId &&
-        w.word.toLowerCase() === word.toLowerCase()
+    const today=data.logs.filter(
+        l=>l.date===dateKey()
     );
 
-    if (duplicate) {
-        alert("这个单词已经存在了");
+    $("todayReviews").textContent=today.length;
+
+    const reviewLogs=data.logs.filter(
+        l=>l.oldState===2
+    );
+
+    const correct=reviewLogs.filter(
+        l=>l.grade!==1
+    ).length;
+
+    $("accuracy").textContent=reviewLogs.length?
+        Math.round(correct/reviewLogs.length*100)+"%":
+        "—";
+
+    const activeDays=new Set(data.logs.map(l=>l.date));
+
+    let streak=0;
+
+    let offset=activeDays.has(dateKey())?0:-1;
+
+    while(activeDays.has(dateKey(getDate(offset)))){
+        streak++;
+        offset--;
+    }
+
+    $("streak").textContent=streak;
+
+    const days=[];
+
+    for(let i=-6;i<=0;i++){
+        const date=getDate(i);
+
+        days.push({
+            label:`${date.getMonth()+1}/${date.getDate()}`,
+            count:data.logs.filter(
+                l=>l.date===dateKey(date)
+            ).length
+        });
+    }
+
+    const max=Math.max(1,...days.map(d=>d.count));
+
+    $("chart").replaceChildren();
+
+    days.forEach(day=>{
+        const column=document.createElement("div");
+
+        column.className="chart-column";
+
+        const count=document.createElement("strong");
+
+        count.textContent=day.count;
+
+        const bar=document.createElement("div");
+
+        bar.className="bar";
+
+        bar.style.height=day.count/max*180+"px";
+
+        if(!day.count)bar.style.background="var(--border)";
+
+        const label=document.createElement("span");
+
+        label.textContent=day.label;
+
+        column.append(count,bar,label);
+
+        $("chart").appendChild(column);
+    });
+}
+
+$("importBtn").onclick=()=>{
+    updateDeckSelects();
+
+    $("importText").value="";
+    $("textFile").value="";
+
+    $("importDialog").showModal();
+};
+
+$("importForm").onsubmit=async e=>{
+    e.preventDefault();
+
+    const file=$("textFile").files[0];
+
+    let text=$("importText").value;
+
+    if(file){
+        try{
+            text=await file.text();
+        }catch(e){
+            alert("无法读取文件");
+            return;
+        }
+    }
+
+    if(!text.trim()){
+        alert("请输入需要导入的内容");
         return;
     }
 
-    if (editingId) {
-        const existing = state.words.find(w => w.id === editingId);
+    const deckId=$("importDeck").value;
 
-        if (existing) {
-            Object.assign(existing, {
-                word, meaning, phonetic, example, exampleCn
-            });
-        }
+    const existing=new Set(
+        data.cards.filter(c=>c.deckId===deckId)
+        .map(c=>c.front.toLowerCase())
+    );
 
-        if (currentWord?.id === editingId) currentWord = null;
+    let added=0;
+    let skipped=0;
 
-        toast("修改已保存");
-    } else {
-        state.words.push(
-            makeWord(word, meaning, phonetic, example, exampleCn)
-        );
+    const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);
 
-        toast("新单词已加入词库");
-    }
+    for(const line of lines){
+        if(!line.trim()||line.startsWith("#"))continue;
 
-    undoData = null;
+        const parts=line.split(
+            line.includes("\t")?"\t":"|"
+        ).map(s=>s.trim());
 
-    save();
+        const [front,back,extra="",tags=""]=parts;
 
-    $("wordDialog").close();
-
-    renderLibrary();
-    renderDashboard();
-
-    if (activePage === "study") nextCard();
-});
-
-$("importForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const lines = $("importText").value.split(/\r?\n/);
-    const known = new Set(state.words.map(w => w.word.toLowerCase()));
-
-    let added = 0;
-    let skipped = 0;
-
-    for (const line of lines) {
-        if (!line.trim()) continue;
-
-        const parts = line.split(/\||\t/).map(s => s.trim());
-
-        const [word, meaning, phonetic = "",
-               example = "", exampleCn = ""] = parts;
-
-        if (!word || !meaning || word.length > 100 ||
-            meaning.length > 500 || known.has(word.toLowerCase())) {
+        if(!front||!back||existing.has(front.toLowerCase())){
             skipped++;
             continue;
         }
 
-        state.words.push(
-            makeWord(word, meaning, phonetic, example, exampleCn)
-        );
+        const type=/\{\{c\d+::.+?\}\}/.test(front)?
+            "cloze":"basic";
 
-        known.add(word.toLowerCase());
+        data.cards.push(createCardObject(
+            deckId,front,back,extra,tags,type
+        ));
+
+        existing.add(front.toLowerCase());
+
         added++;
     }
 
     save();
 
-    $("importText").value = "";
     $("importDialog").close();
 
-    renderLibrary();
-    renderDashboard();
+    renderHome();
 
-    toast(`成功导入 ${added} 个，跳过 ${skipped} 个`);
-});
+    toast(`成功导入 ${added} 张，跳过 ${skipped} 张`);
+};
 
-/* =========================================
-   8. 导出与恢复
-========================================= */
-
-function exportBackup() {
-    const blob = new Blob(
-        [JSON.stringify(state, null, 2)],
-        { type: "application/json" }
+function exportBackup(){
+    const blob=new Blob(
+        [JSON.stringify(data,null,2)],
+        {type:"application/json"}
     );
 
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const url=URL.createObjectURL(blob);
 
-    a.href = url;
-    a.download = `WordIsland-${dayKey()}.json`;
+    const link=document.createElement("a");
 
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    link.href=url;
+    link.download="词屿备份-"+dateKey()+".json";
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-$("restoreFile").addEventListener("change", async event => {
-    const file = event.target.files[0];
+$("restoreFile").onchange=async event=>{
+    const file=event.target.files[0];
 
-    if (!file) return;
+    if(!file)return;
 
-    try {
-        const data = JSON.parse(await file.text());
+    try{
+        const parsed=JSON.parse(await file.text());
 
-        if (!validateState(data)) {
-            throw new Error("备份文件格式错误");
+        if(!validData(parsed)){
+            throw new Error("无效备份");
         }
 
-        const ok = confirm(
-            `备份中包含 ${data.words.length} 个单词。\n` +
-            "恢复后将覆盖当前词库和学习进度，确定继续吗？"
-        );
+        if(!confirm(
+            `备份包含 ${parsed.cards.length} 张卡片，`+
+            "确定覆盖当前数据吗？"
+        ))return;
 
-        if (!ok) return;
+        data=parsed;
 
-        state = data;
-        storageError = false;
+        storageLocked=false;
 
-        $("storageWarning").hidden = true;
-
-        currentWord = null;
-        undoData = null;
-        extraStudy = false;
+        currentCard=null;
+        currentDeck=null;
+        undoData=null;
 
         save();
 
-        renderDashboard();
-        renderLibrary();
-        renderStats();
+        applyTheme();
 
-        toast("备份恢复成功");
-    } catch (error) {
-        alert("无法恢复，请选择有效的词屿 JSON 备份文件。");
-    } finally {
-        event.target.value = "";
+        switchPage("home");
+
+        toast("数据恢复成功");
+    }catch(e){
+        alert("备份文件格式错误，请选择本版本导出的 JSON 文件。");
+    }finally{
+        event.target.value="";
     }
-});
-
-/* =========================================
-   9. 统计页面
-========================================= */
-
-function renderStats() {
-    const records = Object.values(state.history);
-
-    const reviews = records.reduce((sum, r) => sum + r.reviews, 0);
-    const correct = records.reduce((sum, r) => sum + r.correct, 0);
-
-    const learned = state.words.filter(w => w.reviews > 0).length;
-    const mature = matureWords().length;
-
-    $("statStreak").textContent = streakCount();
-    $("statLearned").textContent = learned;
-    $("statXP").textContent = state.xp;
-
-    $("statAccuracy").textContent = reviews
-        ? Math.round(correct / reviews * 100) + "%"
-        : "—";
-
-    $("statNew").textContent = newWords().length;
-    $("statLearning").textContent = learned - mature;
-    $("statMature").textContent = mature;
-    $("statReviews").textContent = reviews;
-
-    const days = [];
-
-    for (let i = 6; i >= 0; i--) {
-        const date = previousDate(i);
-
-        days.push({
-            label: `${date.getMonth() + 1}/${date.getDate()}`,
-            count: state.history[dayKey(date)]?.ids.length || 0
-        });
-    }
-
-    const max = Math.max(1, ...days.map(d => d.count));
-    const chart = $("chart");
-
-    chart.replaceChildren();
-
-    days.forEach(day => {
-        const column = document.createElement("div");
-        column.className = "chart-column";
-
-        const number = document.createElement("strong");
-        number.textContent = day.count;
-
-        const bar = document.createElement("div");
-        bar.className = "bar";
-        bar.style.height = day.count / max * 165 + "px";
-
-        if (!day.count) bar.style.background = "#e3ebe7";
-
-        const label = document.createElement("span");
-        label.textContent = day.label;
-
-        column.append(number, bar, label);
-        chart.appendChild(column);
-    });
-}
-
-/* =========================================
-   10. 设置与页面导航
-========================================= */
-
-function openSettings() {
-    $("goalInput").value = state.goal;
-    $("autoSpeak").checked = state.settings.autoSpeak;
-    $("soundEnabled").checked = state.settings.sound;
-    $("voiceSelect").value = state.settings.voice;
-
-    $("settingsDialog").showModal();
-}
-
-$("settingsForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    state.goal = Number($("goalInput").value);
-    state.settings.autoSpeak = $("autoSpeak").checked;
-    state.settings.sound = $("soundEnabled").checked;
-    state.settings.voice = $("voiceSelect").value;
-
-    extraStudy = false;
-
-    save();
-
-    $("settingsDialog").close();
-
-    renderDashboard();
-
-    if (activePage === "study" && !revealed) nextCard();
-
-    toast("设置已保存");
-});
-
-function switchPage(page) {
-    if (busy) return;
-
-    activePage = page;
-
-    document.querySelectorAll(".page").forEach(el => {
-        el.hidden = el.id !== page + "Page";
-    });
-
-    document.querySelectorAll("nav button").forEach(button => {
-        button.classList.toggle("active", button.dataset.page === page);
-    });
-
-    if (page === "study") {
-        renderDashboard();
-
-        if (!currentWord ||
-            !state.words.some(w => w.id === currentWord.id)) {
-            nextCard();
-        }
-    }
-
-    if (page === "library") renderLibrary();
-    if (page === "stats") renderStats();
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.querySelectorAll("nav button").forEach(button => {
-    button.addEventListener("click", () => {
-        switchPage(button.dataset.page);
-    });
-});
-
-document.querySelectorAll("[data-close]").forEach(button => {
-    button.addEventListener("click", () => {
-        $(button.dataset.close).close();
-    });
-});
-
-$("settingsBtn").onclick = openSettings;
-$("editGoal").onclick = openSettings;
-
-$("revealBtn").onclick = revealAnswer;
-$("undoBtn").onclick = undoRating;
-
-$("speakBtn").onclick = () => speak(currentWord?.word);
-
-$("favoriteBtn").onclick = () => {
-    if (!currentWord || busy) return;
-
-    currentWord.favorite = !currentWord.favorite;
-
-    $("favoriteBtn").textContent = currentWord.favorite ? "★" : "☆";
-
-    save();
-
-    toast(currentWord.favorite ? "⭐ 已收藏" : "已取消收藏");
 };
 
-document.querySelectorAll(".rating").forEach(button => {
-    button.onclick = () => rateWord(Number(button.dataset.grade));
+function applyTheme(){
+    document.body.classList.toggle("dark",!!data.dark);
+
+    $("themeBtn").textContent=data.dark?"☀️":"🌙";
+}
+
+$("themeBtn").onclick=()=>{
+    data.dark=!data.dark;
+    applyTheme();
+    save();
+};
+
+document.querySelectorAll("nav button").forEach(button=>{
+    button.onclick=()=>{
+        window.speechSynthesis?.cancel();
+
+        switchPage(button.dataset.page);
+    };
 });
 
-$("continueBtn").onclick = () => {
-    if (!state.words.length) {
-        openWordDialog();
+document.querySelectorAll("[data-close]").forEach(button=>{
+    button.onclick=()=>{
+        $(button.dataset.close).close();
+    };
+});
+
+document.querySelectorAll("[data-grade]").forEach(button=>{
+    button.onclick=()=>{
+        rate(Number(button.dataset.grade));
+    };
+});
+
+$("createDeck").onclick=()=>openDeckDialog();
+
+$("addBtn").onclick=()=>openCardDialog();
+
+$("startAll").onclick=()=>startStudy();
+
+$("showAnswer").onclick=showAnswer;
+
+$("speakBtn").onclick=speak;
+
+$("undoBtn").onclick=undo;
+
+$("backHome").onclick=()=>switchPage("home");
+
+$("finishBtn").onclick=()=>switchPage("home");
+
+$("editCurrent").onclick=()=>{
+    if(currentCard)openCardDialog(currentCard.id);
+};
+
+$("pauseCurrent").onclick=()=>{
+    if(currentCard)togglePause(currentCard.id);
+};
+
+$("buryCurrent").onclick=buryCard;
+
+$("exportBtn").onclick=exportBackup;
+
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+
+$("search").oninput=renderBrowse;
+
+$("filterDeck").onchange=renderBrowse;
+
+$("filterState").onchange=renderBrowse;
+
+document.addEventListener("keydown",e=>{
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||busy)return;
+
+    if(document.querySelector("dialog[open]"))return;
+
+    if(["INPUT","TEXTAREA","SELECT"].includes(
+        document.activeElement.tagName
+    ))return;
+
+    if(e.key.toLowerCase()==="a"){
+        e.preventDefault();
+        openCardDialog();
         return;
     }
 
-    if (newWords().length || dueWords().length) {
-        extraStudy = true;
-        nextCard();
-    } else {
-        switchPage("library");
-    }
-};
+    if(currentPage!=="study")return;
 
-$("addBtn").onclick = () => openWordDialog();
-
-$("importBtn").onclick = () => $("importDialog").showModal();
-
-$("exportBtn").onclick = exportBackup;
-
-$("restoreBtn").onclick = () => $("restoreFile").click();
-
-$("search").addEventListener("input", renderLibrary);
-$("filter").addEventListener("change", renderLibrary);
-
-/* =========================================
-   11. 键盘快捷键
-========================================= */
-
-document.addEventListener("keydown", event => {
-    if (activePage !== "study" ||
-        busy ||
-        event.repeat ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
-        document.querySelector("dialog[open]")) return;
-
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(
-        document.activeElement.tagName
-    )) return;
-
-    if (event.code === "Space") {
-        if (document.activeElement.tagName === "BUTTON" &&
-            document.activeElement !== $("revealBtn")) return;
-
-        event.preventDefault();
-        revealAnswer();
+    if(e.key.toLowerCase()==="z"){
+        undo();
+        return;
     }
 
-    if (["1", "2", "3", "4"].includes(event.key) && revealed) {
-        event.preventDefault();
-        rateWord(Number(event.key) - 1);
-    }
+    if(!currentCard)return;
 
-    if (event.key.toLowerCase() === "r") {
-        speak(currentWord?.word);
-    }
-});
+    if(e.code==="Space"){
+        if(document.activeElement.tagName==="BUTTON"&&
+           !document.activeElement.closest("[hidden]")&&
+           document.activeElement!==$("showAnswer"))return;
 
-/* =========================================
-   12. 定时刷新与跨天处理
-========================================= */
+        e.preventDefault();
 
-function refreshTime() {
-    if (busy) return;
-
-    if (lastDay !== dayKey()) {
-        lastDay = dayKey();
-        extraStudy = false;
-        undoData = null;
-
-        if (activePage === "study" && !revealed) nextCard();
-    }
-
-    renderDashboard();
-
-    if (activePage === "study" && !currentWord) {
-        if (dueWords().length) {
-            nextCard();
-        } else {
-            showComplete();
+        if(answered){
+            rate(3);
+        }else{
+            showAnswer();
         }
     }
 
-    if (activePage === "stats") renderStats();
-}
+    if(["1","2","3","4"].includes(e.key)&&answered){
+        e.preventDefault();
+        rate(Number(e.key));
+    }
 
-setInterval(refreshTime, 15000);
+    if(e.key.toLowerCase()==="r")speak();
 
-document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshTime();
+    if(e.key.toLowerCase()==="e"){
+        openCardDialog(currentCard.id);
+    }
 });
 
-/* =========================================
-   13. 启动应用
-========================================= */
+let lastDate=dateKey();
+
+function refreshTime(){
+    if(busy||document.querySelector("dialog[open]"))return;
+
+    if(lastDate!==dateKey()){
+        lastDate=dateKey();
+        undoData=null;
+    }
+
+    if(currentPage==="home"){
+        renderHome();
+    }
+
+    if(currentPage==="study"&&!currentCard){
+        if(getQueue(currentDeck).all.length){
+            nextCard();
+        }
+    }
+}
+
+setInterval(refreshTime,15000);
+
+document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden)refreshTime();
+});
+
+if(!fsrsAvailable){
+    warn("FSRS 记忆算法未加载，请检查网络后刷新页面。");
+}
+
+applyTheme();
 
 save();
-nextCard();
+
+updateDeckSelects();
+
+renderHome();
 
 </script>
 </body>
